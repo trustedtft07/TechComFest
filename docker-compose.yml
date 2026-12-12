@@ -28,7 +28,7 @@ services:
     ports:
       - "127.0.0.1:3100:3000"
     volumes:
-      - ./storage/uploads:/app/storage/uploads
+      - uploads:/app/storage/uploads
 
   db-tools:
     build:
@@ -45,3 +45,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:
