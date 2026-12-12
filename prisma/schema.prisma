@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  citizen
+  agency_admin
+  auditor
+}
+
+enum ProgramType {
+  infrastructure
+  aid
+}
+
+enum VerificationStatus {
+  verified
+  needs_review
+  anomaly
+}
+
+enum MilestoneStage {
+  stage_0
+  stage_50
+  stage_100
+  post_handover
+  distribution_batch
+}
+
+enum ConditionStatus {
+  matches_spec
+  delayed
+  poor_quality
+  stalled_or_missing
+}
+
+enum AidClaimStatus {
+  unclaimed
+  received_intact
+  received_incomplete
+  not_received
+}
+
+enum AidClaimerRole {
+  recipient
+  community_rep
+}
+
+enum GapRuleCode {
+  BUDGET_PHYSICAL_GAP
+  SCHEDULE_OVERRUN
+  CITIZEN_CONSENSUS_NEGATIVE
+  POST_HANDOVER_DECAY
+  AID_DEFICIT_OR_TAMPERING
+  UNIT_COST_OUTLIER
+}
+
+enum AlertSeverity {
+  low
+  medium
+  high
+}
+
+enum AuditorDecision {
+  pending
+  accepted
+  revision_required
+  escalated
+}
+
+model Agency {
+  id             String          @id @default(cuid())
+  name           String
+  region         String
+  agencyType     String          @map("agency_type")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  users          User[]
+  programs       Program[]
+  clarifications Clarification[]
+
+  @@map("agencies")
+}
+
+model User {
+  id                   String                @id @default(cuid())
+  name                 String
+  email                String                @unique
+  passwordHash         String                @map("password_hash")
+  role                 UserRole              @default(citizen)
+  agencyId             String?               @map("agency_id")
+  agency               Agency?               @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  createdAt            DateTime              @default(now()) @map("created_at")
+  officialUpdates      OfficialUpdate[]
+  citizenVerifications CitizenVerification[]
+  submittedClarifs     Clarification[]       @relation("ClarificationSubmitter")
+  reviewedClarifs      Clarification[]       @relation("ClarificationReviewer")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Program {
+  id                      String                @id @default(cuid())
+  code                    String                @unique
+  agencyId                String                @map("agency_id")
+  agency                  Agency                @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  title                   String
+  programType             ProgramType           @map("program_type")
+  category                String
+  description             String
+  targetSpec              String                @map("target_spec")
+  targetVolume            Float                 @map("target_volume")
+  unitLabel               String                @map("unit_label")
+  // Double precision avoids PostgreSQL INT4 overflow above Rp 2.14B and BigInt JSON serialization issues.
+  unitCostBenchmark       Float                 @map("unit_cost_benchmark")
+  budgetAllocated         Float                 @map("budget_allocated")
+  budgetDisbursed         Float                 @map("budget_disbursed")
+  disbursementPct         Float                 @map("disbursement_pct")
+  officialProgressPct     Float                 @default(0) @map("official_progress_pct")
+  contractorOrDistributor String                @map("contractor_or_distributor")
+  regionName              String                @map("region_name")
+  latitude                Float
+  longitude               Float
+  radiusMeters            Int                   @default(250) @map("radius_meters")
+  startDate               DateTime              @map("start_date")
+  endDate                 DateTime              @map("end_date")
+  handoverDate            DateTime?             @map("handover_date")
+  realityGapScore         Int                   @default(0) @map("reality_gap_score")
+  verificationStatus      VerificationStatus    @default(verified) @map("verification_status")
+  isSimulated             Boolean               @default(true) @map("is_simulated")
+  createdAt               DateTime              @default(now()) @map("created_at")
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+  officialUpdates         OfficialUpdate[]
+  citizenVerifications    CitizenVerification[]
+  aidDistributions        AidDistribution[]
+  gapAlerts               GapAlert[]
+  clarifications          Clarification[]
+
+  @@index([programType, verificationStatus])
+  @@index([agencyId])
+  @@index([realityGapScore])
+  @@map("programs")
+}
+
+model OfficialUpdate {
+  id                  String         @id @default(cuid())
+  programId           String         @map("program_id")
+  program             Program        @relation(fields: [programId], references: [id], onDelete: Cascade)
+  milestoneStage      MilestoneStage @map("milestone_stage")
+  reportedProgressPct Float          @map("reported_progress_pct")
+  note                String
+  photoUrl            String         @map("photo_url")
+  photoHash           String?        @map("photo_hash")
+  latitude            Float
+  longitude           Float
+  createdById         String         @map("created_by_id")
+  createdBy           User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt           DateTime       @default(now()) @map("created_at")
+
+  @@index([programId, createdAt])
+  @@index([photoHash])
+  @@map("official_updates")
+}
+
+model CitizenVerification {
+  id                  String          @id @default(cuid())
+  programId           String          @map("program_id")
+  program             Program         @relation(fields: [programId], references: [id], onDelete: Cascade)
+  userId              String          @map("user_id")
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conditionStatus     ConditionStatus @map("condition_status")
+  comment             String
+  photoUrl            String          @map("photo_url")
+  photoHash           String?         @map("photo_hash")
+  latitude            Float
+  longitude           Float
+  distanceMeters      Float           @map("distance_meters")
+  isWithinRadius      Boolean         @map("is_within_radius")
+  isSimulatedLocation Boolean         @default(false) @map("is_simulated_location")
+  createdAt           DateTime        @default(now()) @map("created_at")
+
+  @@index([programId, createdAt])
+  @@index([photoHash])
+  @@map("citizen_verifications")
+}
+
+model AidDistribution {
+  id                  String          @id @default(cuid())
+  programId           String          @map("program_id")
+  program             Program         @relation(fields: [programId], references: [id], onDelete: Cascade)
+  claimCode           String          @unique @map("claim_code")
+  regionSubarea       String          @map("region_subarea")
+  recipientMasked     String          @map("recipient_masked")
+  expectedPackageSpec String          @map("expected_package_spec")
+  claimStatus         AidClaimStatus  @default(unclaimed) @map("claim_status")
+  qualityNote         String?         @map("quality_note")
+  proofPhotoUrl       String?         @map("proof_photo_url")
+  proofPhotoHash      String?         @map("proof_photo_hash")
+  claimedByRole       AidClaimerRole? @map("claimed_by_role")
+  claimedAt           DateTime?       @map("claimed_at")
+  createdAt           DateTime        @default(now()) @map("created_at")
+
+  @@index([programId, claimStatus])
+  @@index([proofPhotoHash])
+  @@map("aid_distributions")
+}
+
+model GapAlert {
+  id          String        @id @default(cuid())
+  programId   String        @map("program_id")
+  program     Program       @relation(fields: [programId], references: [id], onDelete: Cascade)
+  ruleCode    GapRuleCode   @map("rule_code")
+  severity    AlertSeverity
+  scoreWeight Int           @map("score_weight")
+  explanation String
+  detectedAt  DateTime      @default(now()) @map("detected_at")
+
+  @@index([programId])
+  @@map("gap_alerts")
+}
+
+model Clarification {
+  id               String          @id @default(cuid())
+  programId        String          @map("program_id")
+  program          Program         @relation(fields: [programId], references: [id], onDelete: Cascade)
+  agencyId         String          @map("agency_id")
+  agency           Agency          @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  submittedById    String          @map("submitted_by_id")
+  submittedBy      User            @relation("ClarificationSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  responseNote     String          @map("response_note")
+  evidencePhotoUrl String?         @map("evidence_photo_url")
+  auditorDecision  AuditorDecision @default(pending) @map("auditor_decision")
+  auditorNote      String?         @map("auditor_note")
+  reviewedById     String?         @map("reviewed_by_id")
+  reviewedBy       User?           @relation("ClarificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime        @default(now()) @map("created_at")
+  reviewedAt       DateTime?       @map("reviewed_at")
+
+  @@index([programId, createdAt])
+  @@index([auditorDecision])
+  @@map("clarifications")
+}
