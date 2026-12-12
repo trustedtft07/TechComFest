@@ -9,7 +9,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-saksidana}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-saksidana} -d ${POSTGRES_DB:-saksidana}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -18,6 +18,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runner
     restart: unless-stopped
     depends_on:
       postgres:
@@ -28,6 +29,19 @@ services:
       - "127.0.0.1:3100:3000"
     volumes:
       - ./storage/uploads:/app/storage/uploads
+
+  db-tools:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: tools
+    profiles:
+      - tools
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
 
 volumes:
   pgdata:

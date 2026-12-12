@@ -1,0 +1,27 @@
+import { setSessionCookie, toSessionUser, verifyPassword } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { jsonError, jsonOk, parseJsonBody } from "@/lib/http";
+import { loginSchema } from "@/lib/validators";
+
+export async function POST(request: Request) {
+  const parsed = await parseJsonBody(request, loginSchema);
+  if (!parsed.ok) return parsed.response;
+
+  const userRecord = await prisma.user.findUnique({
+    where: { email: parsed.data.email.toLowerCase() },
+    include: { agency: { select: { name: true } } },
+  });
+
+  if (!userRecord) {
+    return jsonError("Email atau kata sandi tidak sesuai.", 401);
+  }
+
+  const valid = await verifyPassword(parsed.data.password, userRecord.passwordHash);
+  if (!valid) {
+    return jsonError("Email atau kata sandi tidak sesuai.", 401);
+  }
+
+  const user = toSessionUser(userRecord);
+  await setSessionCookie(user);
+  return jsonOk({ user });
+}

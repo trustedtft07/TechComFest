@@ -33,6 +33,14 @@ export const createProgramSchema = z.object({
   isSimulated: z.boolean().default(true),
 });
 
+export const updateProgramSchema = z.object({
+  title: z.string().trim().min(5).max(160).optional(),
+  description: z.string().trim().min(10).max(2000).optional(),
+  budgetDisbursed: z.number().min(0).optional(),
+  officialProgressPct: z.number().min(0).max(100).optional(),
+  handoverDate: z.string().datetime({ offset: true }).or(z.string().min(8)).nullable().optional(),
+});
+
 export const officialUpdateSchema = z.object({
   milestoneStage: z.enum([
     "stage_0",
@@ -113,3 +121,12 @@ export const csvImportRowSchema = z.object({
   startDate: z.string().min(8),
   endDate: z.string().min(8),
 });
+
+export const importPayloadSchema = z.union([
+  z.object({
+    csv: z.string().trim().min(10, "Isi CSV tidak boleh kosong."),
+  }),
+  z.object({
+    rows: z.array(csvImportRowSchema).min(1, "Minimal 1 baris program untuk diimpor."),
+  }),
+]);

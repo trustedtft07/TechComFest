@@ -30,6 +30,12 @@ async function main() {
       region: "Kabupaten Nusantara",
       agencyType: "OPD Layanan Dasar",
     },
+    {
+      id: "agency-dinkes-nusantara",
+      name: "Dinas Kesehatan & Gizi Masyarakat [Simulasi]",
+      region: "Kabupaten Nusantara",
+      agencyType: "OPD Kesehatan",
+    },
   ];
 
   for (const agency of agencies) {
@@ -636,9 +642,481 @@ async function main() {
         })),
       ],
     },
+    {
+      id: "prog-infra-ok-09",
+      code: "INF-2026-009",
+      agencyId: "agency-dinkes-nusantara",
+      title: "Rehabilitasi Puskesmas Pembantu Desa Suka Damai [Simulasi]",
+      programType: "infrastructure",
+      category: "Kesehatan",
+      description:
+        "Perbaikan ruang pemeriksaan umum, ruang KIA, instalasi listrik, dan ruang tunggu pasien.",
+      targetSpec: "Renovasi bangunan puskesmas pembantu seluas 180 m2",
+      targetVolume: 180,
+      unitLabel: "m2",
+      unitCostBenchmark: 2_800_000,
+      budgetAllocated: 495_000_000,
+      budgetDisbursed: 495_000_000,
+      officialProgressPct: 100,
+      contractorOrDistributor: "CV Medika Bangun [Simulasi]",
+      regionName: "Desa Suka Damai",
+      latitude: -7.0345,
+      longitude: 110.4435,
+      startDate: new Date("2026-06-15T00:00:00Z"),
+      endDate: new Date("2026-10-15T00:00:00Z"),
+      handoverDate: new Date("2026-10-12T00:00:00Z"),
+      updates: [
+        {
+          milestoneStage: "stage_100",
+          reportedProgressPct: 100,
+          note: "Renovasi selesai dan layanan KIA beroperasi penuh.",
+          photoUrl: "/placeholders/infra-progress.svg",
+          createdAt: new Date("2026-10-12T09:00:00Z"),
+        },
+      ],
+      verifications: [
+        {
+          userId: "user-citizen-demo",
+          conditionStatus: "matches_spec",
+          comment: "Ruang pemeriksaan rapi, atap tidak bocor, ruang tunggu nyaman.",
+          photoUrl: "/placeholders/infra-progress.svg",
+          latitude: -7.0346,
+          longitude: 110.4436,
+          createdAt: new Date("2026-11-18T10:00:00Z"),
+        },
+      ],
+      clarification: {
+        responseNote:
+          "Penyesuaian minor pemasangan ramp kursi roda telah ditambahkan sesuai masukan kader kesehatan.",
+        evidencePhotoUrl: "/placeholders/infra-progress.svg",
+        auditorDecision: "accepted",
+        auditorNote: "Verifikasi lapangan sesuai dan kelengkapan aksesibilitas telah dipenuhi.",
+        createdAt: new Date("2026-11-01T08:00:00Z"),
+        reviewedAt: new Date("2026-11-04T14:00:00Z"),
+      },
+    },
+    {
+      id: "prog-infra-ok-10",
+      code: "INF-2026-010",
+      agencyId: "agency-pu-nusantara",
+      title: "Pembangunan Jembatan Penghubung Dusun Timur [Simulasi]",
+      programType: "infrastructure",
+      category: "Jalan & Jembatan",
+      description:
+        "Pembangunan jembatan beton bertulang bentang 18 meter penghubung jalur sekolah dan pasar.",
+      targetSpec: "Jembatan beton bertulang bentang 18 meter lebar 4,5 meter",
+      targetVolume: 18,
+      unitLabel: "meter",
+      unitCostBenchmark: 35_000_000,
+      budgetAllocated: 620_000_000,
+      budgetDisbursed: 620_000_000,
+      officialProgressPct: 100,
+      contractorOrDistributor: "PT Karya Infrastruktur [Simulasi]",
+      regionName: "Dusun Timur",
+      latitude: -7.0615,
+      longitude: 110.451,
+      startDate: new Date("2026-06-01T00:00:00Z"),
+      endDate: new Date("2026-10-20T00:00:00Z"),
+      handoverDate: new Date("2026-10-19T00:00:00Z"),
+      updates: [
+        {
+          milestoneStage: "stage_100",
+          reportedProgressPct: 100,
+          note: "Uji beban kendaraan roda empat lulus dan jembatan dibuka untuk umum.",
+          photoUrl: "/placeholders/infra-progress.svg",
+          createdAt: new Date("2026-10-19T14:00:00Z"),
+        },
+      ],
+      verifications: [
+        {
+          userId: "user-citizen-2",
+          conditionStatus: "matches_spec",
+          comment: "Jembatan kokoh, pagar pengaman terpasang di kedua sisi.",
+          photoUrl: "/placeholders/infra-progress.svg",
+          latitude: -7.0616,
+          longitude: 110.4512,
+          createdAt: new Date("2026-11-22T15:30:00Z"),
+        },
+      ],
+    },
+    {
+      id: "prog-infra-review-11",
+      code: "INF-2026-011",
+      agencyId: "agency-pu-nusantara",
+      title: "Renovasi Los Pasar Rakyat Kec. Sumber Jaya [Simulasi]",
+      programType: "infrastructure",
+      category: "Fasilitas Umum",
+      description:
+        "Perbaikan atap los pedagang basah, saluran air limbah pasar, dan paving area bongkar muat.",
+      targetSpec: "Renovasi 400 m2 los pasar dan drainase lingkungan pasar",
+      targetVolume: 400,
+      unitLabel: "m2",
+      unitCostBenchmark: 1_500_000,
+      budgetAllocated: 610_000_000,
+      budgetDisbursed: 457_500_000,
+      officialProgressPct: 65,
+      contractorOrDistributor: "CV Bina Sarana [Simulasi]",
+      regionName: "Kec. Sumber Jaya",
+      latitude: -7.0415,
+      longitude: 110.427,
+      startDate: new Date("2026-08-10T00:00:00Z"),
+      endDate: new Date("2026-12-02T00:00:00Z"),
+      handoverDate: null,
+      updates: [
+        {
+          milestoneStage: "stage_50",
+          reportedProgressPct: 65,
+          note: "Pemasangan rangka atap selesai, tinggal finishing saluran dan paving.",
+          photoUrl: "/placeholders/infra-progress.svg",
+          createdAt: new Date("2026-11-05T10:00:00Z"),
+        },
+      ],
+      verifications: [
+        {
+          userId: "user-citizen-demo",
+          conditionStatus: "delayed",
+          comment: "Paving area bongkar muat belum selesai meski jadwal awal sudah lewat.",
+          photoUrl: "/placeholders/infra-progress.svg",
+          latitude: -7.0416,
+          longitude: 110.4272,
+          createdAt: new Date("2026-12-08T09:00:00Z"),
+        },
+      ],
+    },
+    {
+      id: "prog-infra-anomaly-12",
+      code: "INF-2026-012",
+      agencyId: "agency-dinkes-nusantara",
+      title: "Pembangunan Gedung Posyandu Terpadu RW 04 [Simulasi]",
+      programType: "infrastructure",
+      category: "Kesehatan",
+      description:
+        "Pembangunan gedung baru posyandu balita dan lansia lengkap dengan ruang laktasi.",
+      targetSpec: "Bangunan permanen 100 m2 dengan fasilitas air bersih",
+      targetVolume: 100,
+      unitLabel: "m2",
+      unitCostBenchmark: 3_500_000,
+      budgetAllocated: 560_000_000,
+      budgetDisbursed: 476_000_000,
+      officialProgressPct: 30,
+      contractorOrDistributor: "PT Karya Sehat Abadi [Simulasi]",
+      regionName: "Desa Mekar Sari",
+      latitude: -7.0455,
+      longitude: 110.4535,
+      startDate: new Date("2026-08-20T00:00:00Z"),
+      endDate: new Date("2026-12-05T00:00:00Z"),
+      handoverDate: null,
+      updates: [
+        {
+          milestoneStage: "stage_0",
+          reportedProgressPct: 30,
+          note: "Pondasi dan kolom beton berdiri.",
+          photoUrl: "/placeholders/infra-stalled.svg",
+          createdAt: new Date("2026-10-20T11:00:00Z"),
+        },
+      ],
+      verifications: [
+        {
+          userId: "user-citizen-demo",
+          conditionStatus: "stalled_or_missing",
+          comment: "Pekerjaan berhenti pada tahap tiang beton dan tidak ada tukang selama 3 minggu.",
+          photoUrl: "/placeholders/infra-stalled.svg",
+          latitude: -7.0456,
+          longitude: 110.4534,
+          createdAt: new Date("2026-12-06T10:00:00Z"),
+        },
+        {
+          userId: "user-citizen-2",
+          conditionStatus: "stalled_or_missing",
+          comment: "Belum ada dinding maupun atap padahal dana sudah cair besar.",
+          photoUrl: "/placeholders/infra-stalled.svg",
+          latitude: -7.0454,
+          longitude: 110.4537,
+          createdAt: new Date("2026-12-07T13:00:00Z"),
+        },
+      ],
+    },
+    {
+      id: "prog-infra-decay-13",
+      code: "INF-2026-013",
+      agencyId: "agency-pu-nusantara",
+      title: "Betonisasi Jalan Usaha Tani Blok Utara [Simulasi]",
+      programType: "infrastructure",
+      category: "Jalan & Jembatan",
+      description:
+        "Pengecoran jalan beton rabat sepanjang 750 meter untuk akses angkut hasil panen.",
+      targetSpec: "Rabat beton mutu K-250 sepanjang 750 meter lebar 3 meter",
+      targetVolume: 750,
+      unitLabel: "meter",
+      unitCostBenchmark: 650_000,
+      budgetAllocated: 485_000_000,
+      budgetDisbursed: 485_000_000,
+      officialProgressPct: 100,
+      contractorOrDistributor: "CV Beton Jaya [Simulasi]",
+      regionName: "Desa Tani Makmur",
+      latitude: -7.0675,
+      longitude: 110.4245,
+      startDate: new Date("2026-06-10T00:00:00Z"),
+      endDate: new Date("2026-10-05T00:00:00Z"),
+      handoverDate: new Date("2026-10-02T00:00:00Z"),
+      updates: [
+        {
+          milestoneStage: "stage_100",
+          reportedProgressPct: 100,
+          note: "Pengecoran selesai 750 meter dan diserahterimakan.",
+          photoUrl: "/placeholders/infra-progress.svg",
+          createdAt: new Date("2026-10-02T15:00:00Z"),
+        },
+      ],
+      verifications: [
+        {
+          userId: "user-citizen-demo",
+          conditionStatus: "poor_quality",
+          comment: "Permukaan beton sudah terkelupas dan pecah di bagian tikungan dalam 2 bulan.",
+          photoUrl: "/placeholders/infra-decay.svg",
+          latitude: -7.0676,
+          longitude: 110.4247,
+          createdAt: new Date("2026-12-03T07:45:00Z"),
+        },
+        {
+          userId: "user-citizen-3",
+          conditionStatus: "poor_quality",
+          comment: "Ketebalan beton di tepi jalan terlihat tipis dan mulai patah.",
+          photoUrl: "/placeholders/infra-decay.svg",
+          latitude: -7.0674,
+          longitude: 110.4244,
+          createdAt: new Date("2026-12-06T09:10:00Z"),
+        },
+      ],
+      clarification: {
+        responseNote:
+          "Tim teknis telah mensurvei titik beton retak dan menjadwalkan penambalan garansi pemeliharaan dari kontraktor.",
+        evidencePhotoUrl: "/placeholders/infra-decay.svg",
+        auditorDecision: "pending",
+        auditorNote: null,
+        createdAt: new Date("2026-12-11T10:30:00Z"),
+        reviewedAt: null,
+      },
+    },
+    {
+      id: "prog-aid-ok-14",
+      code: "AID-2026-014",
+      agencyId: "agency-dinkes-nusantara",
+      title: "Penyaluran Paket Gizi Balita & Ibu Hamil [Simulasi]",
+      programType: "aid",
+      category: "Gizi & Penanganan Stunting",
+      description:
+        "Penyaluran paket makanan tambahan protein hewani, susu ibu hamil, dan vitamin untuk 10 keluarga prioritas.",
+      targetSpec: "Telur 2 kg + Susu ibu hamil 2 kotak + Biskuit PMT + Multivitamin",
+      targetVolume: 10,
+      unitLabel: "paket",
+      unitCostBenchmark: 280_000,
+      budgetAllocated: 2_750_000,
+      budgetDisbursed: 2_750_000,
+      officialProgressPct: 100,
+      contractorOrDistributor: "Kader Posyandu Kec. Karya Baru [Simulasi]",
+      regionName: "Kec. Karya Baru",
+      latitude: -7.0498,
+      longitude: 110.4328,
+      startDate: new Date("2026-10-10T00:00:00Z"),
+      endDate: new Date("2026-12-10T00:00:00Z"),
+      handoverDate: new Date("2026-12-05T00:00:00Z"),
+      updates: [
+        {
+          milestoneStage: "distribution_batch",
+          reportedProgressPct: 100,
+          note: "Paket gizi disalurkan melalui posyandu setempat.",
+          photoUrl: "/placeholders/aid-package.svg",
+          createdAt: new Date("2026-12-05T10:00:00Z"),
+        },
+      ],
+      verifications: [],
+      aidPackages: [
+        ...Array.from({ length: 9 }, (_, idx) => ({
+          claimCode: `SKD-GIZI-0${idx + 1}`,
+          regionSubarea: `Posyandu Melati 0${(idx % 3) + 1}`,
+          recipientMasked: `Keluarga G-${idx + 1}`,
+          expectedPackageSpec: "Telur 2 kg + Susu 2 kotak + Biskuit PMT + Vitamin",
+          claimStatus: "received_intact" as const,
+          qualityNote: "Barang utuh dan tanggal kedaluwarsa masih panjang.",
+          proofPhotoUrl: "/placeholders/aid-package.svg",
+          claimedByRole: "recipient" as const,
+          claimedAt: new Date("2026-12-06T09:00:00Z"),
+        })),
+        {
+          claimCode: "SKD-GIZI-10",
+          regionSubarea: "Posyandu Melati 03",
+          recipientMasked: "Keluarga G-10",
+          expectedPackageSpec: "Telur 2 kg + Susu 2 kotak + Biskuit PMT + Vitamin",
+          claimStatus: "unclaimed" as const,
+          qualityNote: null,
+          proofPhotoUrl: null,
+          claimedByRole: null,
+          claimedAt: null,
+        },
+      ],
+    },
+    {
+      id: "prog-aid-review-15",
+      code: "AID-2026-015",
+      agencyId: "agency-sosial-nusantara",
+      title: "Bantuan Bibit Ikan Lele & Pakan Kelompok Pembudidaya [Simulasi]",
+      programType: "aid",
+      category: "Bantuan Pangan & Pertanian",
+      description:
+        "Penyaluran 10 paket bibit lele 2.000 ekor dan pakan 50 kg untuk kelompok pembudidaya desa.",
+      targetSpec: "2.000 ekor bibit lele ukuran 7-9 cm + 50 kg pakan pelet per paket",
+      targetVolume: 10,
+      unitLabel: "paket",
+      unitCostBenchmark: 1_400_000,
+      budgetAllocated: 14_000_000,
+      budgetDisbursed: 11_900_000,
+      officialProgressPct: 80,
+      contractorOrDistributor: "CV Mina Sentosa [Simulasi]",
+      regionName: "Desa Lembah",
+      latitude: -7.0715,
+      longitude: 110.431,
+      startDate: new Date("2026-10-15T00:00:00Z"),
+      endDate: new Date("2026-12-24T00:00:00Z"),
+      handoverDate: null,
+      updates: [
+        {
+          milestoneStage: "distribution_batch",
+          reportedProgressPct: 80,
+          note: "Pengiriman bibit dan pakan tahap awal ke 8 kelompok.",
+          photoUrl: "/placeholders/aid-package.svg",
+          createdAt: new Date("2026-12-01T11:00:00Z"),
+        },
+      ],
+      verifications: [],
+      aidPackages: [
+        ...Array.from({ length: 4 }, (_, idx) => ({
+          claimCode: `SKD-IKAN-0${idx + 1}`,
+          regionSubarea: `Dusun Lembah 0${idx + 1}`,
+          recipientMasked: `Pokdakan I-${idx + 1}`,
+          expectedPackageSpec: "2.000 bibit lele + 50 kg pakan pelet",
+          claimStatus: "received_intact" as const,
+          qualityNote: "Bibit hidup sehat dan pakan lengkap.",
+          proofPhotoUrl: "/placeholders/aid-package.svg",
+          claimedByRole: "community_rep" as const,
+          claimedAt: new Date("2026-12-04T10:00:00Z"),
+        })),
+        ...Array.from({ length: 6 }, (_, idx) => ({
+          claimCode: `SKD-IKAN-${String(idx + 5).padStart(2, "0")}`,
+          regionSubarea: `Dusun Lembah 0${(idx % 4) + 1}`,
+          recipientMasked: `Pokdakan I-${idx + 5}`,
+          expectedPackageSpec: "2.000 bibit lele + 50 kg pakan pelet",
+          claimStatus: "unclaimed" as const,
+          qualityNote: null,
+          proofPhotoUrl: null,
+          claimedByRole: null,
+          claimedAt: null,
+        })),
+      ],
+    },
+    {
+      id: "prog-aid-anomaly-16",
+      code: "AID-2026-016",
+      agencyId: "agency-sosial-nusantara",
+      title: "Bantuan Mesin Pompa Air & Alsintan Gapoktan [Simulasi]",
+      programType: "aid",
+      category: "Bantuan Pangan & Pertanian",
+      description:
+        "Pengadaan dan penyaluran 8 paket mesin pompa air diesel 3 inci beserta selang untuk Gapoktan.",
+      targetSpec: "1 unit mesin pompa diesel 3 inci + 20 meter selang hisap/buang per paket",
+      targetVolume: 8,
+      unitLabel: "paket",
+      unitCostBenchmark: 6_500_000,
+      budgetAllocated: 80_600_000,
+      budgetDisbursed: 80_600_000,
+      officialProgressPct: 100,
+      contractorOrDistributor: "PT Agro Mesin Nusantara [Simulasi]",
+      regionName: "Desa Harapan",
+      latitude: -7.0585,
+      longitude: 110.4465,
+      startDate: new Date("2026-09-10T00:00:00Z"),
+      endDate: new Date("2026-11-30T00:00:00Z"),
+      handoverDate: new Date("2026-11-28T00:00:00Z"),
+      updates: [
+        {
+          milestoneStage: "distribution_batch",
+          reportedProgressPct: 100,
+          note: "8 unit pompa air telah dikirimkan ke pengurus kecamatan.",
+          photoUrl: "/placeholders/aid-package.svg",
+          createdAt: new Date("2026-11-28T13:00:00Z"),
+        },
+      ],
+      verifications: [],
+      aidPackages: [
+        {
+          claimCode: "SKD-ALSN-01",
+          regionSubarea: "Gapoktan Harapan 01",
+          recipientMasked: "Gapoktan A-1",
+          expectedPackageSpec: "Pompa diesel 3 inci + 20 m selang",
+          claimStatus: "received_intact",
+          qualityNote: "Mesin dan selang diterima lengkap.",
+          proofPhotoUrl: "/placeholders/aid-package.svg",
+          claimedByRole: "community_rep",
+          claimedAt: new Date("2026-12-01T11:00:00Z"),
+        },
+        {
+          claimCode: "SKD-ALSN-02",
+          regionSubarea: "Gapoktan Harapan 02",
+          recipientMasked: "Gapoktan A-2",
+          expectedPackageSpec: "Pompa diesel 3 inci + 20 m selang",
+          claimStatus: "received_incomplete",
+          qualityNote: "Mesin diterima namun selang tidak disertakan dan kapasitas hanya 2 inci.",
+          proofPhotoUrl: "/placeholders/aid-package.svg",
+          claimedByRole: "community_rep",
+          claimedAt: new Date("2026-12-02T14:00:00Z"),
+        },
+        {
+          claimCode: "SKD-ALSN-03",
+          regionSubarea: "Gapoktan Harapan 03",
+          recipientMasked: "Gapoktan A-3",
+          expectedPackageSpec: "Pompa diesel 3 inci + 20 m selang",
+          claimStatus: "not_received",
+          qualityNote: "Unit belum sampai ke kelompok meski berita acara distribusi tercatat selesai.",
+          proofPhotoUrl: null,
+          claimedByRole: "community_rep",
+          claimedAt: new Date("2026-12-04T09:00:00Z"),
+        },
+        ...Array.from({ length: 5 }, (_, idx) => ({
+          claimCode: `SKD-ALSN-0${idx + 4}`,
+          regionSubarea: `Gapoktan Harapan 0${idx + 4}`,
+          recipientMasked: `Gapoktan A-${idx + 4}`,
+          expectedPackageSpec: "Pompa diesel 3 inci + 20 m selang",
+          claimStatus: "unclaimed" as const,
+          qualityNote: null,
+          proofPhotoUrl: null,
+          claimedByRole: null,
+          claimedAt: null,
+        })),
+      ],
+      clarification: {
+        responseNote:
+          "Sebagian unit masih tertahan di gudang penyalur menunggu kelengkapan aksesori selang.",
+        evidencePhotoUrl: "/placeholders/aid-package.svg",
+        auditorDecision: "escalated",
+        auditorNote:
+          "Biaya satuan melampaui 150% patokan wajar disertai laporan penurunan spesifikasi. Direkomendasikan audit investigatif.",
+        createdAt: new Date("2026-12-08T10:00:00Z"),
+        reviewedAt: new Date("2026-12-10T16:00:00Z"),
+      },
+    },
   ];
 
   const evalReferenceNow = new Date("2026-12-12T12:00:00Z");
+
+  if (process.env.SEED_CLEAN === "true") {
+    const seededCodes = seededPrograms.map((p) => p.code);
+    await prisma.program.deleteMany({
+      where: { code: { notIn: seededCodes } },
+    });
+    await prisma.agency.deleteMany({
+      where: { id: { notIn: agencies.map((a) => a.id) } },
+    });
+  }
 
   for (const item of seededPrograms) {
     const disbursementPct =
@@ -679,7 +1157,7 @@ async function main() {
       now: evalReferenceNow,
     });
 
-    await prisma.program.upsert({
+    const savedProgram = await prisma.program.upsert({
       where: { code: item.code },
       update: {
         agencyId: item.agencyId,
@@ -735,11 +1213,13 @@ async function main() {
       },
     });
 
-    await prisma.officialUpdate.deleteMany({ where: { programId: item.id } });
+    const programId = savedProgram.id;
+
+    await prisma.officialUpdate.deleteMany({ where: { programId } });
     if (item.updates.length > 0) {
       await prisma.officialUpdate.createMany({
         data: item.updates.map((u) => ({
-          programId: item.id,
+          programId,
           milestoneStage: u.milestoneStage,
           reportedProgressPct: u.reportedProgressPct,
           note: u.note,
@@ -752,11 +1232,11 @@ async function main() {
       });
     }
 
-    await prisma.citizenVerification.deleteMany({ where: { programId: item.id } });
+    await prisma.citizenVerification.deleteMany({ where: { programId } });
     if (mappedVerifications.length > 0) {
       await prisma.citizenVerification.createMany({
         data: mappedVerifications.map((v) => ({
-          programId: item.id,
+          programId,
           userId: v.userId,
           conditionStatus: v.conditionStatus,
           comment: v.comment,
@@ -771,11 +1251,11 @@ async function main() {
       });
     }
 
-    await prisma.aidDistribution.deleteMany({ where: { programId: item.id } });
+    await prisma.aidDistribution.deleteMany({ where: { programId } });
     if (item.aidPackages && item.aidPackages.length > 0) {
       await prisma.aidDistribution.createMany({
         data: item.aidPackages.map((a) => ({
-          programId: item.id,
+          programId,
           claimCode: a.claimCode,
           regionSubarea: a.regionSubarea,
           recipientMasked: a.recipientMasked,
@@ -789,11 +1269,11 @@ async function main() {
       });
     }
 
-    await prisma.gapAlert.deleteMany({ where: { programId: item.id } });
+    await prisma.gapAlert.deleteMany({ where: { programId } });
     if (evaluation.alerts.length > 0) {
       await prisma.gapAlert.createMany({
         data: evaluation.alerts.map((alert) => ({
-          programId: item.id,
+          programId,
           ruleCode: alert.ruleCode,
           severity: alert.severity,
           scoreWeight: alert.scoreWeight,
@@ -803,11 +1283,11 @@ async function main() {
       });
     }
 
-    await prisma.clarification.deleteMany({ where: { programId: item.id } });
+    await prisma.clarification.deleteMany({ where: { programId } });
     if (item.clarification) {
       await prisma.clarification.create({
         data: {
-          programId: item.id,
+          programId,
           agencyId: item.agencyId,
           submittedById: "user-opd-demo",
           responseNote: item.clarification.responseNote,

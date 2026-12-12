@@ -91,3 +91,27 @@ export async function clearSessionCookie(): Promise<void> {
 export function hasRole(user: SessionUser | null, allowed: UserRole[]): boolean {
   return user !== null && allowed.includes(user.role);
 }
+
+export function canManageAgencyProgram(user: SessionUser, programAgencyId: string): boolean {
+  if (user.role === "auditor") return true;
+  if (user.role !== "agency_admin") return false;
+  return !user.agencyId || user.agencyId === programAgencyId;
+}
+
+export function toSessionUser(record: {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  agencyId: string | null;
+  agency?: { name: string } | null;
+}): SessionUser {
+  return {
+    id: record.id,
+    name: record.name,
+    email: record.email,
+    role: record.role,
+    agencyId: record.agencyId,
+    agencyName: record.agency ? record.agency.name : null,
+  };
+}

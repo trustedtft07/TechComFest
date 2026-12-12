@@ -127,6 +127,20 @@ export interface ClarificationDto {
   reviewedAt: string | null;
 }
 
+export interface ClarificationQueueItemDto extends ClarificationDto {
+  program: {
+    id: string;
+    code: string;
+    title: string;
+    realityGapScore: number;
+    verificationStatus: VerificationStatus;
+  };
+  agency: {
+    id: string;
+    name: string;
+  };
+}
+
 export interface ProgramSummaryDto {
   id: string;
   code: string;
