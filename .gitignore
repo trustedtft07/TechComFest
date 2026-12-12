@@ -4,6 +4,9 @@ node_modules/
 out/
 dist/
 build/
+target/
+venv/
+.venv/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
@@ -20,6 +23,8 @@ id_rsa
 id_ed25519
 credentials.json
 service-account*.json
+.aws/
+.gcloud/
 
 # Uploaded runtime files
 storage/uploads/*
@@ -28,4 +33,6 @@ storage/uploads/*
 # System & editor artifacts
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
 *.log
