@@ -1,6 +1,11 @@
 import { setSessionCookie, toSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { jsonError, jsonOk, parseJsonBody } from "@/lib/http";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+} from "@/lib/http";
 import { demoSwitchSchema } from "@/lib/validators";
 
 const DEMO_EMAIL_BY_ROLE = {
@@ -10,6 +15,13 @@ const DEMO_EMAIL_BY_ROLE = {
 } as const;
 
 export async function POST(request: Request) {
+  if (process.env.DEMO_MODE === "false") {
+    return jsonError("Mode demo dinonaktifkan pada server ini.", 403);
+  }
+
+  const blocked = guardMutationRequest(request, "demoSwitch");
+  if (blocked) return blocked;
+
   const parsed = await parseJsonBody(request, demoSwitchSchema);
   if (!parsed.ok) return parsed.response;
 

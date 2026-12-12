@@ -1,12 +1,26 @@
-import { jsonError, jsonOk } from "@/lib/http";
+import { getSessionUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { guardMutationRequest, jsonError, jsonOk } from "@/lib/http";
 import { isDuplicatePhotoHash } from "@/lib/program-service";
 import {
   computeSha256,
+  MAX_UPLOAD_BYTES,
   saveUploadedImage,
   validateImageUpload,
 } from "@/lib/uploads";
+import { CLAIM_CODE_PATTERN } from "@/lib/validators";
+
+const MAX_MULTIPART_BYTES = MAX_UPLOAD_BYTES + 256 * 1024;
 
 export async function POST(request: Request) {
+  const blocked = guardMutationRequest(request, "upload");
+  if (blocked) return blocked;
+
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_MULTIPART_BYTES) {
+    return jsonError("Ukuran unggahan melebihi batas maksimal 3 MB.", 413);
+  }
+
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -14,9 +28,38 @@ export async function POST(request: Request) {
     return jsonError("Request harus berupa multipart/form-data dengan field file.", 400);
   }
 
+  // Wajib login atau membawa kode klaim bantuan valid yang belum terpakai agar disk tidak bisa di-spam anonim.
+  const user = await getSessionUser();
+  if (!user) {
+    const rawClaimCode = formData.get("claimCode");
+    const claimCode =
+      typeof rawClaimCode === "string" ? rawClaimCode.trim().toUpperCase() : "";
+
+    if (!claimCode) {
+      return jsonError(
+        "Silakan masuk terlebih dahulu atau sertakan kode klaim bantuan yang valid.",
+        401
+      );
+    }
+    if (!CLAIM_CODE_PATTERN.test(claimCode)) {
+      return jsonError("Format kode klaim bantuan tidak valid.", 400);
+    }
+
+    const unclaimed = await prisma.aidDistribution.findFirst({
+      where: { claimCode, claimStatus: "unclaimed" },
+      select: { id: true },
+    });
+    if (!unclaimed) {
+      return jsonError("Kode klaim bantuan tidak valid atau sudah digunakan.", 403);
+    }
+  }
+
   const file = formData.get("file");
   if (!(file instanceof File)) {
     return jsonError("File foto tidak ditemukan pada field 'file'.", 400);
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return jsonError("Ukuran foto melebihi batas maksimal 3 MB.", 413);
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());

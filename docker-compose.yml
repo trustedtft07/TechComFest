@@ -2,6 +2,9 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-saksidana}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ubah_password_di_env}
@@ -20,6 +23,9 @@ services:
       dockerfile: Dockerfile
       target: runner
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
     depends_on:
       postgres:
         condition: service_healthy

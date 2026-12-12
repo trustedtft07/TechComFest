@@ -1,6 +1,12 @@
 import { prisma } from "@/lib/db";
 import { checkProjectRadius } from "@/lib/geo";
-import { jsonError, jsonOk, parseJsonBody, requireSession } from "@/lib/http";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+  requireSession,
+} from "@/lib/http";
 import {
   isDuplicatePhotoHash,
   recomputeProgramRealityGap,
@@ -12,6 +18,9 @@ interface RouteContext {
 }
 
 export async function POST(request: Request, context: RouteContext) {
+  const blocked = guardMutationRequest(request);
+  if (blocked) return blocked;
+
   const auth = await requireSession();
   if (!auth.ok) return auth.response;
 

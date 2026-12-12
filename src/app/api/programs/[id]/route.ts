@@ -1,6 +1,12 @@
 import { canManageAgencyProgram } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { jsonError, jsonOk, parseJsonBody, requireSession } from "@/lib/http";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+  requireSession,
+} from "@/lib/http";
 import {
   calculateDisbursementPct,
   mapProgramToDetail,
@@ -29,6 +35,9 @@ export async function GET(_request: Request, context: RouteContext) {
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
+  const blocked = guardMutationRequest(request);
+  if (blocked) return blocked;
+
   const auth = await requireSession(["agency_admin", "auditor"]);
   if (!auth.ok) return auth.response;
 

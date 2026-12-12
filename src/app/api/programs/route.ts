@@ -1,6 +1,12 @@
 import type { Prisma, ProgramType, VerificationStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { jsonError, jsonOk, parseJsonBody, requireSession } from "@/lib/http";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+  requireSession,
+} from "@/lib/http";
 import {
   buildImpactOverview,
   calculateDisbursementPct,
@@ -29,10 +35,10 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const typeParam = searchParams.get("type");
   const statusParam = searchParams.get("status");
-  const category = searchParams.get("category")?.trim();
-  const agencyId = searchParams.get("agencyId")?.trim();
-  const region = searchParams.get("region")?.trim();
-  const search = searchParams.get("search")?.trim();
+  const category = searchParams.get("category")?.trim().slice(0, 80);
+  const agencyId = searchParams.get("agencyId")?.trim().slice(0, 80);
+  const region = searchParams.get("region")?.trim().slice(0, 100);
+  const search = searchParams.get("search")?.trim().slice(0, 100);
   const sort = searchParams.get("sort");
 
   const where: Prisma.ProgramWhereInput = {};
@@ -78,6 +84,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const blocked = guardMutationRequest(request);
+  if (blocked) return blocked;
+
   const auth = await requireSession(["agency_admin", "auditor"]);
   if (!auth.ok) return auth.response;
 
@@ -95,6 +104,10 @@ export async function POST(request: Request) {
   }
   if (data.budgetDisbursed > data.budgetAllocated) {
     return jsonError("Dana cair tidak boleh melebihi pagu anggaran.", 400);
+  }
+
+  if (auth.user.role === "agency_admin" && !auth.user.agencyId) {
+    return jsonError("Akun Admin OPD belum terhubung ke instansi.", 403);
   }
 
   const agencyId =

@@ -1,7 +1,13 @@
 import Papa from "papaparse";
 import type { z } from "zod";
 import { prisma } from "@/lib/db";
-import { jsonError, jsonOk, parseJsonBody, requireSession } from "@/lib/http";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+  requireSession,
+} from "@/lib/http";
 import {
   calculateDisbursementPct,
   mapProgramToSummary,
@@ -23,6 +29,12 @@ function parseCsvRows(csvText: string): { ok: true; rows: ValidImportRow[] } | {
     return {
       ok: false,
       details: parsedCsv.errors.map((e) => `Baris ${e.row ?? 0}: ${e.message}`),
+    };
+  }
+  if (parsedCsv.data.length > 100) {
+    return {
+      ok: false,
+      details: ["Maksimal 100 baris program per sekali impor CSV."],
     };
   }
 
@@ -47,6 +59,9 @@ function parseCsvRows(csvText: string): { ok: true; rows: ValidImportRow[] } | {
 }
 
 export async function POST(request: Request) {
+  const blocked = guardMutationRequest(request);
+  if (blocked) return blocked;
+
   const auth = await requireSession(["auditor"]);
   if (!auth.ok) return auth.response;
 

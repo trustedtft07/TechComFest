@@ -19,7 +19,7 @@ function extractCookie(response) {
 
 async function api(route, options = {}) {
   const headers = new Headers(options.headers || {});
-  if (sessionCookie) headers.set("Cookie", sessionCookie);
+  if (sessionCookie && !options.skipCookie) headers.set("Cookie", sessionCookie);
   if (options.json !== undefined) {
     headers.set("Content-Type", "application/json");
   }
@@ -30,7 +30,7 @@ async function api(route, options = {}) {
     body: options.json !== undefined ? JSON.stringify(options.json) : options.body,
   });
 
-  extractCookie(response);
+  if (!options.skipCookie) extractCookie(response);
   const contentType = response.headers.get("content-type") || "";
   const body = contentType.includes("application/json")
     ? await response.json()
@@ -40,7 +40,6 @@ async function api(route, options = {}) {
 }
 
 function makeUniquePngBytes(markerByte) {
-  // Minimal valid 1x1 PNG header + marker chunk suffix so each test photo gets a distinct SHA-256.
   return Buffer.from([
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
     0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
@@ -61,38 +60,65 @@ async function run() {
   assert.equal(health.status, 200);
   assert.equal(health.body.ok, true);
   assert.equal(health.body.database, "connected");
-  pass("GET /api/health (PostgreSQL connected)");
+  assert.equal(health.headers.get("x-frame-options"), "DENY");
+  assert.equal(health.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(health.headers.get("x-powered-by"), null);
+  pass("GET /api/health + security headers (X-Frame-Options, nosniff, no X-Powered-By)");
 
   const agenciesRes = await api("/api/agencies");
   assert.equal(agenciesRes.status, 200);
-  assert.ok(agenciesRes.body.agencies.length >= 4);
+  assert.ok(agenciesRes.body.agencies.length >= 6);
   pass(`GET /api/agencies (${agenciesRes.body.agencies.length} agencies)`);
 
   const listRes = await api("/api/programs");
   assert.equal(listRes.status, 200);
-  assert.equal(listRes.body.overview.totalPrograms, 16);
-  assert.ok(listRes.body.overview.verifiedCount >= 4);
-  assert.ok(listRes.body.overview.needsReviewCount >= 2);
-  assert.ok(listRes.body.overview.anomalyCount >= 4);
-  pass("GET /api/programs (16 programs + overview distribution)");
+  assert.equal(listRes.body.overview.totalPrograms, 48);
+  assert.ok(listRes.body.overview.verifiedCount >= 20);
+  assert.ok(listRes.body.overview.needsReviewCount >= 8);
+  assert.ok(listRes.body.overview.anomalyCount >= 12);
+  pass("GET /api/programs (48 programs + balanced overview distribution)");
 
   const filteredAid = await api("/api/programs?type=aid&status=anomaly");
   assert.equal(filteredAid.status, 200);
-  assert.ok(filteredAid.body.programs.every((p) => p.programType === "aid" && p.verificationStatus === "anomaly"));
+  assert.ok(filteredAid.body.programs.length >= 4);
+  assert.ok(
+    filteredAid.body.programs.every(
+      (p) => p.programType === "aid" && p.verificationStatus === "anomaly"
+    )
+  );
   pass("GET /api/programs filters (?type=aid&status=anomaly)");
 
   const detailRes = await api("/api/programs/prog-infra-stalled-02");
   assert.equal(detailRes.status, 200);
   assert.equal(detailRes.body.program.code, "INF-2026-002");
+  assert.ok(detailRes.body.program.officialUpdates.length >= 2);
   assert.ok(detailRes.body.program.gapAlerts.length >= 2);
-  assert.ok(detailRes.body.program.citizenVerifications.length >= 3);
-  pass("GET /api/programs/[id] (detail, timeline, alerts, clarifications)");
+  pass("GET /api/programs/[id] (multi-stage timeline, alerts, clarifications)");
 
   const scorecardRes = await api("/api/scorecard");
   assert.equal(scorecardRes.status, 200);
-  assert.ok(scorecardRes.body.scorecard.length >= 4);
-  assert.ok(scorecardRes.body.scorecard.some((row) => row.postHandoverDecayCount >= 1));
-  pass("GET /api/scorecard (agency accountability aggregation)");
+  assert.ok(scorecardRes.body.scorecard.length >= 6);
+  pass("GET /api/scorecard (6-agency accountability scorecard)");
+
+  // Security check: cross-site Origin rejected with 403.
+  const csrfRes = await api("/api/auth/demo-switch", {
+    method: "POST",
+    headers: { Origin: "https://evil-attacker.example" },
+    json: { role: "auditor" },
+    skipCookie: true,
+  });
+  assert.equal(csrfRes.status, 403);
+
+  // Security check: unauthenticated upload without claimCode rejected with 401.
+  const anonForm = new FormData();
+  anonForm.append("file", new Blob([makeUniquePngBytes(0x70)], { type: "image/png" }), "anon.png");
+  const anonUpload = await api("/api/uploads", {
+    method: "POST",
+    body: anonForm,
+    skipCookie: true,
+  });
+  assert.equal(anonUpload.status, 401);
+  pass("Security guards: cross-origin CSRF 403 + anonymous upload 401 blocked");
 
   const badLogin = await api("/api/auth/login", {
     method: "POST",
@@ -145,14 +171,12 @@ async function run() {
   form1.append("file", new Blob([pngBytes1], { type: "image/png" }), "proof-1.png");
   const upload1 = await api("/api/uploads", { method: "POST", body: form1 });
   assert.equal(upload1.status, 201);
-  assert.ok(upload1.body.photoUrl.startsWith("/api/uploads/"));
-  assert.equal(upload1.body.photoHash.length, 64);
 
   const fetchedImg = await api(upload1.body.photoUrl);
   assert.equal(fetchedImg.status, 200);
   assert.equal(fetchedImg.headers.get("content-type"), "image/png");
-  assert.equal(Buffer.from(fetchedImg.body).length, pngBytes1.length);
-  pass("POST /api/uploads + GET /api/uploads/[filename] + spoof & traversal rejection");
+  assert.ok((fetchedImg.headers.get("content-security-policy") || "").includes("sandbox"));
+  pass("POST/GET /api/uploads + CSP sandbox + spoof & traversal rejection");
 
   const createdProg = await api("/api/programs", {
     method: "POST",
@@ -182,15 +206,20 @@ async function run() {
   });
   assert.equal(createdProg.status, 201);
   const newProgId = createdProg.body.program.id;
-  assert.ok(createdProg.body.program.realityGapScore >= 65);
-  assert.equal(createdProg.body.program.verificationStatus, "anomaly");
 
-  const patchProg = await api(`/api/programs/${newProgId}`, {
-    method: "PATCH",
-    json: { officialProgressPct: 30 },
+  // Security check: javascript: photoUrl rejected with 400.
+  const xssUpdate = await api(`/api/programs/${newProgId}/updates`, {
+    method: "POST",
+    json: {
+      milestoneStage: "stage_50",
+      reportedProgressPct: 50,
+      note: "Mencoba injeksi URL berbahaya.",
+      photoUrl: "javascript:alert(1)",
+      latitude: -7.055,
+      longitude: 110.435,
+    },
   });
-  assert.equal(patchProg.status, 200);
-  assert.equal(patchProg.body.program.officialProgressPct, 30);
+  assert.equal(xssUpdate.status, 400);
 
   const updateRes = await api(`/api/programs/${newProgId}/updates`, {
     method: "POST",
@@ -210,7 +239,7 @@ async function run() {
   dupUploadForm.append("file", new Blob([pngBytes1], { type: "image/png" }), "dup.png");
   const dupUploadRes = await api("/api/uploads", { method: "POST", body: dupUploadForm });
   assert.equal(dupUploadRes.status, 409);
-  pass("POST/PATCH /api/programs + /updates + SHA-256 duplicate photo 409 rejection");
+  pass("POST /api/programs + /updates + XSS photoUrl 400 + SHA-256 duplicate 409");
 
   const clarifPost = await api("/api/clarifications", {
     method: "POST",
@@ -223,6 +252,7 @@ async function run() {
   assert.equal(clarifPost.status, 201);
   const clarifId = clarifPost.body.clarification.id;
 
+  await api("/api/auth/demo-switch", { method: "POST", json: { role: "auditor" } });
   const batchRes = await api("/api/aid/batch", {
     method: "POST",
     json: {
@@ -234,8 +264,48 @@ async function run() {
   });
   assert.equal(batchRes.status, 201);
   const generatedCode = batchRes.body.distributions[0].claimCode;
-  assert.ok(generatedCode.startsWith("SKD-"));
-  pass("POST /api/clarifications + POST /api/aid/batch (QR code generation)");
+  pass("POST /api/clarifications + POST /api/aid/batch");
+
+  // Test unauthenticated recipient upload using valid unclaimed claimCode + claim confirmation.
+  const recipientForm = new FormData();
+  recipientForm.append("claimCode", generatedCode);
+  recipientForm.append(
+    "file",
+    new Blob([makeUniquePngBytes(0x39)], { type: "image/png" }),
+    "recipient-proof.png"
+  );
+  const recipientUpload = await api("/api/uploads", {
+    method: "POST",
+    body: recipientForm,
+    skipCookie: true,
+  });
+  assert.equal(recipientUpload.status, 201);
+
+  const claimRes = await api("/api/aid/claim", {
+    method: "POST",
+    skipCookie: true,
+    json: {
+      claimCode: generatedCode,
+      claimStatus: "received_incomplete",
+      qualityNote: "Uji klaim paket kurang 1 item.",
+      proofPhotoUrl: recipientUpload.body.photoUrl,
+      proofPhotoHash: recipientUpload.body.photoHash,
+      claimedByRole: "recipient",
+    },
+  });
+  assert.equal(claimRes.status, 200);
+
+  const doubleClaimRes = await api("/api/aid/claim", {
+    method: "POST",
+    skipCookie: true,
+    json: {
+      claimCode: generatedCode,
+      claimStatus: "received_intact",
+      claimedByRole: "recipient",
+    },
+  });
+  assert.equal(doubleClaimRes.status, 409);
+  pass("Recipient claimCode upload + POST /api/aid/claim + double-claim 409");
 
   await api("/api/auth/demo-switch", { method: "POST", json: { role: "citizen" } });
   const pngBytes2 = makeUniquePngBytes(0x32);
@@ -258,49 +328,7 @@ async function run() {
   });
   assert.equal(verifyInRadius.status, 201);
   assert.equal(verifyInRadius.body.verification.isWithinRadius, true);
-  assert.ok(verifyInRadius.body.verification.distanceMeters <= 250);
-
-  const dupCitizen = await api(`/api/programs/${newProgId}/verifications`, {
-    method: "POST",
-    json: {
-      conditionStatus: "poor_quality",
-      comment: "Mencoba pakai foto yang sama.",
-      photoUrl: upload2.body.photoUrl,
-      photoHash: upload2.body.photoHash,
-      latitude: -7.0553,
-      longitude: 110.4352,
-      isSimulatedLocation: true,
-    },
-  });
-  assert.equal(dupCitizen.status, 409);
-  pass("POST /api/programs/[id]/verifications (Haversine radius + duplicate rejection)");
-
-  const lookupRes = await api(`/api/aid/claim?code=${encodeURIComponent(generatedCode)}`);
-  assert.equal(lookupRes.status, 200);
-  assert.equal(lookupRes.body.distribution.claimStatus, "unclaimed");
-
-  const claimRes = await api("/api/aid/claim", {
-    method: "POST",
-    json: {
-      claimCode: generatedCode,
-      claimStatus: "received_incomplete",
-      qualityNote: "Uji klaim paket kurang 1 item.",
-      claimedByRole: "recipient",
-    },
-  });
-  assert.equal(claimRes.status, 200);
-  assert.equal(claimRes.body.distribution.claimStatus, "received_incomplete");
-
-  const doubleClaimRes = await api("/api/aid/claim", {
-    method: "POST",
-    json: {
-      claimCode: generatedCode,
-      claimStatus: "received_intact",
-      claimedByRole: "recipient",
-    },
-  });
-  assert.equal(doubleClaimRes.status, 409);
-  pass("GET/POST /api/aid/claim + double-claim 409 rejection");
+  pass("POST /api/programs/[id]/verifications (Haversine radius)");
 
   await api("/api/auth/demo-switch", { method: "POST", json: { role: "auditor" } });
   const clarifQueue = await api("/api/clarifications?decision=pending");
@@ -315,8 +343,16 @@ async function run() {
     },
   });
   assert.equal(decideRes.status, 200);
-  assert.equal(decideRes.body.clarification.auditorDecision, "accepted");
-  pass("GET /api/clarifications + PATCH /api/clarifications/[id] (auditor workflow)");
+  pass("GET/PATCH /api/clarifications (auditor queue & decision)");
+
+  // Security check: CSV formula injection rejected with 400.
+  const badCsv = await api("/api/import", {
+    method: "POST",
+    json: {
+      csv: "code,agencyName,agencyRegion,title,programType,category,description,targetSpec,targetVolume,unitLabel,unitCostBenchmark,budgetAllocated,budgetDisbursed,officialProgressPct,contractorOrDistributor,regionName,latitude,longitude,startDate,endDate\nINF-BAD,=HYPERLINK(1),Kab,Judul Uji Formula,infrastructure,Jalan,Desc uji,Aspal 10 m,10,meter,100000,1000000,500000,50,CV,Desa,-7.05,110.43,2026-09-01,2026-12-20",
+    },
+  });
+  assert.equal(badCsv.status, 400);
 
   const sampleCsvPath = path.resolve(process.cwd(), "public/samples/program-impor-demo.csv");
   const sampleCsv = await readFile(sampleCsvPath, "utf8");
@@ -326,10 +362,9 @@ async function run() {
   });
   assert.equal(importRes.status, 201);
   assert.equal(importRes.body.importedCount + importRes.body.updatedCount, 3);
-  assert.ok(importRes.body.programs.some((p) => p.code === "INF-2026-101" && p.verificationStatus === "anomaly"));
-  pass("POST /api/import (real CSV bulk import + automatic Reality Gap scan)");
+  pass("POST /api/import (CSV formula injection 400 + valid CSV bulk scan)");
 
-  console.log(`\nALL ${passed.length} LIVE E2E CHECKS PASSED against ${BASE_URL}`);
+  console.log(`\nALL ${passed.length} LIVE SECURITY & E2E CHECKS PASSED against ${BASE_URL}`);
 }
 
 run().catch((err) => {

@@ -1,10 +1,15 @@
 import { prisma } from "@/lib/db";
-import { jsonError, jsonOk, parseJsonBody } from "@/lib/http";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+} from "@/lib/http";
 import {
   isDuplicatePhotoHash,
   recomputeProgramRealityGap,
 } from "@/lib/program-service";
-import { aidClaimSchema } from "@/lib/validators";
+import { aidClaimSchema, CLAIM_CODE_PATTERN } from "@/lib/validators";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -25,6 +30,10 @@ export async function GET(request: Request) {
     return jsonOk({ sampleClaimCodes: sampleUnclaimed });
   }
 
+  if (!CLAIM_CODE_PATTERN.test(code)) {
+    return jsonError("Format kode klaim tidak valid.", 400);
+  }
+
   const distribution = await prisma.aidDistribution.findUnique({
     where: { claimCode: code },
     include: {
@@ -42,7 +51,7 @@ export async function GET(request: Request) {
   });
 
   if (!distribution) {
-    return jsonError(`Kode klaim ${code} tidak ditemukan.`, 404);
+    return jsonError("Kode klaim tidak ditemukan.", 404);
   }
 
   return jsonOk({
@@ -63,6 +72,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const blocked = guardMutationRequest(request, "aidClaim");
+  if (blocked) return blocked;
+
   const parsed = await parseJsonBody(request, aidClaimSchema);
   if (!parsed.ok) return parsed.response;
 
@@ -85,8 +97,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const updated = await prisma.aidDistribution.update({
-    where: { id: existing.id },
+  // Update kondisional atomik mencegah race condition double-claim pada kode QR yang sama.
+  const atomicUpdate = await prisma.aidDistribution.updateMany({
+    where: { id: existing.id, claimStatus: "unclaimed" },
     data: {
       claimStatus: data.claimStatus,
       qualityNote: data.qualityNote ?? null,
@@ -96,6 +109,16 @@ export async function POST(request: Request) {
       claimedAt: new Date(),
     },
   });
+  if (atomicUpdate.count === 0) {
+    return jsonError("Kode klaim ini sudah pernah dikonfirmasi sebelumnya.", 409);
+  }
+
+  const updated = await prisma.aidDistribution.findUnique({
+    where: { id: existing.id },
+  });
+  if (!updated) {
+    return jsonError("Gagal memuat status klaim terbaru.", 500);
+  }
 
   const evaluation = await recomputeProgramRealityGap(existing.programId);
 

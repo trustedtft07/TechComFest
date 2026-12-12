@@ -1,7 +1,13 @@
 import type { AuditorDecision, Prisma } from "@prisma/client";
 import { canManageAgencyProgram } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { jsonError, jsonOk, parseJsonBody, requireSession } from "@/lib/http";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+  requireSession,
+} from "@/lib/http";
 import { mapClarification } from "@/lib/program-service";
 import { clarificationSubmitSchema } from "@/lib/validators";
 import type { ClarificationQueueItemDto } from "@/types";
@@ -57,6 +63,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const blocked = guardMutationRequest(request);
+  if (blocked) return blocked;
+
   const auth = await requireSession(["agency_admin", "auditor"]);
   if (!auth.ok) return auth.response;
 

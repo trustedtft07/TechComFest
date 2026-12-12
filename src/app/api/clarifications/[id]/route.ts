@@ -1,5 +1,11 @@
 import { prisma } from "@/lib/db";
-import { jsonError, jsonOk, parseJsonBody, requireSession } from "@/lib/http";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+  requireSession,
+} from "@/lib/http";
 import { mapClarification } from "@/lib/program-service";
 import { auditorDecisionSchema } from "@/lib/validators";
 
@@ -8,6 +14,9 @@ interface RouteContext {
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
+  const blocked = guardMutationRequest(request);
+  if (blocked) return blocked;
+
   const auth = await requireSession(["auditor"]);
   if (!auth.ok) return auth.response;
 

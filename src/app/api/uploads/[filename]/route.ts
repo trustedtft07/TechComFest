@@ -33,6 +33,7 @@ export async function GET(_request: Request, context: RouteContext) {
       "Content-Type": mime,
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
     },
   });
 }

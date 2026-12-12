@@ -95,7 +95,7 @@ export function hasRole(user: SessionUser | null, allowed: UserRole[]): boolean 
 export function canManageAgencyProgram(user: SessionUser, programAgencyId: string): boolean {
   if (user.role === "auditor") return true;
   if (user.role !== "agency_admin") return false;
-  return !user.agencyId || user.agencyId === programAgencyId;
+  return Boolean(user.agencyId) && user.agencyId === programAgencyId;
 }
 
 export function toSessionUser(record: {
