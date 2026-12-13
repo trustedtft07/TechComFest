@@ -136,6 +136,28 @@ async function run() {
   const meRes = await api("/api/auth/me");
   assert.equal(meRes.status, 200);
   assert.equal(meRes.body.user.email, "warga@saksidana.simulasi");
+  assert.equal(typeof meRes.body.googleAuthEnabled, "boolean");
+
+  // Security check: Google OAuth forged callback must never set session cookie, and init never open-redirects.
+  const forgedCallback = await fetch(
+    `${BASE_URL}/api/auth/google/callback?state=forged&code=fake`,
+    { redirect: "manual" }
+  );
+  assert.equal(forgedCallback.status >= 300 && forgedCallback.status < 400, true);
+  const forgedLoc = forgedCallback.headers.get("location") || "";
+  assert.ok(forgedLoc.includes("authError="));
+  const forgedCookies = forgedCallback.headers.getSetCookie
+    ? forgedCallback.headers.getSetCookie().join(";")
+    : "";
+  assert.ok(!forgedCookies.includes("saksidana_session="));
+
+  const oauthInit = await fetch(
+    `${BASE_URL}/api/auth/google?next=${encodeURIComponent("https://evil.example/phish")}`,
+    { redirect: "manual" }
+  );
+  assert.equal(oauthInit.status >= 300 && oauthInit.status < 400, true);
+  const oauthLoc = oauthInit.headers.get("location") || "";
+  assert.ok(!oauthLoc.startsWith("https://evil.example"));
 
   const forbiddenOpd = await api("/api/programs", {
     method: "POST",

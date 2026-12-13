@@ -6,7 +6,11 @@ import type { SessionUser, UserRole } from "@/types";
 export const SESSION_COOKIE_NAME = "saksidana_session";
 const TOKEN_TTL = "7d";
 
-function getJwtSecretBytes(): Uint8Array {
+// Valid bcrypt hash dipakai untuk menjaga waktu respons konstan saat akun tidak punya password lokal.
+export const DUMMY_BCRYPT_HASH =
+  "$2b$10$CwTycUXWue0Thq9StjUM0uJ8dP4B5O8v7c4V8p.bI8m9r9H7lK5qW";
+
+export function getJwtSecretBytes(): Uint8Array {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) {
     throw new Error("JWT_SECRET wajib diatur minimal 32 karakter di environment.");
