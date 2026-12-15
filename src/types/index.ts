@@ -213,3 +213,49 @@ export interface ApiErrorResponse {
   error: string;
   details?: string[];
 }
+
+export interface ProgramListResponse {
+  overview: PublicImpactOverviewDto;
+  programs: ProgramSummaryDto[];
+}
+
+export interface ProgramDetailResponse {
+  program: ProgramDetailDto;
+}
+
+export interface ScorecardResponse {
+  scorecard: AgencyScorecardDto[];
+}
+
+export interface SampleClaimCodeDto {
+  claimCode: string;
+  regionSubarea: string;
+  expectedPackageSpec: string;
+  program: { id: string; title: string };
+}
+
+export interface AidClaimLookupDto extends AidDistributionPublicDto {
+  program: { id: string; code: string; title: string; regionName: string };
+}
+
+export interface ClarificationListResponse {
+  clarifications: ClarificationQueueItemDto[];
+}
+
+export interface ImportResponse {
+  importedCount: number;
+  updatedCount: number;
+  programs: ProgramSummaryDto[];
+}
+
+export interface AidBatchCodeDto {
+  claimCode: string;
+  regionSubarea: string;
+  recipientMasked: string;
+  expectedPackageSpec: string;
+}
+
+export interface AidBatchResponse {
+  createdCount: number;
+  distributions: AidBatchCodeDto[];
+}

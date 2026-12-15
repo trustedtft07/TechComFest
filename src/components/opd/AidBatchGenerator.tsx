@@ -1,0 +1,235 @@
+"use client";
+
+import QRCode from "qrcode";
+import Image from "next/image";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Field, FIELD_CONTROL } from "@/components/ui/Field";
+import { SectionLabel } from "@/components/ui/SectionLabel";
+import { requestJson } from "@/lib/api-client";
+import type { AidBatchResponse, ProgramSummaryDto } from "@/types";
+
+const MAX_CARDS = 200;
+const PREVIEW_CARDS = 4;
+
+type QrCard = { claimCode: string; regionSubarea: string; qrUrl: string };
+
+function CardTile({ card }: { card: QrCard }) {
+  return (
+    <li className="flex items-center gap-4 rounded-[18px] border-[1.5px] border-garis-tegas bg-latar p-4 print:break-inside-avoid">
+      {/* eslint-disable-next-line @next/next/no-img-element -- data URL hasil pembuatan QR di browser */}
+      <img
+        src={card.qrUrl}
+        alt={`Kode QR ${card.claimCode}`}
+        width={84}
+        height={84}
+        className="size-[84px] shrink-0"
+      />
+      <div className="flex min-w-0 flex-col gap-[3px]">
+        <span className="text-sm font-medium text-teks-redup">
+          Kartu bantuan
+        </span>
+        <span className="text-lg font-extrabold break-all text-biru-tua">
+          {card.claimCode}
+        </span>
+        <span className="text-[15px] font-medium text-teks">
+          {card.regionSubarea}
+        </span>
+      </div>
+    </li>
+  );
+}
+
+export function AidBatchGenerator({
+  programs,
+}: {
+  programs: ProgramSummaryDto[];
+}) {
+  const aidPrograms = programs.filter(
+    ({ programType }) => programType === "aid",
+  );
+  const [programId, setProgramId] = useState(aidPrograms[0]?.id ?? "");
+  const [subarea, setSubarea] = useState("");
+  const [count, setCount] = useState("20");
+  const [cards, setCards] = useState<QrCard[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const total = Number(count);
+    const program = aidPrograms.find(({ id }) => id === programId);
+    if (!program) return setMessage("Pilih program bantuan.");
+    if (subarea.trim().length < 2)
+      return setMessage("Isi sub-wilayah sasaran.");
+    if (!Number.isInteger(total) || total < 1 || total > MAX_CARDS)
+      return setMessage(`Jumlah kartu harus 1 sampai ${MAX_CARDS}.`);
+
+    setBusy(true);
+    setMessage(null);
+    try {
+      const { distributions } = await requestJson<AidBatchResponse>(
+        "/api/aid/batch",
+        {
+          method: "POST",
+          json: {
+            programId: program.id,
+            regionSubarea: subarea.trim(),
+            expectedPackageSpec: program.targetSpec,
+            count: total,
+          },
+        },
+      );
+      setCards(
+        await Promise.all(
+          distributions.map(async ({ claimCode, regionSubarea }) => ({
+            claimCode,
+            regionSubarea,
+            qrUrl: await QRCode.toDataURL(claimCode, { margin: 1, width: 168 }),
+          })),
+        ),
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Kartu QR gagal dibuat. Coba lagi.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <section
+        data-print-hidden
+        className="relative overflow-hidden bg-biru-tua"
+      >
+        <div className="page-x relative flex flex-col gap-10 pt-[88px] pb-24">
+          <div className="flex flex-col gap-2.5">
+            <SectionLabel tone="light">Bantuan</SectionLabel>
+            <h2 className="font-serif text-[40px] leading-[1.12] font-bold text-white">
+              Buat kartu QR bantuan
+            </h2>
+            <p className="text-[17px] text-white/85">
+              Kode klaim unik tanpa mengekspos NIK atau data pribadi penerima.
+            </p>
+          </div>
+          <div className="flex flex-col gap-8 lg:flex-row">
+            <form
+              onSubmit={submit}
+              className="flex flex-col gap-[18px] rounded-tl-[90px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-white p-[34px] lg:w-[460px] lg:shrink-0"
+            >
+              {aidPrograms.length === 0 ? (
+                <p className="pt-8 text-[17px] text-teks-redup">
+                  Instansimu belum memiliki program bantuan.
+                </p>
+              ) : (
+                <>
+                  <Field label="Program bantuan">
+                    <select
+                      value={programId}
+                      onChange={(event) => setProgramId(event.target.value)}
+                      className={FIELD_CONTROL}
+                    >
+                      {aidPrograms.map(({ id, code, title }) => (
+                        <option key={id} value={id}>
+                          {code}, {title}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Sub-wilayah sasaran">
+                    <input
+                      type="text"
+                      value={subarea}
+                      onChange={(event) => setSubarea(event.target.value)}
+                      maxLength={120}
+                      placeholder="Contoh: Desa Mekar Sari RT 02"
+                      className={FIELD_CONTROL}
+                    />
+                  </Field>
+                  <Field label={`Jumlah kartu QR (maksimal ${MAX_CARDS})`}>
+                    <input
+                      type="number"
+                      min={1}
+                      max={MAX_CARDS}
+                      inputMode="numeric"
+                      value={count}
+                      onChange={(event) => setCount(event.target.value)}
+                      className={FIELD_CONTROL}
+                    />
+                  </Field>
+                  {message && (
+                    <p
+                      role="alert"
+                      className="text-[15px] font-semibold text-bata"
+                    >
+                      {message}
+                    </p>
+                  )}
+                  <Button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full rounded-[14px] py-4 text-[17px] font-bold"
+                  >
+                    {busy
+                      ? "Membuat kartu..."
+                      : `Buat ${Number(count) || 0} kartu QR bantuan`}
+                  </Button>
+                </>
+              )}
+            </form>
+
+            <div className="flex min-w-0 flex-1 flex-col gap-[22px] rounded-[28px] bg-white p-[34px]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-serif text-2xl font-bold text-biru-tua">
+                  Pratinjau siap cetak
+                  {cards.length > 0 && ` (${cards.length} kode)`}
+                </h3>
+                <Button
+                  variant="outline"
+                  disabled={cards.length === 0}
+                  onClick={() => window.print()}
+                  className="px-[18px] py-[11px] text-base"
+                >
+                  Unduh lembar cetak
+                </Button>
+              </div>
+              {cards.length === 0 ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-[18px] border-[1.5px] border-dashed border-garis-tegas px-6 py-12 text-center">
+                  <Image src="/icons/qr.svg" alt="" width={32} height={32} />
+                  <p className="text-[15px] leading-normal text-teks-redup">
+                    Kartu QR yang kamu buat muncul di sini, lengkap dengan kode
+                    klaim tiap paket.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <ul className="grid gap-4 sm:grid-cols-2">
+                    {cards.slice(0, PREVIEW_CARDS).map((card) => (
+                      <CardTile key={card.claimCode} card={card} />
+                    ))}
+                  </ul>
+                  <p className="text-[15px] text-teks-redup">
+                    Menampilkan {Math.min(PREVIEW_CARDS, cards.length)} dari{" "}
+                    {cards.length} kartu. Lembar cetak memuat semuanya dengan
+                    garis potong.
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+      {cards.length > 0 && (
+        <ul className="hidden grid-cols-3 gap-3 p-4 print:grid">
+          {cards.map((card) => (
+            <CardTile key={card.claimCode} card={card} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

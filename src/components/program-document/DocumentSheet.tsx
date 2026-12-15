@@ -1,0 +1,179 @@
+import Image from "next/image";
+import { formatDate, formatRupiahShort } from "@/lib/format";
+import {
+  daysSince,
+  getProgramGap,
+  getProgramPhotoUrl,
+  getScheduleStatus,
+} from "@/lib/program-view";
+import type { ProgramDetailDto } from "@/types";
+
+function DataRow({
+  label,
+  children,
+  alert = false,
+}: {
+  label: string;
+  children: string;
+  alert?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1 border-t border-garis px-6 py-4 first:border-t-0 sm:flex-row sm:items-center sm:gap-6">
+      <dt className="text-sm font-bold tracking-[1.12px] text-teks-redup uppercase sm:w-40 sm:shrink-0">
+        {label}
+      </dt>
+      <dd
+        className={
+          alert
+            ? "text-lg font-bold text-bata"
+            : "text-lg font-medium text-teks"
+        }
+      >
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+function FigureCard({
+  label,
+  value,
+  dark = false,
+}: {
+  label: string;
+  value: string;
+  dark?: boolean;
+}) {
+  return (
+    <div
+      className={
+        dark
+          ? "flex flex-1 flex-col gap-1.5 rounded-[18px] bg-biru-tua p-[22px]"
+          : "flex flex-1 flex-col gap-1.5 rounded-[18px] border-[1.5px] border-garis-tegas bg-latar p-[22px]"
+      }
+    >
+      <span
+        className={
+          dark
+            ? "text-[15px] font-semibold text-white/80"
+            : "text-[15px] font-semibold text-teks-redup"
+        }
+      >
+        {label}
+      </span>
+      <span
+        className={
+          dark
+            ? "font-serif text-[32px] font-bold text-kunyit"
+            : "font-serif text-[32px] font-bold text-biru-tua"
+        }
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
+export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
+  const gap = getProgramGap(program);
+  const schedule = getScheduleStatus(
+    program.endDate,
+    program.officialProgressPct,
+  );
+  const deadline = schedule.overdue
+    ? `${formatDate(program.endDate)}, lewat ${daysSince(program.endDate)} hari`
+    : `${formatDate(program.endDate)}, ${schedule.note.toLowerCase()}`;
+
+  return (
+    <article className="flex min-w-0 flex-1 flex-col gap-[30px] rounded-[20px] border-[1.5px] border-garis-tegas bg-white px-6 py-10 sm:px-16 sm:py-14 print:border-0 print:p-0">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2.5 text-[15px] font-bold tracking-[1.5px] text-biru-utama">
+          <span className="size-3.5 rounded-full bg-kunyit" />
+          DOKUMEN PROGRAM
+        </p>
+        <span className="rounded-[10px] bg-biru-tua px-3.5 py-2 text-[15px] font-bold text-white">
+          {program.code}
+        </span>
+      </div>
+
+      <h1 className="font-serif text-[32px] leading-[1.18] font-bold text-biru-tua sm:text-[44px]">
+        {program.title}
+      </h1>
+
+      <div className="relative h-[240px] sm:h-[360px]">
+        <Image
+          src={getProgramPhotoUrl(program, program)}
+          alt={`Foto program ${program.title}`}
+          fill
+          sizes="(min-width: 1280px) 760px, 100vw"
+          className="rounded-[20px] rounded-tr-[110px] object-cover"
+        />
+      </div>
+
+      <dl className="flex flex-col overflow-hidden rounded-2xl border-[1.5px] border-garis-tegas">
+        <DataRow label="Lokasi">{program.regionName}</DataRow>
+        <DataRow label="Instansi">{program.agency.name}</DataRow>
+        <DataRow label="Pelaksana">{program.contractorOrDistributor}</DataRow>
+        <DataRow label="Tenggat" alert={schedule.overdue}>
+          {deadline}
+        </DataRow>
+      </dl>
+
+      <h2 className="font-serif text-[28px] font-bold text-biru-tua">
+        Anggaran dan pencairan
+      </h2>
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <FigureCard
+          dark
+          label="Total anggaran"
+          value={formatRupiahShort(program.budgetAllocated)}
+        />
+        <FigureCard
+          label="Sudah cair"
+          value={formatRupiahShort(program.budgetDisbursed)}
+        />
+        <FigureCard
+          label="Terbukti di lapangan"
+          value={`${Math.round(gap.actualPct)}%`}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2.5">
+        <div
+          className="relative h-[18px] overflow-hidden rounded-[9px] bg-biru-langit"
+          role="img"
+          aria-label={`Fisik ${Math.round(gap.actualPct)} persen, cair ${Math.round(program.disbursementPct)} persen`}
+        >
+          <span
+            className="absolute inset-y-0 left-0 bg-kunyit"
+            style={{ width: `${program.disbursementPct}%` }}
+          />
+          <span
+            className="absolute inset-y-0 left-0 bg-biru-tua"
+            style={{ width: `${gap.actualPct}%` }}
+          />
+        </div>
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base font-medium text-teks">
+          <li className="flex items-center gap-2">
+            <span className="size-3 rounded-full bg-biru-tua" />
+            {gap.actualBarLabel} {Math.round(gap.actualPct)}%
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="size-3 rounded-full bg-kunyit" />
+            Cair {Math.round(program.disbursementPct)}%
+          </li>
+          {gap.gapPoints > 0 && (
+            <li className="rounded-[18px] bg-bata px-3.5 py-1.5 text-[15px] font-bold text-white">
+              Selisih {Math.round(gap.gapPoints)} poin
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <p className="text-[15px] leading-normal text-teks-redup">
+        Dataset Simulasi untuk Techcomfest 2027. Angka dan foto adalah contoh,
+        bukan data resmi pemerintah.
+      </p>
+    </article>
+  );
+}

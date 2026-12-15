@@ -1,0 +1,28 @@
+import Image from "next/image";
+import type { Metadata } from "next";
+import { LoginCard } from "@/components/auth/LoginCard";
+import { LoginSidePanel } from "@/components/auth/LoginSidePanel";
+import { fetchApi } from "@/lib/api";
+import { sanitizeNextPath } from "@/lib/navigation";
+import type { ProgramListResponse } from "@/types";
+
+export const metadata: Metadata = { title: "Masuk" };
+
+type LoginPageProps = {
+  searchParams: Promise<{ next?: string; authError?: string }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { next, authError } = await searchParams;
+  const { overview } = await fetchApi<ProgramListResponse>("/api/programs");
+
+  return (
+    <div className="relative flex flex-col bg-latar xl:min-h-[920px] xl:flex-row xl:items-start">
+      <Image src="/images/masuk/latar.svg" alt="" fill sizes="100vw" className="object-cover" />
+      <LoginSidePanel programCount={overview.totalPrograms} />
+      <div className="relative flex flex-1 justify-center px-5 py-12 xl:justify-start xl:py-[71px] xl:pl-[120px]">
+        <LoginCard nextPath={sanitizeNextPath(next)} authError={authError} />
+      </div>
+    </div>
+  );
+}
