@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { AUDITOR_DECISION_HINTS, AUDITOR_DECISION_LABELS } from "@/lib/labels";
 import type { AuditorDecision } from "@/types";
+import { useToast } from "@/components/ui/Toast";
 
 type Decision = Exclude<AuditorDecision, "pending">;
 
@@ -29,7 +30,14 @@ function DecisionForm({
   );
   const [note, setNote] = useState(latest?.auditorNote ?? "");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessageState] = useState<string | null>(null);
+  const toast = useToast();
+
+  function setMessage(text: string | null) {
+    setMessageState(text);
+    if (text)
+      toast({ tone: "error", title: "Keputusan belum tersimpan", text });
+  }
   const topAlert = [...alerts].sort((a, b) => b.scoreWeight - a.scoreWeight)[0];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -47,6 +55,11 @@ function DecisionForm({
         json: { auditorDecision: decision, auditorNote: note.trim() },
       });
       setStatus("done");
+      toast({
+        tone: "success",
+        title: "Keputusan audit disimpan",
+        text: "Status program diperbarui sesuai keputusanmu.",
+      });
       onSaved();
     } catch (error) {
       setStatus("idle");

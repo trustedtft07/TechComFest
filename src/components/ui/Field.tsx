@@ -13,7 +13,9 @@ type FieldProps = {
 export function Field({ label, children, className }: FieldProps) {
   return (
     <label className={cn("flex flex-col gap-2", className)}>
-      <span className="text-base leading-normal font-bold text-teks">{label}</span>
+      <span className="text-base leading-normal font-bold text-teks">
+        {label}
+      </span>
       {children}
     </label>
   );

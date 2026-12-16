@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { Pager, paginate } from "@/components/ui/Pager";
 import { Pill } from "@/components/ui/Pill";
 import { cn } from "@/lib/cn";
 import { formatDate, formatRupiahShort } from "@/lib/format";
@@ -9,6 +11,8 @@ import type {
   GapAlertDto,
   ProgramSummaryDto,
 } from "@/types";
+
+const PAGE_SIZE = 5;
 
 export type QueueFilter = "all" | "anomaly";
 
@@ -131,6 +135,9 @@ export function AuditQueue({
   onFilter,
   onSelect,
 }: AuditQueueProps) {
+  const [page, setPage] = useState(1);
+  const current = paginate(items, page, PAGE_SIZE);
+
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -143,7 +150,10 @@ export function AuditQueue({
               key={value}
               type="button"
               aria-pressed={filter === value}
-              onClick={() => onFilter(value)}
+              onClick={() => {
+                onFilter(value);
+                setPage(1);
+              }}
               className={cn(
                 "rounded-xl border-[1.5px] px-[18px] py-[9px] text-[15px] font-semibold",
                 filter === value
@@ -162,7 +172,7 @@ export function AuditQueue({
         </p>
       ) : (
         <ul className="flex flex-col gap-5">
-          {items.map((item) => (
+          {current.items.map((item) => (
             <QueueCard
               key={item.program.id}
               item={item}
@@ -172,6 +182,13 @@ export function AuditQueue({
           ))}
         </ul>
       )}
+      <Pager
+        page={current.page}
+        pageSize={PAGE_SIZE}
+        total={items.length}
+        noun="kasus"
+        onChange={setPage}
+      />
     </div>
   );
 }

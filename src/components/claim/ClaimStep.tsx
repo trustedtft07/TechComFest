@@ -40,7 +40,7 @@ export function ClaimStep({
       <div
         className={cn(
           "flex min-w-0 flex-1 flex-col gap-4 pt-1",
-          !last && "pb-11",
+          !last && "pb-8 sm:pb-11",
         )}
       >
         <h3 className="font-serif text-[26px] font-bold text-biru-tua">

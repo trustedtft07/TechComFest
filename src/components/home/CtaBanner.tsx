@@ -13,18 +13,23 @@ export function CtaBanner() {
           className="pointer-events-none absolute top-8 left-[560px] hidden max-w-none lg:block"
         />
         <div className="relative flex flex-col gap-3 lg:w-[640px]">
-          <h2 className="font-serif text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-white">
+          <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-white">
             Bantuan yang kamu terima berbeda dari catatan?
           </h2>
           <p className="text-[17px] leading-[1.4] text-biru-muda">
-            Pindai QR di paketmu dan laporkan selisihnya. Laporanmu masuk ke instansi terkait.
+            Pindai QR di paketmu dan laporkan selisihnya. Laporanmu masuk ke
+            instansi terkait.
           </p>
         </div>
         <div className="relative flex flex-col gap-3">
           <Button href="/klaim" variant="light">
             Klaim bantuan dengan QR
           </Button>
-          <Button href="/klaim#tiga-langkah" variant="outline-light" className="w-[238px]">
+          <Button
+            href="/panduan"
+            variant="outline-light"
+            className="w-[238px]"
+          >
             Lihat panduan
           </Button>
         </div>

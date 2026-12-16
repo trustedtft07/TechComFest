@@ -4,23 +4,32 @@ import { Button } from "@/components/ui/Button";
 export function Hero({ totalPrograms }: { totalPrograms: number }) {
   return (
     <section className="page-x relative flex flex-col items-start gap-12 overflow-hidden py-12 lg:min-h-[500px] lg:flex-row lg:gap-0 lg:py-0">
-      <Image src="/images/hero-latar.svg" alt="" fill sizes="100vw" className="-z-10 object-cover" />
+      <Image
+        src="/images/hero-latar.svg"
+        alt=""
+        fill
+        sizes="100vw"
+        className="-z-10 object-cover"
+      />
 
       <div className="flex w-full flex-col gap-[22px] lg:w-[660px] lg:pt-16">
-        <h1 className="font-serif text-[40px] leading-[1.08] font-bold tracking-[-1.2px] text-biru-indigo sm:text-[56px] sm:tracking-[-1.68px]">
+        <h1 className="animate-fade-up font-serif text-[40px] leading-[1.08] font-bold tracking-[-1.2px] text-biru-indigo sm:text-[56px] sm:tracking-[-1.68px]">
           Uang sudah cair.
           <br />
-          Sudah ada{" "}
-          <span className="text-biru-utama italic">wujudnya?</span>
+          Sudah ada <span className="text-biru-utama italic">wujudnya?</span>
         </h1>
-        <p className="max-w-[500px] text-[19px] leading-normal text-teks-redup">
-          Lihat proyek dan bantuan pemerintah di desamu, lalu cek apakah sudah sesuai dengan
-          kenyataannya.
+        <p
+          style={{ animationDelay: "120ms" }}
+          className="animate-fade-up max-w-[500px] text-[19px] leading-normal text-teks-redup"
+        >
+          Lihat proyek dan bantuan pemerintah di desamu, lalu cek apakah sudah
+          sesuai dengan kenyataannya.
         </p>
         <form
           action="/jelajah"
           role="search"
-          className="flex w-full max-w-[540px] items-center justify-between gap-2 rounded-2xl border-2 border-biru-utama bg-white py-2.5 pr-2.5 pl-6 shadow-[0_8px_24px_#0f295c1f]"
+          style={{ animationDelay: "240ms" }}
+          className="animate-fade-up flex w-full max-w-[540px] items-center justify-between gap-2 rounded-2xl border-2 border-biru-utama bg-white py-2.5 pr-2.5 pl-6 shadow-[0_8px_24px_#0f295c1f]"
         >
           <label htmlFor="cari-hero" className="sr-only">
             Cari desa, jalan, atau proyek
@@ -51,7 +60,9 @@ export function Hero({ totalPrograms }: { totalPrograms: number }) {
           <span className="text-[44px] leading-none font-extrabold tracking-[-0.88px]">
             {totalPrograms}
           </span>
-          <span className="text-[13px] leading-[1.4] font-semibold">program aktif</span>
+          <span className="text-[13px] leading-[1.4] font-semibold">
+            program aktif
+          </span>
         </div>
       </div>
     </section>

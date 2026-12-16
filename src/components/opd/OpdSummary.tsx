@@ -81,8 +81,11 @@ export function OpdSummary({
                 Admin OPD (Simulasi)
               </span>
             </div>
+            <Button href="/opd/program/baru" className="gap-2 px-6 py-3.5">
+              + Tambah program baru
+            </Button>
           </div>
-          <div className="relative h-[260px] w-full overflow-hidden rounded-tl-[120px] rounded-tr-[36px] rounded-br-[36px] rounded-bl-[36px] lg:h-[360px] lg:w-[500px] lg:shrink-0 lg:rounded-tl-[180px]">
+          <div className="relative hidden h-[260px] w-full overflow-hidden lg:block rounded-tl-[120px] rounded-tr-[36px] rounded-br-[36px] rounded-bl-[36px] lg:h-[360px] lg:w-[500px] lg:shrink-0 lg:rounded-tl-[180px]">
             <Image
               src="/images/masuk/foto.jpg"
               alt=""

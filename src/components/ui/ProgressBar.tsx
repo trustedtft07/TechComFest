@@ -32,9 +32,17 @@ export function ProgressBar({
       aria-valuenow={Math.round(clamped)}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cn("overflow-hidden rounded", trackClass, heightClass, className)}
+      className={cn(
+        "overflow-hidden rounded",
+        trackClass,
+        heightClass,
+        className,
+      )}
     >
-      <div className={cn("h-full", FILL_TONES[tone])} style={{ width: `${clamped}%` }} />
+      <div
+        className={cn("animate-bar h-full", FILL_TONES[tone])}
+        style={{ width: `${clamped}%` }}
+      />
     </div>
   );
 }

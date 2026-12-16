@@ -27,24 +27,24 @@ const CRITERIA = [
 export function ScorecardMethod() {
   return (
     <section id="cara-menilai" className="scroll-mt-6 bg-latar">
-      <div className="page-x flex flex-col gap-10 pt-[88px] pb-24">
+      <div className="page-x flex flex-col gap-6 pt-12 pb-14 lg:gap-10 lg:pt-[88px] lg:pb-24">
         <div className="flex flex-col gap-2.5">
           <SectionLabel>Cara kami menilai</SectionLabel>
-          <h2 className="max-w-[700px] font-serif text-[40px] leading-[1.12] font-bold text-biru-tua">
+          <h2 className="max-w-[700px] font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold text-biru-tua">
             Tiga hal yang kami hitung untuk tiap instansi
           </h2>
         </div>
-        <ol className="grid gap-6 lg:grid-cols-3">
+        <ol className="grid gap-4 lg:grid-cols-3 lg:gap-6">
           {CRITERIA.map(({ icon, title, text, radius }, index) => (
             <li
               key={title}
               className={cn(
-                "flex flex-col gap-4 border-[1.5px] border-garis-tegas bg-white p-8",
+                "relative flex flex-col gap-2 border-[1.5px] border-garis-tegas bg-white p-5 lg:gap-4 lg:p-8",
                 radius,
               )}
             >
-              <div className="flex items-center justify-between">
-                <span className="flex size-[60px] items-center justify-center rounded-[18px] bg-kunyit">
+              <div className="contents lg:flex lg:items-center lg:justify-between">
+                <span className="hidden size-[60px] items-center justify-center rounded-[18px] bg-kunyit lg:flex">
                   <Image
                     src={`/images/rapor/${icon}.svg`}
                     alt=""
@@ -54,15 +54,15 @@ export function ScorecardMethod() {
                 </span>
                 <span
                   aria-hidden
-                  className="font-serif text-[44px] font-bold text-[#cfe1e5]"
+                  className="absolute top-4 right-5 font-serif text-[28px] font-bold text-kunyit lg:static lg:text-[44px] lg:text-[#cfe1e5]"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
               </div>
-              <h3 className="font-serif text-[28px] font-bold text-biru-tua">
+              <h3 className="font-serif text-[22px] font-bold text-biru-tua lg:text-[28px]">
                 {title}
               </h3>
-              <p className="text-[17px] leading-normal text-teks-redup">
+              <p className="text-[15px] leading-normal text-teks-redup lg:text-[17px]">
                 {text}
               </p>
             </li>

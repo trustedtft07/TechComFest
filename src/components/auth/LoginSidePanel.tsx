@@ -8,7 +8,7 @@ const ROLE_CARDS = [
 
 export function LoginSidePanel({ programCount }: { programCount: number }) {
   return (
-    <div className="relative flex flex-col gap-6 bg-biru-tua px-5 py-14 sm:px-[120px] sm:pr-16 xl:min-h-[920px] xl:w-[640px] xl:shrink-0 xl:rounded-tr-[220px] xl:py-[72px] xl:pl-[max(120px,calc((100vw-75rem)/2))]">
+    <div className="relative hidden flex-col gap-6 bg-biru-tua px-5 py-14 sm:px-[120px] sm:pr-16 xl:flex xl:min-h-[920px] xl:w-[640px] xl:shrink-0 xl:rounded-tr-[220px] xl:py-[72px] xl:pl-[max(120px,calc((100vw-75rem)/2))]">
       <p className="flex items-center gap-2.5 text-[17px] font-semibold text-kunyit">
         <span className="size-3 rounded-full bg-kunyit" />
         Masuk ke SaksiDana

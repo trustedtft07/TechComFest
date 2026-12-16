@@ -10,6 +10,7 @@ import { readDeviceCoordinates } from "@/lib/device-location";
 import { formatCoordinates, formatRupiah } from "@/lib/format";
 import { MILESTONE_LABELS, STAGE_CHOICES } from "@/lib/labels";
 import type { MilestoneStage, ProgramSummaryDto } from "@/types";
+import { useToast } from "@/components/ui/Toast";
 
 type ProgressUpdateFormProps = {
   programs: ProgramSummaryDto[];
@@ -38,7 +39,13 @@ function ProgressFields({
   );
   const [photo, setPhoto] = useState<File | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessageState] = useState<string | null>(null);
+  const toast = useToast();
+
+  function setMessage(text: string | null) {
+    setMessageState(text);
+    if (text) toast({ tone: "error", title: "Progres belum tersimpan", text });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,6 +82,11 @@ function ProgressFields({
         });
       }
       setStatus("done");
+      toast({
+        tone: "success",
+        title: "Progres fisik diperbarui",
+        text: "Pembaruan tercatat di jejak audit publik.",
+      });
       onSaved();
     } catch (error) {
       setStatus("idle");

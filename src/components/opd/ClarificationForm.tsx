@@ -6,6 +6,7 @@ import { Field, FIELD_CONTROL } from "@/components/ui/Field";
 import { PhotoDropzone } from "@/components/ui/PhotoDropzone";
 import { requestJson, uploadProofPhoto } from "@/lib/api-client";
 import type { ClarificationQueueItemDto, ProgramSummaryDto } from "@/types";
+import { useToast } from "@/components/ui/Toast";
 
 type ClarificationFormProps = {
   programs: ProgramSummaryDto[];
@@ -27,7 +28,14 @@ function ClarificationFields({
   const [note, setNote] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessageState] = useState<string | null>(null);
+  const toast = useToast();
+
+  function setMessage(text: string | null) {
+    setMessageState(text);
+    if (text)
+      toast({ tone: "error", title: "Klarifikasi belum terkirim", text });
+  }
   const instruction =
     latest?.auditorNote ?? "Instruksi perbaikan dari Inspektorat.";
 
@@ -54,6 +62,11 @@ function ClarificationFields({
         },
       });
       setStatus("done");
+      toast({
+        tone: "info",
+        title: "Klarifikasi dikirim, menunggu auditor",
+        text: "Jawabanmu tercatat di jejak audit publik.",
+      });
       onSaved();
     } catch (error) {
       setStatus("idle");

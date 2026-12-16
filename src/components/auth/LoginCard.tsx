@@ -9,6 +9,12 @@ import { ROLE_HOME } from "@/lib/navigation";
 import { useSession } from "@/lib/use-session";
 import type { ApiErrorResponse, SessionUser, UserRole } from "@/types";
 
+const DEMO_NOTES = {
+  citizen: { title: "Warga", note: "Masuk dengan Google, tanpa kata sandi" },
+  agency_admin: { title: "Instansi", note: "Akun admin dinas dari Inspektorat" },
+  auditor: { title: "Auditor", note: "Akun pemeriksa Inspektorat" },
+} as const;
+
 const ROLE_TABS: { role: UserRole; label: string }[] = [
   { role: "citizen", label: "Warga" },
   { role: "agency_admin", label: "Instansi" },
@@ -161,19 +167,24 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
         </Button>
       </form>
 
-      <div className="flex flex-col gap-2.5 rounded-2xl bg-latar px-[18px] py-4">
-        <p className="text-base font-bold text-biru-tua">Mode demo untuk juri</p>
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-3 rounded-2xl bg-biru-tua px-[18px] py-5 xl:gap-2.5 xl:bg-latar xl:py-4">
+        <p className="font-serif text-xl font-bold text-kunyit xl:font-sans xl:text-base xl:text-biru-tua">
+          Mode demo untuk juri
+        </p>
+        <div className="flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:gap-2">
           {ROLE_TABS.map(({ role: value }) => (
-            <Button
-              key={value}
-              variant="outline"
-              disabled={busy}
-              onClick={() => void signIn(() => postJson("/api/auth/demo-switch", { role: value }))}
-              className="rounded-[10px] border-[1.5px] bg-white px-4 py-[9px]"
-            >
-              {DEMO_LABELS[value]}
-            </Button>
+            <div key={value} className="flex flex-col gap-2 rounded-xl bg-biru-indigo p-4 xl:contents">
+              <p className="font-bold text-white xl:hidden">{DEMO_NOTES[value].title}</p>
+              <p className="text-sm text-white/80 xl:hidden">{DEMO_NOTES[value].note}</p>
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => void signIn(() => postJson("/api/auth/demo-switch", { role: value }))}
+                className="w-full rounded-[10px] border-[1.5px] bg-white px-4 py-[9px] xl:w-auto"
+              >
+                {DEMO_LABELS[value]}
+              </Button>
+            </div>
           ))}
         </div>
       </div>

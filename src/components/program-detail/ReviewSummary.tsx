@@ -5,15 +5,40 @@ import { GAP_RULE_LABELS } from "@/lib/labels";
 import { getProgramGap } from "@/lib/program-view";
 import type { ProgramDetailDto, VerificationStatus } from "@/types";
 
-const SCORE_STATUS: Record<VerificationStatus, { label: string; badge: string; tone: "utama" | "bata" }> = {
-  verified: { label: "Selaras dengan bukti", badge: "bg-biru-utama text-white", tone: "utama" },
-  needs_review: { label: "Perlu cek lapangan", badge: "bg-kunyit text-biru-tua", tone: "bata" },
-  anomaly: { label: "Wajib klarifikasi", badge: "bg-bata text-white", tone: "bata" },
+const SCORE_STATUS: Record<
+  VerificationStatus,
+  { label: string; badge: string; tone: "utama" | "bata" }
+> = {
+  verified: {
+    label: "Selaras dengan bukti",
+    badge: "bg-biru-utama text-white",
+    tone: "utama",
+  },
+  needs_review: {
+    label: "Perlu cek lapangan",
+    badge: "bg-kunyit text-biru-tua",
+    tone: "bata",
+  },
+  anomaly: {
+    label: "Wajib klarifikasi",
+    badge: "bg-bata text-white",
+    tone: "bata",
+  },
 };
 
 const AXIS_TICKS = [0, 25, 50, 75, 100];
 
-function MeasureBar({ label, note, value, tone }: { label: string; note?: string; value: number; tone: "utama" | "bata" }) {
+function MeasureBar({
+  label,
+  note,
+  value,
+  tone,
+}: {
+  label: string;
+  note?: string;
+  value: number;
+  tone: "utama" | "bata";
+}) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline gap-3">
@@ -24,7 +49,7 @@ function MeasureBar({ label, note, value, tone }: { label: string; note?: string
         <div
           className={cn(
             "flex h-full items-center justify-end rounded-[10px] pr-3 text-lg font-extrabold text-white",
-            tone === "bata" ? "bg-bata" : "bg-biru-utama"
+            tone === "bata" ? "bg-bata" : "bg-biru-utama",
           )}
           style={{ width: `${Math.max(value, 8)}%` }}
         >
@@ -36,11 +61,15 @@ function MeasureBar({ label, note, value, tone }: { label: string; note?: string
 }
 
 function unitCostNote(program: ProgramDetailDto): string {
-  const overpriced = program.gapAlerts.some(({ ruleCode }) => ruleCode === "UNIT_COST_OUTLIER");
+  const overpriced = program.gapAlerts.some(
+    ({ ruleCode }) => ruleCode === "UNIT_COST_OUTLIER",
+  );
   if (!overpriced) {
     return "Sesuai acuan daerah. Selisih berasal dari progres fisik yang tertinggal, bukan dari harga.";
   }
-  const premiumPct = Math.round((program.actualUnitCost / program.unitCostBenchmark - 1) * 100);
+  const premiumPct = Math.round(
+    (program.actualUnitCost / program.unitCostBenchmark - 1) * 100,
+  );
   return `Harga satuan program ini ${premiumPct}% di atas patokan, sehingga ikut menambah selisih.`;
 }
 
@@ -48,19 +77,23 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
   const gap = getProgramGap(program);
   const status = SCORE_STATUS[program.verificationStatus];
   const fundPct = program.disbursementPct;
-  const physicalLabel = program.programType === "aid" ? "Paket diterima" : "Progres fisik";
+  const physicalLabel =
+    program.programType === "aid" ? "Paket diterima" : "Progres fisik";
 
   return (
-    <section className="page-x flex flex-col gap-7 pt-16 pb-6">
+    <section className="page-x flex flex-col gap-5 pt-10 pb-6 lg:gap-7 lg:pt-16">
       <div className="flex flex-col gap-1.5">
-        <h2 className="font-serif text-[32px] font-bold text-biru-tua">Ringkasan pemeriksaan</h2>
+        <h2 className="font-serif text-[26px] font-bold text-biru-tua sm:text-[32px]">
+          Ringkasan pemeriksaan
+        </h2>
         <p className="text-base text-teks-redup">
-          Hasil membandingkan dana yang sudah cair dengan wujud di lapangan. Dataset Simulasi.
+          Hasil membandingkan dana yang sudah cair dengan wujud di lapangan.
+          Dataset Simulasi.
         </p>
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="flex flex-1 flex-col gap-8 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-8">
+        <div className="flex flex-1 flex-col gap-6 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-5 sm:gap-8 sm:p-8">
           <h3 className="font-serif text-[22px] font-bold text-biru-tua">
             Dana cair dibanding {physicalLabel.toLowerCase()}
           </h3>
@@ -76,8 +109,15 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
                 Selisih {Math.max(0, Math.round(fundPct - gap.actualPct))} poin
               </span>
             </div>
-            <MeasureBar label={physicalLabel} value={gap.actualPct} tone="bata" />
-            <ul className="flex justify-between text-sm font-medium text-teks-redup" aria-hidden="true">
+            <MeasureBar
+              label={physicalLabel}
+              value={gap.actualPct}
+              tone="bata"
+            />
+            <ul
+              className="flex justify-between text-sm font-medium text-teks-redup"
+              aria-hidden="true"
+            >
               {AXIS_TICKS.map((tick) => (
                 <li key={tick}>{tick}%</li>
               ))}
@@ -85,29 +125,58 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
           </div>
           <div className="flex flex-col gap-3 rounded-2xl bg-biru-muda px-7 py-[22px] sm:flex-row sm:items-center sm:gap-7">
             <div className="flex flex-col gap-1">
-              <span className="text-[15px] font-medium text-teks-redup">Patokan harga satuan</span>
+              <span className="text-[15px] font-medium text-teks-redup">
+                Patokan harga satuan
+              </span>
               <span className="text-[26px] leading-tight font-extrabold text-biru-tua">
                 {formatRupiah(program.unitCostBenchmark)} / {program.unitLabel}
               </span>
             </div>
             <div className="hidden h-14 w-px bg-garis-tegas sm:block" />
-            <p className="flex-1 text-base leading-[1.45] font-medium text-teks">{unitCostNote(program)}</p>
+            <p className="flex-1 text-base leading-[1.45] font-medium text-teks">
+              {unitCostNote(program)}
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-[18px] rounded-[28px] border-[1.5px] border-garis-tegas bg-white px-8 pt-8 pb-7 lg:w-[380px] lg:shrink-0">
-          <h3 className="text-lg font-semibold text-teks">Skor celah realisasi</h3>
-          <RingChart value={program.realityGapScore} size={210} tone={status.tone} label={`Skor celah realisasi ${program.realityGapScore} dari 100`}>
-            <span className="text-[64px] leading-none font-extrabold text-teks">{Math.round(program.realityGapScore)}</span>
-            <span className="text-base font-medium text-teks-redup">dari 100</span>
+        <div className="flex flex-col items-center gap-[18px] rounded-[28px] border-[1.5px] border-garis-tegas bg-white px-5 pt-6 pb-6 sm:px-8 sm:pt-8 sm:pb-7 lg:w-[380px] lg:shrink-0">
+          <h3 className="text-lg font-semibold text-teks">
+            Skor celah realisasi
+          </h3>
+          <RingChart
+            value={program.realityGapScore}
+            size={210}
+            tone={status.tone}
+            label={`Skor celah realisasi ${program.realityGapScore} dari 100`}
+          >
+            <span className="text-[64px] leading-none font-extrabold text-teks">
+              {Math.round(program.realityGapScore)}
+            </span>
+            <span className="text-base font-medium text-teks-redup">
+              dari 100
+            </span>
           </RingChart>
-          <span className={cn("rounded-xl px-5 py-[9px] text-base font-bold", status.badge)}>{status.label}</span>
+          <span
+            className={cn(
+              "rounded-xl px-5 py-[9px] text-base font-bold",
+              status.badge,
+            )}
+          >
+            {status.label}
+          </span>
           {program.gapAlerts.length > 0 ? (
             <ul className="w-full">
               {program.gapAlerts.map((alert) => (
-                <li key={alert.id} className="flex items-center gap-3 border-t border-garis py-3">
-                  <span className="flex-1 text-base font-medium text-teks">{GAP_RULE_LABELS[alert.ruleCode]}</span>
-                  <span className="text-[17px] font-extrabold whitespace-nowrap text-bata">+{Math.round(alert.scoreWeight)}</span>
+                <li
+                  key={alert.id}
+                  className="flex items-center gap-3 border-t border-garis py-3"
+                >
+                  <span className="flex-1 text-base font-medium text-teks">
+                    {GAP_RULE_LABELS[alert.ruleCode]}
+                  </span>
+                  <span className="text-[17px] font-extrabold whitespace-nowrap text-bata">
+                    +{Math.round(alert.scoreWeight)}
+                  </span>
                 </li>
               ))}
             </ul>

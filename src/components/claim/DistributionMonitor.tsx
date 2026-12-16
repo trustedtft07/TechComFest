@@ -58,13 +58,16 @@ export function DistributionMonitor({
     .slice(0, RECENT_LIMIT);
 
   return (
-    <section className="page-x flex flex-col gap-11 bg-latar py-16 xl:pt-[88px] xl:pb-24">
+    <section
+      id="pantauan"
+      className="page-x flex scroll-mt-6 flex-col gap-7 bg-latar py-10 xl:gap-11 xl:pt-[88px] xl:pb-24"
+    >
       <div className="flex flex-col gap-2.5">
         <p className="flex items-center gap-2.5 text-[17px] font-semibold text-biru-utama">
           <span className="size-3 rounded-full bg-kunyit" />
           Pantauan penyaluran
         </p>
-        <h2 className="font-serif text-[32px] font-bold text-biru-tua sm:text-[40px]">
+        <h2 className="font-serif text-[30px] font-bold text-biru-tua sm:text-[40px]">
           {program.title}: siapa yang sudah menerima?
         </h2>
         <p className="text-[17px] text-teks-redup">

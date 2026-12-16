@@ -20,7 +20,7 @@ export function Pill({ tone, children, className }: PillProps) {
       className={cn(
         "inline-flex items-center rounded-[20px] px-3.5 py-1.5 text-[15px] leading-normal font-bold whitespace-nowrap",
         TONES[tone],
-        className
+        className,
       )}
     >
       {children}

@@ -11,6 +11,7 @@ import { AuditorSummary } from "@/components/auditor/AuditorSummary";
 import { BulkImport } from "@/components/auditor/BulkImport";
 import { RoleGate } from "@/components/panel/RoleGate";
 import { latestClarificationByProgram } from "@/lib/clarification";
+import { ErrorState, SkeletonRows } from "@/components/ui/StateMessage";
 import { useApiData } from "@/lib/use-api-data";
 import { useProgramDetails } from "@/lib/use-program-details";
 import type {
@@ -20,17 +21,6 @@ import type {
 } from "@/types";
 
 const QUEUE_LIMIT = 10;
-
-function Notice({ children }: { children: string }) {
-  return (
-    <p
-      role="status"
-      className="page-x flex min-h-[60vh] items-center justify-center py-20 text-center text-[17px] text-teks-redup"
-    >
-      {children}
-    </p>
-  );
-}
 
 function AuditorWorkspace({ user }: { user: SessionUser }) {
   const programsQuery = useApiData<ProgramListResponse>("/api/programs");
@@ -51,9 +41,25 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
   const details = useProgramDetails(flagged.map(({ id }) => id));
 
   const error = programsQuery.error ?? clarificationsQuery.error;
-  if (error) return <Notice>{error}</Notice>;
+  if (error)
+    return (
+      <div className="page-x py-16">
+        <ErrorState
+          title="Data gagal dimuat"
+          text={error}
+          onRetry={() => {
+            programsQuery.reload();
+            clarificationsQuery.reload();
+          }}
+        />
+      </div>
+    );
   if (!programsQuery.data || !clarificationsQuery.data)
-    return <Notice>Memuat antrean pemeriksaan...</Notice>;
+    return (
+      <div className="page-x py-16">
+        <SkeletonRows rows={4} label="Memuat antrean pemeriksaan" />
+      </div>
+    );
 
   const queue: QueueItem[] = flagged.map((program, index) => ({
     rank: index + 1,

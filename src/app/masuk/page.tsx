@@ -20,7 +20,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <div className="relative flex flex-col bg-latar xl:min-h-[920px] xl:flex-row xl:items-start">
       <Image src="/images/masuk/latar.svg" alt="" fill sizes="100vw" className="object-cover" />
       <LoginSidePanel programCount={overview.totalPrograms} />
-      <div className="relative flex flex-1 justify-center px-5 py-12 xl:justify-start xl:py-[71px] xl:pl-[120px]">
+      <div className="relative flex flex-col gap-1.5 px-5 pt-8 xl:hidden">
+        <h1 className="font-serif text-[28px] leading-[1.2] font-bold text-biru-tua">Masuk ke SaksiDana</h1>
+        <p className="text-base text-teks-redup">Satu akun untuk memantau dan menindaklanjuti.</p>
+      </div>
+      <div className="relative flex flex-1 justify-center px-5 py-6 xl:justify-start xl:py-[71px] xl:pl-[120px]">
         <LoginCard nextPath={sanitizeNextPath(next)} authError={authError} />
       </div>
     </div>

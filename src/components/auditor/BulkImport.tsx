@@ -6,6 +6,7 @@ import { useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { useToast } from "@/components/ui/Toast";
 import { requestJson } from "@/lib/api-client";
 import { formatRupiahShort } from "@/lib/format";
 import type { ImportResponse, ProgramSummaryDto } from "@/types";
@@ -43,7 +44,13 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
   const [source, setSource] = useState<Source | null>(null);
   const [result, setResult] = useState<ImportResponse | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessageState] = useState<string | null>(null);
+  const toast = useToast();
+
+  function setMessage(text: string | null) {
+    setMessageState(text);
+    if (text) toast({ tone: "error", title: "Impor belum berhasil", text });
+  }
 
   async function pickFile(file: File | undefined) {
     if (!file) return;
@@ -71,12 +78,16 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
     setBusy(true);
     setMessage(null);
     try {
-      setResult(
-        await requestJson<ImportResponse>("/api/import", {
-          method: "POST",
-          json: source.payload,
-        }),
-      );
+      const imported = await requestJson<ImportResponse>("/api/import", {
+        method: "POST",
+        json: source.payload,
+      });
+      setResult(imported);
+      toast({
+        tone: "success",
+        title: "Impor CSV selesai",
+        text: `${imported.importedCount} baris berhasil, ${imported.updatedCount} diperbarui.`,
+      });
       onImported();
     } catch (error) {
       setMessage(
@@ -93,7 +104,7 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-[700px] flex-col gap-2.5">
             <SectionLabel tone="light">Impor massal</SectionLabel>
-            <h2 className="font-serif text-[40px] leading-[1.12] font-bold text-white">
+            <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold text-white">
               Impor program dari CSV atau JSON
             </h2>
             <p className="text-[17px] leading-normal text-white/85">

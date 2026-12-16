@@ -24,9 +24,9 @@ export function Button({
   ...buttonProps
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex min-h-11 items-center justify-center rounded-xl px-[26px] py-3.5 text-[15px] font-semibold leading-[1.4] whitespace-nowrap transition-colors disabled:opacity-60",
+    "inline-flex min-h-11 items-center justify-center rounded-xl px-[26px] py-3.5 text-[15px] font-semibold leading-[1.4] whitespace-nowrap transition duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0",
     VARIANTS[variant],
-    className
+    className,
   );
 
   if (href) {

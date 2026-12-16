@@ -1,12 +1,20 @@
 import Image from "next/image";
 import { formatDate, formatRupiahShort } from "@/lib/format";
 import {
+  countPaidTermin,
   daysSince,
+  TERMIN_COUNT,
   getProgramGap,
   getProgramPhotoUrl,
   getScheduleStatus,
 } from "@/lib/program-view";
 import type { ProgramDetailDto } from "@/types";
+
+const TERMIN_PLAN = [
+  { name: "uang muka", target: 0 },
+  { name: "pengerjaan", target: 50 },
+  { name: "serah terima", target: 100 },
+] as const;
 
 function DataRow({
   label,
@@ -18,15 +26,15 @@ function DataRow({
   alert?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1 border-t border-garis px-6 py-4 first:border-t-0 sm:flex-row sm:items-center sm:gap-6">
+    <div className="flex flex-col gap-1 border-t border-garis px-5 py-3.5 first:border-t-0 sm:px-6 sm:py-4 sm:flex-row sm:items-center sm:gap-6">
       <dt className="text-sm font-bold tracking-[1.12px] text-teks-redup uppercase sm:w-40 sm:shrink-0">
         {label}
       </dt>
       <dd
         className={
           alert
-            ? "text-lg font-bold text-bata"
-            : "text-lg font-medium text-teks"
+            ? "text-base font-bold text-bata sm:text-lg"
+            : "text-base font-medium text-teks sm:text-lg"
         }
       >
         {children}
@@ -48,15 +56,15 @@ function FigureCard({
     <div
       className={
         dark
-          ? "flex flex-1 flex-col gap-1.5 rounded-[18px] bg-biru-tua p-[22px]"
-          : "flex flex-1 flex-col gap-1.5 rounded-[18px] border-[1.5px] border-garis-tegas bg-latar p-[22px]"
+          ? "flex flex-1 flex-col gap-1.5 rounded-[18px] bg-biru-tua p-3 sm:p-[22px]"
+          : "flex flex-1 flex-col gap-1.5 rounded-[18px] border-[1.5px] border-garis-tegas bg-latar p-3 sm:p-[22px]"
       }
     >
       <span
         className={
           dark
-            ? "text-[15px] font-semibold text-white/80"
-            : "text-[15px] font-semibold text-teks-redup"
+            ? "text-xs font-semibold sm:text-[15px] text-white/80"
+            : "text-xs font-semibold sm:text-[15px] text-teks-redup"
         }
       >
         {label}
@@ -64,8 +72,8 @@ function FigureCard({
       <span
         className={
           dark
-            ? "font-serif text-[32px] font-bold text-kunyit"
-            : "font-serif text-[32px] font-bold text-biru-tua"
+            ? "font-serif text-base font-bold whitespace-nowrap sm:text-[32px] text-kunyit"
+            : "font-serif text-base font-bold whitespace-nowrap sm:text-[32px] text-biru-tua"
         }
       >
         {value}
@@ -76,6 +84,7 @@ function FigureCard({
 
 export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
   const gap = getProgramGap(program);
+  const paidTermin = countPaidTermin(program);
   const schedule = getScheduleStatus(
     program.endDate,
     program.officialProgressPct,
@@ -85,7 +94,7 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
     : `${formatDate(program.endDate)}, ${schedule.note.toLowerCase()}`;
 
   return (
-    <article className="flex min-w-0 flex-1 flex-col gap-[30px] rounded-[20px] border-[1.5px] border-garis-tegas bg-white px-6 py-10 sm:px-16 sm:py-14 print:border-0 print:p-0">
+    <article className="flex min-w-0 flex-1 flex-col gap-[30px] rounded-3xl border-[1.5px] border-garis-tegas bg-white px-5 py-7 sm:px-16 sm:py-14 print:border-0 print:p-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2.5 text-[15px] font-bold tracking-[1.5px] text-biru-utama">
           <span className="size-3.5 rounded-full bg-kunyit" />
@@ -119,10 +128,10 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
         </DataRow>
       </dl>
 
-      <h2 className="font-serif text-[28px] font-bold text-biru-tua">
+      <h2 className="font-serif text-2xl font-bold text-biru-tua sm:text-[28px]">
         Anggaran dan pencairan
       </h2>
-      <div className="flex flex-col gap-4 sm:flex-row">
+      <div className="flex gap-2 sm:gap-4">
         <FigureCard
           dark
           label="Total anggaran"
@@ -169,6 +178,37 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
           )}
         </ul>
       </div>
+
+      <h2 className="font-serif text-2xl font-bold text-biru-tua sm:text-[28px]">
+        Rincian termin
+      </h2>
+      <ul className="flex flex-col divide-y divide-garis">
+        {TERMIN_PLAN.map(({ name, target }, index) => (
+          <li
+            key={name}
+            className="flex items-center justify-between gap-3 py-4 first:pt-0"
+          >
+            <div className="flex flex-col gap-0.5">
+              <p className="text-lg font-bold text-teks">
+                Termin {index + 1}, {name}
+              </p>
+              <p className="text-sm text-teks-redup">
+                {formatRupiahShort(program.budgetAllocated / TERMIN_COUNT)} ·
+                target {target}%
+              </p>
+            </div>
+            <span
+              className={
+                index < paidTermin
+                  ? "shrink-0 rounded-full bg-biru-utama px-3.5 py-1.5 text-sm font-bold text-white"
+                  : "shrink-0 rounded-full border-[1.5px] border-garis-tegas px-3.5 py-1.5 text-sm font-semibold text-teks-redup"
+              }
+            >
+              {index < paidTermin ? "Terbayar" : "Belum cair"}
+            </span>
+          </li>
+        ))}
+      </ul>
 
       <p className="text-[15px] leading-normal text-teks-redup">
         Dataset Simulasi untuk Techcomfest 2027. Angka dan foto adalah contoh,

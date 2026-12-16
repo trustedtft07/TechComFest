@@ -23,6 +23,7 @@ import type {
   AidClaimerRole,
   SampleClaimCodeDto,
 } from "@/types";
+import { useToast } from "@/components/ui/Toast";
 
 const MARK_STYLES: Record<ItemMark, string> = {
   intact: "bg-biru-utama text-white",
@@ -43,6 +44,7 @@ export function ClaimFlow() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState<"lookup" | "submit" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const toast = useToast();
   const [submitted, setSubmitted] = useState(false);
 
   const items = distribution
@@ -143,13 +145,21 @@ export function ClaimFlow() {
       if (!response.ok) throw new Error(await readApiError(response));
 
       setSubmitted(true);
+      toast({
+        tone: "success",
+        title: "Bantuan berhasil diklaim",
+        text: "Terima kasih, konfirmasimu masuk ke pantauan desa.",
+        actionLabel: "Lihat pantauan",
+        href: "#pantauan",
+      });
       router.refresh();
     } catch (error) {
-      setMessage(
+      const text =
         error instanceof Error
           ? error.message
-          : "Konfirmasi gagal dikirim. Coba lagi.",
-      );
+          : "Konfirmasi gagal dikirim. Coba lagi.";
+      setMessage(text);
+      toast({ tone: "error", title: "Konfirmasi belum terkirim", text });
     } finally {
       setBusy(null);
     }
@@ -160,14 +170,14 @@ export function ClaimFlow() {
   return (
     <section
       id="tiga-langkah"
-      className="page-x flex flex-col gap-11 pt-16 pb-12 xl:pt-[72px] xl:pb-[88px]"
+      className="page-x flex flex-col gap-7 pt-10 pb-10 xl:gap-11 xl:pt-[72px] xl:pb-[88px]"
     >
       <div className="flex flex-col gap-2.5">
         <p className="flex items-center gap-2.5 text-[17px] font-semibold text-biru-utama">
           <span className="size-3 rounded-full bg-kunyit" />
           Cara konfirmasi
         </p>
-        <h2 className="font-serif text-[32px] font-bold text-biru-tua sm:text-[40px]">
+        <h2 className="font-serif text-[30px] font-bold text-biru-tua sm:text-[40px]">
           Konfirmasi paketmu dalam tiga langkah
         </h2>
         <p className="text-[17px] text-teks-redup">

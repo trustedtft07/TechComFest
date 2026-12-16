@@ -23,7 +23,9 @@ export function TopPrograms({ totalPrograms, items }: TopProgramsProps) {
   function scrollByCard(direction: 1 | -1) {
     const track = trackRef.current;
     if (!track) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     track.scrollBy({
       left: direction * (track.clientWidth / 3),
       behavior: reduceMotion ? "auto" : "smooth",
@@ -33,12 +35,12 @@ export function TopPrograms({ totalPrograms, items }: TopProgramsProps) {
   return (
     <section className="page-x flex flex-col gap-12 py-16 lg:flex-row">
       <div className="flex flex-col items-center justify-center gap-[18px] rounded-tl-[100px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-biru-muda px-5 py-10 text-center lg:w-[264px] lg:shrink-0">
-        <h2 className="font-serif text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
+        <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
           Proyek terbesar
         </h2>
         <p className="leading-[1.4] text-teks-redup">
-          Diurutkan dari nilai anggaran tertinggi. Bandingkan dana yang cair dengan bukti
-          fisiknya.
+          Diurutkan dari nilai anggaran tertinggi. Bandingkan dana yang cair
+          dengan bukti fisiknya.
         </p>
         <Button href="/jelajah?sort=budget_desc" variant="outline">
           Lihat semua {totalPrograms} program
@@ -68,7 +70,10 @@ export function TopPrograms({ totalPrograms, items }: TopProgramsProps) {
         className="flex min-w-0 flex-1 snap-x snap-mandatory gap-6 overflow-x-auto pb-2"
       >
         {items.map(({ program, photoUrl }, index) => (
-          <li key={program.id} className="flex w-[min(300px,80%)] shrink-0 snap-start lg:w-[calc((100%-48px)/3)]">
+          <li
+            key={program.id}
+            className="flex w-[min(300px,80%)] shrink-0 snap-start lg:w-[calc((100%-48px)/3)]"
+          >
             <div className="flex w-full flex-col [&>a]:flex-1">
               <ProgramCard
                 program={program}

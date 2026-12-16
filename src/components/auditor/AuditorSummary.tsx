@@ -69,24 +69,24 @@ export function AuditorSummary({
         }
       />
 
-      <section className="page-x py-14">
-        <dl className="grid rounded-[28px] border-[1.5px] border-garis-tegas bg-white sm:grid-cols-2 lg:grid-cols-4">
-          <div className="flex flex-col gap-1.5 p-8">
-            <dd className="font-serif text-[52px] leading-none font-bold text-biru-tua">
+      <section className="page-x py-8 lg:py-14">
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-0 lg:rounded-[28px] lg:border-[1.5px] lg:border-garis-tegas lg:bg-white">
+          <div className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-garis-tegas bg-white p-4 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-garis lg:p-8 lg:first:border-l-0">
+            <dd className="font-serif text-[32px] leading-none lg:text-[52px] font-bold text-biru-tua">
               {stats.decidedCount}/{stats.caseCount}
             </dd>
-            <dt className="font-serif text-lg font-bold text-biru-tua">
+            <dt className="font-serif text-base font-bold text-biru-tua lg:text-lg">
               Antrean sudah diputuskan
             </dt>
             <p className="text-[15px] font-semibold text-bata">
               {stats.pendingCount} kasus menunggu
             </p>
           </div>
-          <div className="flex flex-col gap-1.5 border-garis p-8 lg:border-l">
-            <dd className="font-serif text-[52px] leading-none font-bold text-bata">
+          <div className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-garis-tegas bg-white p-4 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-garis lg:p-8 lg:first:border-l-0">
+            <dd className="font-serif text-[32px] leading-none lg:text-[52px] font-bold text-bata">
               {stats.anomalyCount}
             </dd>
-            <dt className="font-serif text-lg font-bold text-biru-tua">
+            <dt className="font-serif text-base font-bold text-biru-tua lg:text-lg">
               Anomali aktif
             </dt>
             <p className="text-[15px] text-teks-redup">Perlu keputusan audit</p>
@@ -101,12 +101,12 @@ export function AuditorSummary({
           ].map(({ label, value, tone }) => (
             <div
               key={label}
-              className="flex flex-col gap-1.5 border-garis p-8 lg:border-l"
+              className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-garis-tegas bg-white p-4 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-garis lg:p-8 lg:first:border-l-0"
             >
-              <dd className="font-serif text-[52px] leading-none font-bold text-biru-tua">
+              <dd className="font-serif text-[32px] leading-none lg:text-[52px] font-bold text-biru-tua">
                 {Math.round(value)}%
               </dd>
-              <dt className="font-serif text-lg font-bold text-biru-tua">
+              <dt className="font-serif text-base font-bold text-biru-tua lg:text-lg">
                 {label}
               </dt>
               <ProgressBar

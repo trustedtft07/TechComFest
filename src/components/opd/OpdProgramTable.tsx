@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { Pager, paginate } from "@/components/ui/Pager";
 import { Pill } from "@/components/ui/Pill";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { cn } from "@/lib/cn";
 import { formatRupiahShort } from "@/lib/format";
 import type { ProgramSummaryDto } from "@/types";
+
+const PAGE_SIZE = 5;
 
 type StatusFilter = "all" | "clarify" | "verified";
 
@@ -43,12 +46,15 @@ export function OpdProgramTable({
   onClarify,
 }: OpdProgramTableProps) {
   const [filter, setFilter] = useState<StatusFilter>("all");
+  const [page, setPage] = useState(1);
 
   const visible = programs.filter(({ id, verificationStatus }) => {
     if (filter === "clarify") return clarificationIds.has(id);
     if (filter === "verified") return verificationStatus === "verified";
     return true;
   });
+
+  const current = paginate(visible, page, PAGE_SIZE);
 
   return (
     <section className="page-x flex flex-col gap-7 pt-20 pb-[88px]">
@@ -67,7 +73,10 @@ export function OpdProgramTable({
               key={value}
               type="button"
               aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
+              onClick={() => {
+                setFilter(value);
+                setPage(1);
+              }}
               className={cn(
                 "rounded-xl border-[1.5px] px-5 py-[11px] text-base font-semibold",
                 filter === value
@@ -107,7 +116,7 @@ export function OpdProgramTable({
               Tidak ada program pada filter ini.
             </p>
           )}
-          {visible.map((program) => {
+          {current.items.map((program) => {
             const needsAnswer = clarificationIds.has(program.id);
             return (
               <div
@@ -177,6 +186,13 @@ export function OpdProgramTable({
           })}
         </div>
       </div>
+      <Pager
+        page={current.page}
+        pageSize={PAGE_SIZE}
+        total={visible.length}
+        noun="program"
+        onChange={setPage}
+      />
     </section>
   );
 }

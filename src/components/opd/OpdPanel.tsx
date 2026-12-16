@@ -7,6 +7,7 @@ import { OpdProgramTable } from "@/components/opd/OpdProgramTable";
 import { OpdSummary } from "@/components/opd/OpdSummary";
 import { ProgressUpdateForm } from "@/components/opd/ProgressUpdateForm";
 import { RoleGate } from "@/components/panel/RoleGate";
+import { ErrorState, SkeletonRows } from "@/components/ui/StateMessage";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import {
   latestClarificationByProgram,
@@ -50,9 +51,25 @@ function OpdWorkspace({ user }: { user: SessionUser }) {
       </Notice>
     );
   const error = programsQuery.error ?? clarificationsQuery.error;
-  if (error) return <Notice>{error}</Notice>;
+  if (error)
+    return (
+      <div className="page-x py-16">
+        <ErrorState
+          title="Data gagal dimuat"
+          text={error}
+          onRetry={() => {
+            programsQuery.reload();
+            clarificationsQuery.reload();
+          }}
+        />
+      </div>
+    );
   if (!programsQuery.data || !clarificationsQuery.data)
-    return <Notice>Memuat panel instansimu...</Notice>;
+    return (
+      <div className="page-x py-16">
+        <SkeletonRows rows={4} label="Memuat panel instansimu" />
+      </div>
+    );
 
   const programs = [...programsQuery.data.programs].sort(
     (a, b) => b.realityGapScore - a.realityGapScore,
@@ -92,7 +109,7 @@ function OpdWorkspace({ user }: { user: SessionUser }) {
         <section className="page-x flex flex-col gap-10 bg-latar pt-[88px] pb-24">
           <div className="flex flex-col gap-2.5">
             <SectionLabel>Tindakan</SectionLabel>
-            <h2 className="font-serif text-[40px] leading-[1.12] font-bold text-biru-tua">
+            <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold text-biru-tua">
               Perbarui progres dan jawab klarifikasi
             </h2>
           </div>

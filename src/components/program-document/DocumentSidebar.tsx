@@ -6,27 +6,29 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { formatRupiahShort } from "@/lib/format";
 import { MILESTONE_LABELS } from "@/lib/labels";
+import { countPaidTermin, TERMIN_COUNT } from "@/lib/program-view";
 import type { ProgramDetailDto } from "@/types";
 
 const COPIED_RESET_MS = 2000;
-const TERMIN_COUNT = 3;
-
-function countPaidTermin({
-  budgetDisbursed,
-  budgetAllocated,
-}: ProgramDetailDto): number {
-  if (budgetAllocated <= 0) return 0;
-  const paid = Math.floor(
-    (budgetDisbursed / budgetAllocated) * TERMIN_COUNT + 0.01,
-  );
-  return Math.min(TERMIN_COUNT, paid);
-}
-
+const PREPARE_MS = 900;
+const PRINT_DONE_MS = 4000;
 export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
   const [copied, setCopied] = useState(false);
+  const [pdfPhase, setPdfPhase] = useState<"idle" | "preparing" | "opened">(
+    "idle",
+  );
   const score = Math.round(program.realityGapScore);
   const paidTermin = countPaidTermin(program);
   const terminAmount = program.budgetAllocated / TERMIN_COUNT;
+
+  function saveAsPdf() {
+    setPdfPhase("preparing");
+    setTimeout(() => {
+      window.print();
+      setPdfPhase("opened");
+      setTimeout(() => setPdfPhase("idle"), PRINT_DONE_MS);
+    }, PREPARE_MS);
+  }
 
   async function copyLink() {
     await navigator.clipboard.writeText(window.location.href);
@@ -70,10 +72,31 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
         </p>
         <Button
           variant="light"
-          onClick={() => window.print()}
+          disabled={pdfPhase === "preparing"}
+          onClick={saveAsPdf}
           className="w-full rounded-[14px] bg-kunyit px-5 py-[15px] text-[17px] font-bold text-biru-tua hover:bg-kunyit/90"
         >
-          Cetak dokumen
+          {pdfPhase === "preparing"
+            ? "Menyiapkan lembar..."
+            : pdfPhase === "opened"
+              ? "Dialog cetak dibuka"
+              : "Simpan sebagai PDF"}
+        </Button>
+        {pdfPhase === "opened" && (
+          <p
+            role="status"
+            className="rounded-xl bg-kunyit/25 px-3 py-2 text-sm text-white"
+          >
+            Kalau tidak muncul, izinkan jendela pop-up lalu tekan lagi. Nama
+            berkas saran: {program.code}-dokumen.pdf
+          </p>
+        )}
+        <Button
+          variant="outline-light"
+          onClick={() => window.print()}
+          className="w-full rounded-[14px] border-[1.5px] px-5 py-3.5 text-[17px]"
+        >
+          Cetak
         </Button>
         <Button
           variant="outline-light"

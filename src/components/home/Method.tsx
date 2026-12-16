@@ -1,23 +1,36 @@
 import Image from "next/image";
 
 const STEPS = [
-  { title: "Pencatatan terbuka", note: "Anggaran dan target tiap program dicatat terbuka." },
-  { title: "Bukti dari lapangan", note: "Warga dan petugas mengirim foto berkala ber-GPS." },
-  { title: "Penandaan otomatis", note: "Selisih dana dan wujud fisik ditandai tanpa menunggu laporan." },
-  { title: "Jawaban instansi", note: "Dinas terkait menjelaskan temuan di halaman yang sama." },
+  {
+    title: "Pencatatan terbuka",
+    note: "Anggaran dan target tiap program dicatat terbuka.",
+  },
+  {
+    title: "Bukti dari lapangan",
+    note: "Warga dan petugas mengirim foto berkala ber-GPS.",
+  },
+  {
+    title: "Penandaan otomatis",
+    note: "Selisih dana dan wujud fisik ditandai tanpa menunggu laporan.",
+  },
+  {
+    title: "Jawaban instansi",
+    note: "Dinas terkait menjelaskan temuan di halaman yang sama.",
+  },
 ] as const;
 
 export function Method() {
   return (
     <section className="page-x flex flex-col gap-12 bg-latar py-16 lg:flex-row lg:gap-20">
       <div className="flex flex-col gap-3.5 lg:w-[480px] lg:shrink-0">
-        <h2 className="font-serif text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
+        <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
           Cara kami memeriksa
         </h2>
         <p className="text-[17px] leading-[1.4] text-teks-redup">
-          Empat langkah dari anggaran sampai temuan, semuanya bisa kamu lihat sendiri.
+          Empat langkah dari anggaran sampai temuan, semuanya bisa kamu lihat
+          sendiri.
         </p>
-        <div className="relative mt-2.5 h-[330px] w-full max-w-[480px]">
+        <div className="relative mt-2.5 h-[220px] w-full max-w-[480px] sm:h-[330px]">
           <Image
             src="/images/puskesmas.png"
             alt="Bangunan puskesmas pembantu yang sedang direhabilitasi"
@@ -39,7 +52,7 @@ export function Method() {
         {STEPS.map(({ title, note }, index) => (
           <li
             key={title}
-            className="flex items-center gap-5 border-t border-garis py-[22px] last:border-b"
+            className="flex items-center gap-4 border-t border-garis py-4 last:border-b sm:gap-5 sm:py-[22px]"
           >
             <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-biru-indigo text-[22px] leading-none font-extrabold text-white">
               {index + 1}

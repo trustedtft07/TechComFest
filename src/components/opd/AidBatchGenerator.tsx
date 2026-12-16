@@ -6,17 +6,43 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field, FIELD_CONTROL } from "@/components/ui/Field";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { QrGalleryDialog } from "@/components/opd/QrGalleryDialog";
 import { requestJson } from "@/lib/api-client";
 import type { AidBatchResponse, ProgramSummaryDto } from "@/types";
+import { useToast } from "@/components/ui/Toast";
 
 const MAX_CARDS = 200;
 const PREVIEW_CARDS = 4;
+const MOBILE_STEP = 8;
 
 type QrCard = { claimCode: string; regionSubarea: string; qrUrl: string };
 
-function CardTile({ card }: { card: QrCard }) {
+function CompactTile({ card }: { card: QrCard }) {
   return (
-    <li className="flex items-center gap-4 rounded-[18px] border-[1.5px] border-garis-tegas bg-latar p-4 print:break-inside-avoid">
+    <li className="animate-pop flex flex-col items-center gap-1.5 rounded-2xl border-[1.5px] border-dashed border-garis-tegas bg-white p-3 text-center">
+      <span className="text-xs font-semibold text-teks-redup">
+        Kartu bantuan
+      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- data URL hasil pembuatan QR di browser */}
+      <img
+        src={card.qrUrl}
+        alt={`Kode QR ${card.claimCode}`}
+        className="size-24"
+      />
+      <span className="text-sm font-extrabold break-all text-biru-tua">
+        {card.claimCode}
+      </span>
+      <span className="text-xs text-teks-redup">{card.regionSubarea}</span>
+    </li>
+  );
+}
+
+function CardTile({ card, index }: { card: QrCard; index: number }) {
+  return (
+    <li
+      style={{ animationDelay: `${index * 90}ms` }}
+      className="animate-pop flex items-center gap-4 rounded-[18px] border-[1.5px] border-garis-tegas bg-latar p-4 print:break-inside-avoid"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- data URL hasil pembuatan QR di browser */}
       <img
         src={card.qrUrl}
@@ -53,7 +79,14 @@ export function AidBatchGenerator({
   const [count, setCount] = useState("20");
   const [cards, setCards] = useState<QrCard[]>([]);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [mobileShown, setMobileShown] = useState(MOBILE_STEP);
+  const [message, setMessageState] = useState<string | null>(null);
+  const toast = useToast();
+
+  function setMessage(text: string | null) {
+    setMessageState(text);
+    if (text) toast({ tone: "error", title: "Kartu QR belum dibuat", text });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,6 +122,11 @@ export function AidBatchGenerator({
           })),
         ),
       );
+      toast({
+        tone: "success",
+        title: "Kartu QR berhasil dibuat",
+        text: `${distributions.length} kupon siap dicetak.`,
+      });
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -103,13 +141,14 @@ export function AidBatchGenerator({
   return (
     <>
       <section
+        id="buat-qr"
         data-print-hidden
         className="relative overflow-hidden bg-biru-tua"
       >
         <div className="page-x relative flex flex-col gap-10 pt-[88px] pb-24">
           <div className="flex flex-col gap-2.5">
             <SectionLabel tone="light">Bantuan</SectionLabel>
-            <h2 className="font-serif text-[40px] leading-[1.12] font-bold text-white">
+            <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold text-white">
               Buat kartu QR bantuan
             </h2>
             <p className="text-[17px] text-white/85">
@@ -207,9 +246,13 @@ export function AidBatchGenerator({
                 </div>
               ) : (
                 <>
-                  <ul className="grid gap-4 sm:grid-cols-2">
-                    {cards.slice(0, PREVIEW_CARDS).map((card) => (
-                      <CardTile key={card.claimCode} card={card} />
+                  <ul className="hidden gap-4 sm:grid-cols-2 lg:grid">
+                    {cards.slice(0, PREVIEW_CARDS).map((card, index) => (
+                      <CardTile
+                        key={card.claimCode}
+                        card={card}
+                        index={index}
+                      />
                     ))}
                   </ul>
                   <p className="text-[15px] text-teks-redup">
@@ -217,6 +260,26 @@ export function AidBatchGenerator({
                     {cards.length} kartu. Lembar cetak memuat semuanya dengan
                     garis potong.
                   </p>
+                  {cards.length > PREVIEW_CARDS && (
+                    <div className="hidden lg:block">
+                      <QrGalleryDialog cards={cards} />
+                    </div>
+                  )}
+                  <ul className="grid grid-cols-2 gap-3 lg:hidden">
+                    {cards.slice(0, mobileShown).map((card) => (
+                      <CompactTile key={card.claimCode} card={card} />
+                    ))}
+                  </ul>
+                  {mobileShown < cards.length && (
+                    <Button
+                      variant="outline"
+                      onClick={() => setMobileShown(mobileShown + MOBILE_STEP)}
+                      className="w-full lg:hidden"
+                    >
+                      Muat lebih banyak ({cards.length - mobileShown} kartu
+                      lagi)
+                    </Button>
+                  )}
                 </>
               )}
             </div>
@@ -225,8 +288,8 @@ export function AidBatchGenerator({
       </section>
       {cards.length > 0 && (
         <ul className="hidden grid-cols-3 gap-3 p-4 print:grid">
-          {cards.map((card) => (
-            <CardTile key={card.claimCode} card={card} />
+          {cards.map((card, index) => (
+            <CardTile key={card.claimCode} card={card} index={index} />
           ))}
         </ul>
       )}

@@ -17,22 +17,22 @@ export function ClaimHero({ monitoredPackages }: ClaimHeroProps) {
         priority
       />
       <div className="page-x relative flex flex-col xl:min-h-[690px] xl:justify-center">
-        <div className="flex max-w-[560px] flex-col items-start gap-[22px] py-16 xl:py-0">
+        <div className="flex max-w-[560px] flex-col items-start gap-[18px] py-10 xl:gap-[22px] xl:py-0">
           <p className="flex items-center gap-2.5 text-[17px] font-semibold text-biru-utama">
             <span className="size-3 rounded-full bg-kunyit" />
             Klaim bantuan
           </p>
-          <h1 className="font-serif text-[40px] leading-[1.16] font-bold text-biru-tua sm:text-[54px]">
+          <h1 className="font-serif text-[30px] leading-[1.16] font-bold text-biru-tua sm:text-[54px]">
             Paket sudah di tanganmu? Cocokkan dengan kuponnya.
           </h1>
-          <p className="text-[19px] leading-normal text-teks-redup">
+          <p className="text-[17px] leading-normal text-teks-redup sm:text-[19px]">
             Pindai kode QR di kupon, lalu cek apakah isi paket sama dengan
             daftar. Hasilnya langsung masuk ke pantauan desamu.
           </p>
-          <div className="flex flex-wrap gap-3 pt-1.5">
+          <div className="flex w-full flex-col gap-3 pt-1.5 sm:w-auto sm:flex-row">
             <Button
               href="#tiga-langkah"
-              className="gap-2.5 px-[26px] py-4 text-[17px]"
+              className="w-full justify-center gap-2.5 px-[26px] py-4 text-[17px] sm:w-auto"
             >
               <Image
                 src="/images/klaim/ikon-qr.svg"
@@ -45,7 +45,7 @@ export function ClaimHero({ monitoredPackages }: ClaimHeroProps) {
             <Button
               href="#kode-manual"
               variant="outline"
-              className="border-[1.5px] bg-white px-[26px] py-4 text-[17px]"
+              className="w-full justify-center border-[1.5px] bg-white px-[26px] py-4 text-[17px] sm:w-auto"
             >
               Ketik kode manual
             </Button>

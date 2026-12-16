@@ -8,21 +8,26 @@ export function Anomalies({ programs }: { programs: ProgramSummaryDto[] }) {
   return (
     <section className="page-x flex flex-col gap-12 bg-latar py-16 lg:flex-row">
       <div className="flex flex-col gap-5 lg:w-[360px] lg:shrink-0">
-        <h2 className="text-[38px] leading-[1.12] font-extrabold tracking-[-0.76px] text-biru-indigo">
+        <h2 className="text-[30px] sm:text-[38px] leading-[1.12] font-extrabold tracking-[-0.76px] text-biru-indigo">
           Ada yang janggal di sekitarmu?
         </h2>
         <p className="text-lg leading-[1.45] text-teks-redup">
-          Ini proyek dan bantuan dengan selisih terbesar antara uang yang cair dan hasil di
-          lapangan.
+          Ini proyek dan bantuan dengan selisih terbesar antara uang yang cair
+          dan hasil di lapangan.
         </p>
         <div className="flex flex-col items-start gap-3.5 rounded-tl-[80px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-biru-utama p-7">
           <p className="text-[22px] leading-tight font-extrabold text-white">
             Menemukan yang tidak sesuai di desamu?
           </p>
           <p className="leading-[1.45] text-biru-muda">
-            Kirim foto dan lokasinya. Kami teruskan ke instansi yang bertanggung jawab.
+            Kirim foto dan lokasinya. Kami teruskan ke instansi yang bertanggung
+            jawab.
           </p>
-          <Button href="/jelajah" variant="light" className="rounded-[14px] px-7 py-[15px] text-base">
+          <Button
+            href="/jelajah"
+            variant="light"
+            className="rounded-[14px] px-7 py-[15px] text-base"
+          >
             Laporkan temuan
           </Button>
         </div>
@@ -35,20 +40,26 @@ export function Anomalies({ programs }: { programs: ProgramSummaryDto[] }) {
             <li key={program.id}>
               <Link
                 href={`/programs/${program.id}`}
-                className="flex flex-col gap-4 rounded-[22px] bg-white px-7 py-[22px] sm:flex-row sm:items-center sm:gap-7"
+                className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-3 rounded-[22px] bg-white px-5 py-[18px] sm:flex sm:flex-row sm:items-center sm:gap-7 sm:px-7 sm:py-[22px]"
               >
-                <div className="flex flex-col gap-0.5 sm:w-[250px] sm:shrink-0">
+                <div className="col-start-1 row-start-1 flex flex-col gap-0.5 sm:w-[250px] sm:shrink-0">
                   <span className="text-[19px] leading-tight font-bold text-biru-indigo">
                     {program.title}
                   </span>
-                  <span className="text-[15px] leading-[1.45] text-teks-redup">{program.regionName}</span>
+                  <span className="text-[15px] leading-[1.45] text-teks-redup">
+                    {program.regionName}
+                  </span>
                 </div>
-                <GapBar gap={gap} />
-                <div className="flex w-24 shrink-0 flex-col items-center text-center">
-                  <span className="text-[40px] leading-none font-extrabold tracking-[-0.8px] text-biru-indigo">
+                <div className="col-span-2 row-start-2 sm:contents">
+                  <GapBar gap={gap} />
+                </div>
+                <div className="col-start-2 row-start-1 flex shrink-0 flex-col items-end text-right sm:w-24 sm:items-center sm:text-center">
+                  <span className="text-[32px] leading-none font-extrabold tracking-[-0.64px] text-biru-indigo sm:text-[40px]">
                     {gap.gapPoints}
                   </span>
-                  <span className="text-sm leading-[1.45] text-teks-redup">poin selisih</span>
+                  <span className="text-sm leading-[1.45] text-teks-redup">
+                    poin selisih
+                  </span>
                 </div>
               </Link>
             </li>

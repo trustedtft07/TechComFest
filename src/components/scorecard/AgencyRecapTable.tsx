@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { Pager, paginate } from "@/components/ui/Pager";
 import { Pill } from "@/components/ui/Pill";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RingChart } from "@/components/ui/RingChart";
@@ -17,12 +18,82 @@ const FILTERS: { value: ProgramType | "all"; label: string }[] = [
   { value: "aid", label: "Bantuan" },
 ];
 
+const MOBILE_PAGE_SIZE = 3;
+const DESKTOP_PAGE_SIZE = 6;
+
+function answeredShare({
+  clarificationResolvedCount,
+  clarificationTotal,
+}: RankedAgency) {
+  return clarificationTotal
+    ? (clarificationResolvedCount / clarificationTotal) * 100
+    : 0;
+}
+
+function AgencyCard({ agency }: { agency: RankedAgency }) {
+  const onTarget = agency.matchPct >= MATCH_TARGET_PCT;
+  const decay = agency.postHandoverDecayCount;
+
+  return (
+    <li className="flex flex-col gap-3.5 rounded-[22px] border-[1.5px] border-garis-tegas bg-white p-[18px]">
+      <div className="flex items-center gap-3.5">
+        <RingChart
+          value={agency.matchPct}
+          label={`${Math.round(agency.matchPct)} persen program sesuai`}
+          size={64}
+          tone={onTarget ? "utama" : "kunyit"}
+        >
+          <span
+            className={cn(
+              "text-base font-extrabold",
+              onTarget ? "text-biru-utama" : "text-bata",
+            )}
+          >
+            {Math.round(agency.matchPct)}%
+          </span>
+        </RingChart>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="font-serif text-base font-bold text-kunyit">
+            #{agency.rank}
+          </span>
+          <span className="text-lg leading-tight font-bold text-biru-tua">
+            {agency.agencyName}
+          </span>
+        </div>
+        <Pill
+          tone={decay > 0 ? "bata" : "outline"}
+          className="px-3 py-1 text-[13px]"
+        >
+          {decay} kasus
+        </Pill>
+      </div>
+      <p className="text-[15px] font-medium text-teks">
+        {agency.clarificationResolvedCount} dari {agency.clarificationTotal}{" "}
+        dijawab
+      </p>
+      <ProgressBar
+        value={answeredShare(agency)}
+        label={`Klarifikasi dijawab ${agency.agencyName}`}
+        trackClass="bg-biru-muda"
+      />
+      <Link
+        href={`/jelajah?agencyId=${agency.agencyId}`}
+        className="flex min-h-11 items-center justify-center rounded-xl border-[1.5px] border-biru-utama text-base font-bold text-biru-utama hover:bg-biru-muda"
+      >
+        Lihat program
+      </Link>
+    </li>
+  );
+}
+
 const ROW_GRID =
   "grid min-w-[1040px] grid-cols-[90px_290px_190px_190px_200px_minmax(0,1fr)] items-center px-8";
 
 export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
   const [filter, setFilter] = useState<ProgramType | "all">("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [desktopPage, setDesktopPage] = useState(1);
 
   const keyword = search.trim().toLowerCase();
   const visible = agencies.filter(
@@ -31,23 +102,26 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
       agencyName.toLowerCase().includes(keyword),
   );
 
+  const mobile = paginate(visible, page, MOBILE_PAGE_SIZE);
+  const desktop = paginate(visible, desktopPage, DESKTOP_PAGE_SIZE);
+
   return (
     <section
       id="rekapitulasi"
-      className="relative scroll-mt-6 overflow-hidden bg-biru-tua"
+      className="relative scroll-mt-6 overflow-hidden bg-latar lg:bg-biru-tua"
     >
       <Image
         src="/images/rapor/latar-cara.svg"
         alt=""
         width={1440}
         height={560}
-        className="absolute top-0 left-0 h-full w-full max-w-none object-cover"
+        className="absolute top-0 left-0 hidden h-full w-full max-w-none object-cover lg:block"
       />
-      <div className="page-x relative flex flex-col gap-[30px] pt-[88px] pb-24">
+      <div className="page-x relative flex flex-col gap-5 pt-12 pb-12 lg:gap-[30px] lg:pt-[88px] lg:pb-24">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex flex-col gap-2.5">
-            <SectionLabel tone="light">Rekapitulasi</SectionLabel>
-            <h2 className="font-serif text-[40px] leading-[1.12] font-bold text-white">
+            <SectionLabel tone="light-desktop">Rekapitulasi</SectionLabel>
+            <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold text-biru-tua lg:text-white">
               Akuntabilitas tiap instansi
             </h2>
           </div>
@@ -59,21 +133,29 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
               id="cari-instansi"
               type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+                setDesktopPage(1);
+              }}
               placeholder="Cari instansi"
-              className="w-[200px] rounded-xl border-[1.5px] border-white/40 bg-white/8 px-[18px] py-[11px] text-base text-white/75 placeholder:text-white/75"
+              className="w-full rounded-xl border-[1.5px] border-garis-tegas bg-white px-[18px] py-[11px] text-base text-teks placeholder:text-teks-redup lg:w-[200px] lg:border-white/40 lg:bg-white/8 lg:text-white/75 lg:placeholder:text-white/75"
             />
             {FILTERS.map(({ value, label }) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={filter === value}
-                onClick={() => setFilter(value)}
+                onClick={() => {
+                  setFilter(value);
+                  setPage(1);
+                  setDesktopPage(1);
+                }}
                 className={cn(
                   "rounded-xl border-[1.5px] px-5 py-[11px] text-base font-semibold",
                   filter === value
                     ? "border-kunyit bg-kunyit text-biru-tua"
-                    : "border-white/50 bg-transparent text-white",
+                    : "border-garis-tegas bg-white text-biru-tua lg:border-white/50 lg:bg-transparent lg:text-white",
                 )}
               >
                 {label}
@@ -82,7 +164,27 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-[28px] border-[1.5px] border-garis-tegas bg-white">
+        <ul className="flex flex-col gap-3.5 lg:hidden">
+          {mobile.items.map((agency) => (
+            <AgencyCard key={agency.agencyId} agency={agency} />
+          ))}
+          {visible.length === 0 && (
+            <li className="py-6 text-center text-base text-teks-redup">
+              Tidak ada instansi yang cocok dengan pencarianmu.
+            </li>
+          )}
+        </ul>
+        <div className="lg:hidden">
+          <Pager
+            page={mobile.page}
+            pageSize={MOBILE_PAGE_SIZE}
+            total={visible.length}
+            noun="instansi"
+            onChange={setPage}
+          />
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-[28px] border-[1.5px] border-garis-tegas bg-white lg:block">
           <div
             role="table"
             aria-label="Rekapitulasi akuntabilitas instansi"
@@ -107,13 +209,9 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
                 Tidak ada instansi yang cocok dengan pencarianmu.
               </p>
             )}
-            {visible.map((agency) => {
+            {desktop.items.map((agency) => {
               const onTarget = agency.matchPct >= MATCH_TARGET_PCT;
-              const answeredPct = agency.clarificationTotal
-                ? (agency.clarificationResolvedCount /
-                    agency.clarificationTotal) *
-                  100
-                : 0;
+              const answeredPct = answeredShare(agency);
               return (
                 <div
                   key={agency.agencyId}
@@ -198,6 +296,16 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
               );
             })}
           </div>
+        </div>
+        <div className="hidden lg:block">
+          <Pager
+            page={desktop.page}
+            pageSize={DESKTOP_PAGE_SIZE}
+            total={visible.length}
+            noun="instansi"
+            onDark
+            onChange={setDesktopPage}
+          />
         </div>
       </div>
     </section>

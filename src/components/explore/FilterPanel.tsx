@@ -20,7 +20,7 @@ const TYPE_OPTIONS = [
   { value: "aid", label: "Bantuan" },
 ] as const;
 
-const FIELD_CLASS = "flex flex-col gap-0.5 rounded-[14px] bg-latar px-5 py-3";
+const FIELD_CLASS = "flex min-w-0 flex-col gap-0.5 rounded-[14px] bg-latar px-4 py-3 lg:px-5";
 const CONTROL_CLASS = "w-full bg-transparent text-[15px] font-semibold text-teks focus:outline-none";
 
 function SelectField({
@@ -75,14 +75,16 @@ export function FilterPanel({ filters, regions }: FilterPanelProps) {
         value={filters.region}
         options={regions.map((region) => ({ value: region, label: region }))}
       />
-      <SelectField name="type" label="Jenis program" allLabel="Semua jenis" value={filters.type} options={TYPE_OPTIONS} />
-      <SelectField
-        name="status"
-        label="Status verifikasi"
-        allLabel="Semua status"
-        value={filters.status}
-        options={Object.entries(VERIFICATION_STATUS_SHORT_LABELS).map(([value, label]) => ({ value, label }))}
-      />
+      <div className="grid grid-cols-2 gap-3.5 lg:contents">
+        <SelectField name="type" label="Jenis program" allLabel="Semua jenis" value={filters.type} options={TYPE_OPTIONS} />
+        <SelectField
+          name="status"
+          label="Status verifikasi"
+          allLabel="Semua status"
+          value={filters.status}
+          options={Object.entries(VERIFICATION_STATUS_SHORT_LABELS).map(([value, label]) => ({ value, label }))}
+        />
+      </div>
       <Button type="submit" className="rounded-[14px] px-[34px] py-5">
         Cari
       </Button>

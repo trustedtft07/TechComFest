@@ -13,10 +13,10 @@ function AgencyBar({ agency }: { agency: RankedAgency }) {
   const decay = agency.postHandoverDecayCount;
 
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
+    <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 sm:flex">
       <span
         className={cn(
-          "flex size-12 shrink-0 items-center justify-center rounded-[14px]",
+          "hidden size-12 shrink-0 items-center justify-center rounded-[14px] sm:flex",
           onTarget ? "bg-biru-muda" : "bg-anomali-latar",
         )}
       >
@@ -31,13 +31,13 @@ function AgencyBar({ agency }: { agency: RankedAgency }) {
           height={24}
         />
       </span>
-      <div className="flex w-[150px] shrink-0 flex-col gap-0.5">
+      <div className="order-1 flex flex-col gap-0.5 sm:order-none sm:w-[150px] sm:shrink-0">
         <p className="text-[17px] leading-normal font-bold text-biru-tua">
           {agency.agencyName}
         </p>
         <p
           className={cn(
-            "text-[13px] font-medium",
+            "hidden text-[13px] font-medium sm:block",
             decay > 0 ? "text-bata" : "text-teks-redup",
           )}
         >
@@ -50,11 +50,11 @@ function AgencyBar({ agency }: { agency: RankedAgency }) {
         aria-valuenow={Math.round(agency.matchPct)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="relative h-5 min-w-[140px] flex-1 rounded-[10px] bg-biru-muda"
+        className="relative order-3 col-span-2 h-4 rounded-[10px] bg-biru-muda sm:order-none sm:col-auto sm:h-5 sm:min-w-[140px] sm:flex-1"
       >
         <div
           className={cn(
-            "h-full rounded-[10px]",
+            "animate-bar h-full rounded-[10px]",
             onTarget ? "bg-biru-utama" : "bg-kunyit",
           )}
           style={{ width: `${agency.matchPct}%` }}
@@ -66,7 +66,7 @@ function AgencyBar({ agency }: { agency: RankedAgency }) {
       </div>
       <p
         className={cn(
-          "w-16 shrink-0 text-[26px] font-extrabold",
+          "order-2 text-xl font-extrabold sm:order-none sm:w-16 sm:shrink-0 sm:text-[26px]",
           onTarget ? "text-biru-utama" : "text-bata",
         )}
       >
@@ -87,11 +87,11 @@ function AverageCard({ agencies, averagePct }: ScorecardComparisonProps) {
   const onTarget = averagePct >= MATCH_TARGET_PCT;
 
   return (
-    <aside className="flex flex-col gap-[18px] rounded-tl-[120px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-biru-tua p-9 text-white lg:w-[420px] lg:shrink-0">
+    <aside className="flex flex-col gap-[18px] rounded-tl-[80px] rounded-tr-[28px] sm:rounded-tl-[120px] rounded-br-[28px] rounded-bl-[28px] bg-biru-tua p-6 text-white sm:p-9 lg:w-[420px] lg:shrink-0">
       <p className="text-sm font-bold tracking-[1.4px] opacity-70">
         RATA-RATA REALISASI
       </p>
-      <div className="flex items-center gap-5">
+      <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-5 sm:text-left">
         <RingChart
           value={averagePct}
           label={`Rata-rata realisasi ${Math.round(averagePct)} persen`}
@@ -141,7 +141,7 @@ export function ScorecardComparison({
   averagePct,
 }: ScorecardComparisonProps) {
   return (
-    <section className="page-x flex flex-col gap-8 bg-latar pt-14 pb-24 lg:flex-row">
+    <section className="page-x flex flex-col gap-6 bg-latar pt-10 pb-12 lg:flex-row lg:gap-8 lg:pt-14 lg:pb-24">
       <div className="flex min-w-0 flex-1 flex-col gap-[18px] rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-9">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
@@ -152,7 +152,7 @@ export function ScorecardComparison({
               Garis tegak menandai batas {MATCH_TARGET_PCT}%.
             </p>
           </div>
-          <ul className="flex flex-col gap-1.5 text-[15px] font-medium text-teks">
+          <ul className="flex gap-4 text-[15px] font-medium text-teks sm:flex-col sm:gap-1.5">
             <li className="flex items-center gap-2">
               <span className="size-3 rounded-full bg-biru-utama" />
               {MATCH_TARGET_PCT}% ke atas
