@@ -25,7 +25,7 @@ function Podium({ agencies }: { agencies: RankedAgency[] }) {
   return (
     <div className="flex w-full flex-col gap-3.5 lg:w-[498px] lg:shrink-0">
       <p className="text-[17px] font-semibold text-kunyit">
-        Papan peringkat · {currentPeriodLabel()}
+        Papan peringkat ({currentPeriodLabel()})
       </p>
       <ol className="flex flex-col gap-3 lg:flex-row lg:items-end">
         {slots.map(({ index, height }) => {
@@ -43,16 +43,16 @@ function Podium({ agencies }: { agencies: RankedAgency[] }) {
                   : "bg-white text-biru-tua lg:border lg:border-b-0 lg:border-white/40 lg:bg-white/14 lg:text-white",
               )}
             >
-              <span className="row-span-2 font-serif text-[28px] leading-none font-bold lg:row-auto lg:text-[30px]">
+              <span className="row-span-2 font-serif text-[28px] leading-none font-bold tabular-nums lg:row-auto lg:text-[30px]">
                 #{agency.rank}
               </span>
-              <span className="text-base leading-[1.25] font-bold lg:text-[15px]">
+              <span className="min-w-0 text-base leading-[1.25] font-bold lg:text-[15px]">
                 {agency.agencyName}
               </span>
-              <span className="row-span-2 font-serif text-[30px] leading-none font-bold lg:row-auto lg:text-[38px]">
+              <span className="row-span-2 font-serif text-[30px] leading-none font-bold tabular-nums lg:row-auto lg:text-[38px]">
                 {Math.round(agency.matchPct)}%
               </span>
-              <span className="text-[13px]">
+              <span className="text-[13px] tabular-nums">
                 {agency.verifiedCount} dari {agency.totalPrograms} sesuai
               </span>
             </li>
@@ -114,7 +114,7 @@ function SummaryStrip({ totals }: { totals: ScorecardTotals }) {
           <div className="flex flex-col">
             <dd
               className={cn(
-                "font-serif text-[32px] leading-[1.05] font-bold lg:text-[38px]",
+                "font-serif text-[28px] leading-[1.05] font-bold tabular-nums sm:text-[32px] lg:text-[38px]",
                 alert ? "text-bata" : "text-biru-tua",
               )}
             >
@@ -141,7 +141,7 @@ export function ScorecardHero({
     <section className="relative bg-latar">
       <div className="absolute inset-x-0 top-0 bottom-[60px] overflow-hidden rounded-br-[80px] bg-biru-tua lg:rounded-br-[140px]">
         <Image
-          src="/images/masuk/foto.jpg"
+          src="/images/jembatan.jpg"
           alt=""
           fill
           sizes="100vw"

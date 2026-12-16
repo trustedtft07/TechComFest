@@ -87,7 +87,7 @@ export function OpdSummary({
           </div>
           <div className="relative hidden h-[260px] w-full overflow-hidden lg:block rounded-tl-[120px] rounded-tr-[36px] rounded-br-[36px] rounded-bl-[36px] lg:h-[360px] lg:w-[500px] lg:shrink-0 lg:rounded-tl-[180px]">
             <Image
-              src="/images/masuk/foto.jpg"
+              src="/images/jembatan.jpg"
               alt=""
               fill
               sizes="500px"

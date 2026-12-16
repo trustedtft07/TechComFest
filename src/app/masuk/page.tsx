@@ -7,6 +7,7 @@ import { sanitizeNextPath } from "@/lib/navigation";
 import type { ProgramListResponse } from "@/types";
 
 export const metadata: Metadata = { title: "Masuk" };
+export const dynamic = "force-dynamic";
 
 type LoginPageProps = {
   searchParams: Promise<{ next?: string; authError?: string }>;
@@ -14,12 +15,24 @@ type LoginPageProps = {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { next, authError } = await searchParams;
-  const { overview } = await fetchApi<ProgramListResponse>("/api/programs");
+  let programCount = 0;
+  try {
+    const { overview } = await fetchApi<ProgramListResponse>("/api/programs");
+    programCount = overview.totalPrograms;
+  } catch {
+    programCount = 0;
+  }
 
   return (
     <div className="relative flex flex-col bg-latar xl:min-h-[920px] xl:flex-row xl:items-start">
-      <Image src="/images/masuk/latar.svg" alt="" fill sizes="100vw" className="object-cover" />
-      <LoginSidePanel programCount={overview.totalPrograms} />
+      <Image
+        src="/images/peta-indonesia.svg"
+        alt=""
+        fill
+        sizes="100vw"
+        className="pointer-events-none object-cover opacity-55"
+      />
+      <LoginSidePanel programCount={programCount} />
       <div className="relative flex flex-col gap-1.5 px-5 pt-8 xl:hidden">
         <h1 className="font-serif text-[28px] leading-[1.2] font-bold text-biru-tua">Masuk ke SaksiDana</h1>
         <p className="text-base text-teks-redup">Satu akun untuk memantau dan menindaklanjuti.</p>

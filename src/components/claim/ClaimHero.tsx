@@ -1,27 +1,48 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
+import { SectionLabel } from "@/components/ui/SectionLabel";
+import { formatRupiah } from "@/lib/format";
+
+type SampleCoupon = {
+  programTitle: string;
+  claimCode: string;
+  recipientMasked: string;
+  regionSubarea: string;
+  unitValue: number;
+};
 
 type ClaimHeroProps = {
   monitoredPackages: number;
+  sampleCoupon?: SampleCoupon | null;
 };
 
-export function ClaimHero({ monitoredPackages }: ClaimHeroProps) {
+export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
+  const couponTitle = sampleCoupon?.programTitle ?? "Paket Bantuan Pangan";
+  const couponCode = sampleCoupon?.claimCode ?? "SKD-CONTOH";
+  const couponRows = [
+    ["Penerima", sampleCoupon?.recipientMasked ?? "Penerima terdaftar"],
+    ["Wilayah", sampleCoupon?.regionSubarea ?? "Desa sasaran"],
+    [
+      "Nilai paket",
+      sampleCoupon && sampleCoupon.unitValue > 0
+        ? formatRupiah(sampleCoupon.unitValue)
+        : "Sesuai pagu",
+    ],
+  ] as const;
+
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative overflow-hidden bg-latar">
       <Image
-        src="/images/klaim/latar.svg"
+        src="/images/peta-indonesia.svg"
         alt=""
         fill
         sizes="100vw"
-        className="-z-10 object-cover"
+        className="pointer-events-none object-cover opacity-55"
         priority
       />
       <div className="page-x relative flex flex-col xl:min-h-[690px] xl:justify-center">
         <div className="flex max-w-[560px] flex-col items-start gap-[18px] py-10 xl:gap-[22px] xl:py-0">
-          <p className="flex items-center gap-2.5 text-[17px] font-semibold text-biru-utama">
-            <span className="size-3 rounded-full bg-kunyit" />
-            Klaim bantuan
-          </p>
+          <SectionLabel>Klaim bantuan</SectionLabel>
           <h1 className="font-serif text-[30px] leading-[1.16] font-bold text-biru-tua sm:text-[54px]">
             Paket sudah di tanganmu? Cocokkan dengan kuponnya.
           </h1>
@@ -95,29 +116,27 @@ export function ClaimHero({ monitoredPackages }: ClaimHeroProps) {
                 Belum diklaim
               </span>
             </div>
-            <p className="font-serif text-[28px] leading-[1.12] font-bold whitespace-nowrap text-biru-tua">
-              Paket pangan Mekar Sari
+            <p className="truncate font-serif text-[26px] leading-[1.15] font-bold text-biru-tua">
+              {couponTitle}
             </p>
             <div className="flex flex-col gap-1.5">
-              <span className="text-4xl font-extrabold tracking-[0.72px] text-biru-utama">
-                SKD-P04-14
+              <span className="text-3xl font-extrabold tracking-[0.72px] tabular-nums text-biru-utama">
+                {couponCode}
               </span>
               <span className="h-1.5 w-[72px] rounded-[3px] bg-kunyit" />
             </div>
             <dl className="flex flex-col pt-1.5">
-              {[
-                ["Penerima", "Penerima P04-14"],
-                ["Wilayah", "Desa Mekar Sari RT 02"],
-                ["Nilai paket", "Rp 350.000"],
-              ].map(([label, value]) => (
+              {couponRows.map(([label, value]) => (
                 <div
                   key={label}
-                  className="flex items-center justify-between border-t border-garis py-2.5"
+                  className="flex items-center justify-between gap-3 border-t border-garis py-2.5"
                 >
-                  <dt className="text-[15px] font-medium text-teks-redup">
+                  <dt className="shrink-0 text-[15px] font-medium text-teks-redup">
                     {label}
                   </dt>
-                  <dd className="text-[17px] font-bold text-teks">{value}</dd>
+                  <dd className="truncate text-[17px] font-bold tabular-nums text-teks">
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -147,7 +166,7 @@ export function ClaimHero({ monitoredPackages }: ClaimHeroProps) {
         </div>
 
         <div className="absolute top-[330px] left-[510px] flex size-[136px] flex-col items-center justify-center rounded-full bg-kunyit text-biru-tua">
-          <span className="text-[46px] leading-normal font-extrabold">
+          <span className="text-[46px] leading-normal font-extrabold tabular-nums">
             {monitoredPackages}
           </span>
           <span className="text-sm font-semibold">paket dipantau</span>

@@ -32,7 +32,7 @@ export function Method() {
         </p>
         <div className="relative mt-2.5 h-[220px] w-full max-w-[480px] sm:h-[330px]">
           <Image
-            src="/images/puskesmas.png"
+            src="/images/puskesmas.jpg"
             alt="Bangunan puskesmas pembantu yang sedang direhabilitasi"
             fill
             sizes="(min-width: 1024px) 480px, 100vw"

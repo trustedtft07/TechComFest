@@ -10,7 +10,7 @@ export function CtaBanner() {
           alt=""
           width={760}
           height={276}
-          className="pointer-events-none absolute top-8 left-[560px] hidden max-w-none lg:block"
+          className="pointer-events-none absolute top-8 left-[560px] hidden max-w-none brightness-0 invert opacity-15 lg:block"
         />
         <div className="relative flex flex-col gap-3 lg:w-[640px]">
           <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-white">

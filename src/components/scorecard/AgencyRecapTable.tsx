@@ -111,11 +111,11 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
       className="relative scroll-mt-6 overflow-hidden bg-latar lg:bg-biru-tua"
     >
       <Image
-        src="/images/rapor/latar-cara.svg"
+        src="/images/peta-indonesia.svg"
         alt=""
-        width={1440}
-        height={560}
-        className="absolute top-0 left-0 hidden h-full w-full max-w-none object-cover lg:block"
+        width={760}
+        height={276}
+        className="pointer-events-none absolute inset-0 hidden size-full max-w-none object-cover brightness-0 invert opacity-10 lg:block"
       />
       <div className="page-x relative flex flex-col gap-5 pt-12 pb-12 lg:gap-[30px] lg:pt-[88px] lg:pb-24">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

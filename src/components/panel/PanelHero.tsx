@@ -20,7 +20,7 @@ export function PanelHero({
   return (
     <section className="relative overflow-hidden rounded-br-[64px] bg-biru-tua lg:rounded-br-[110px]">
       <Image
-        src="/images/masuk/foto.jpg"
+        src="/images/jembatan.jpg"
         alt=""
         fill
         sizes="100vw"
