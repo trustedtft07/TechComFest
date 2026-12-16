@@ -68,8 +68,10 @@ function CardTile({ card, index }: { card: QrCard; index: number }) {
 
 export function AidBatchGenerator({
   programs,
+  onGenerated,
 }: {
   programs: ProgramSummaryDto[];
+  onGenerated?: () => void;
 }) {
   const aidPrograms = programs.filter(
     ({ programType }) => programType === "aid",
@@ -127,6 +129,7 @@ export function AidBatchGenerator({
         title: "Kartu QR berhasil dibuat",
         text: `${distributions.length} kupon siap dicetak.`,
       });
+      onGenerated?.();
     } catch (error) {
       setMessage(
         error instanceof Error

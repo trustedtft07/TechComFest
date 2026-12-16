@@ -27,7 +27,7 @@ const PIN_ICON = L.divIcon({
   className: "",
   iconSize: [36, 36],
   iconAnchor: [18, 18],
-  html: '<span style="display:flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:9999px;background:#b5523a;box-shadow:0 0 0 5px rgba(255,255,255,.85)"><span style="width:12px;height:12px;border-radius:9999px;border:3px solid #fff"></span></span>',
+  html: '<span style="display:flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:9999px;background:#9e3f29;box-shadow:0 0 0 5px rgba(255,255,255,.85)"><span style="width:12px;height:12px;border-radius:9999px;border:3px solid #fff"></span></span>',
 });
 
 function ClickToPick({ onChange }: Pick<LocationPickerProps, "onChange">) {
@@ -69,14 +69,14 @@ export function LocationPicker({
           className="size-full"
         >
           <TileLayer
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
           />
           <Circle
             center={center}
             radius={radiusMeters}
             pathOptions={{
-              color: "#b5523a",
+              color: "#9e3f29",
               dashArray: "6 6",
               fillOpacity: 0.12,
             }}

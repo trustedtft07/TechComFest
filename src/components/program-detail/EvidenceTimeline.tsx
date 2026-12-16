@@ -56,7 +56,7 @@ export function EvidenceTimeline({ program }: { program: ProgramDetailDto }) {
   const photos: EvidencePhoto[] = updates.map((update) => ({
     id: update.id,
     url: update.photoUrl,
-    label: `Bukti dinas · ${MILESTONE_LABELS[update.milestoneStage]}`,
+    label: `Bukti dinas - ${MILESTONE_LABELS[update.milestoneStage]}`,
     createdAt: update.createdAt,
     latitude: update.latitude,
     longitude: update.longitude,
@@ -79,7 +79,7 @@ export function EvidenceTimeline({ program }: { program: ProgramDetailDto }) {
     .join(" dan ");
 
   return (
-    <div className="flex flex-1 flex-col gap-1 rounded-[28px] border-[1.5px] border-garis-tegas bg-white px-7 pt-7 pb-8">
+    <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-[28px] border-[1.5px] border-garis-tegas bg-white px-5 pt-6 pb-7 sm:px-7 sm:pt-7 sm:pb-8">
       <h3 className="font-serif text-[22px] font-bold text-biru-tua">
         Dokumentasi resmi dinas
       </h3>
@@ -100,7 +100,7 @@ export function EvidenceTimeline({ program }: { program: ProgramDetailDto }) {
             {update.note && (
               <p className="text-[15px] text-teks">{update.note}</p>
             )}
-            <div className="flex items-center gap-3 rounded-2xl border-[1.5px] border-garis-tegas bg-latar py-2.5 pr-3.5 pl-2.5">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-garis-tegas bg-latar p-2.5 sm:flex-nowrap sm:pr-3.5">
               <div className="relative h-[60px] w-[84px] shrink-0">
                 <Image
                   src={update.photoUrl}
@@ -145,8 +145,8 @@ export function EvidenceTimeline({ program }: { program: ProgramDetailDto }) {
         )}
       </ol>
 
-      <div className="mt-4 flex items-center gap-4 rounded-2xl bg-biru-muda px-5 py-4">
-        <span className="text-[28px] font-extrabold whitespace-nowrap text-bata">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-biru-muda px-4 py-4 sm:flex-nowrap sm:px-5">
+        <span className={cn("text-2xl font-extrabold tabular-nums sm:text-[28px] sm:whitespace-nowrap", missing.length > 0 ? "text-bata" : "text-biru-utama")}>
           {requiredStages.length - missing.length} dari {requiredStages.length}
         </span>
         <p className="flex-1 text-[15px] text-biru-tua">

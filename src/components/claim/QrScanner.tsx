@@ -19,26 +19,39 @@ export function QrScanner({ onScan }: QrScannerProps) {
 
   useEffect(() => {
     const scanner = new Html5Qrcode(regionId);
-    let stopped = false;
-    const started = scanner
+    let active = true;
+    let running = false;
+
+    const startPromise = scanner
       .start(
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: SCAN_BOX_PX, height: SCAN_BOX_PX } },
         (text) => {
-          if (stopped) return;
-          stopped = true;
+          if (!active) return;
+          active = false;
           onScan(text);
         },
         undefined,
       )
-      .catch(() => setError(true));
+      .then(() => {
+        running = true;
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
 
     return () => {
-      stopped = true;
-      started
-        .then(() => scanner.stop())
-        .then(() => scanner.clear())
-        .catch(() => undefined);
+      active = false;
+      void startPromise.finally(async () => {
+        try {
+          if (running || scanner.isScanning) {
+            await scanner.stop();
+          }
+          scanner.clear();
+        } catch {
+          // Abaikan galat saat membersihkan kamera ketika komponen dilepas.
+        }
+      });
     };
   }, [regionId, onScan, attempt]);
 

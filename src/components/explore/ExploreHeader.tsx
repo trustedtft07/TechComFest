@@ -19,15 +19,15 @@ export function ExploreHeader({ overview }: { overview: PublicImpactOverviewDto 
           sebanding dengan wujud di lapangan.
         </p>
       </div>
-      <dl className="flex gap-3">
+      <dl className="grid grid-cols-3 gap-2 sm:flex sm:gap-3">
         {counters.map(({ value, label, tone }) => (
           <div
             key={label}
-            className="flex flex-col items-center gap-0.5 rounded-[18px] border border-garis bg-white px-[22px] py-3.5"
+            className="flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] border border-garis bg-white px-2.5 py-3 sm:px-[22px] sm:py-3.5"
           >
             <dt className="sr-only">{label}</dt>
-            <dd className={cn("text-[28px] leading-normal font-extrabold", tone)}>{value}</dd>
-            <span aria-hidden="true" className="text-xs font-medium whitespace-nowrap text-teks-redup">
+            <dd className={cn("text-2xl leading-normal font-extrabold tabular-nums sm:text-[28px]", tone)}>{value}</dd>
+            <span aria-hidden="true" className="text-center text-[11px] font-medium text-teks-redup sm:text-xs sm:whitespace-nowrap">
               {label}
             </span>
           </div>

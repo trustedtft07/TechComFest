@@ -9,15 +9,82 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { useToast } from "@/components/ui/Toast";
 import { requestJson } from "@/lib/api-client";
 import { formatRupiahShort } from "@/lib/format";
+import { csvImportRowSchema } from "@/lib/validators";
 import type { ImportResponse, ProgramSummaryDto } from "@/types";
 
 const SAMPLE_CSV_URL = "/samples/program-impor-demo.csv";
+const MAX_IMPORT_ROWS = 100;
+const PREVIEW_ROW_LIMIT = 8;
+
+type ValidationRow = {
+  rowNumber: number;
+  code: string;
+  title: string;
+  budgetAllocated: number | null;
+  ok: boolean;
+  error?: string;
+};
 
 type Source = {
   name: string;
   rowCount: number;
+  validCount: number;
+  invalidCount: number;
+  previewRows: ValidationRow[];
   payload: { csv: string } | { rows: unknown[] };
 };
+
+function validateRows(rawRows: unknown[]): {
+  validCount: number;
+  invalidCount: number;
+  previewRows: ValidationRow[];
+} {
+  let validCount = 0;
+  let invalidCount = 0;
+  const previewRows: ValidationRow[] = [];
+
+  for (let index = 0; index < rawRows.length; index += 1) {
+    const raw = (rawRows[index] ?? {}) as Record<string, unknown>;
+    const parsed = csvImportRowSchema.safeParse(raw);
+    let error: string | undefined;
+
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const field = issue?.path.join(".") || "kolom";
+      error = `${field}: ${issue?.message ?? "format tidak valid"}`;
+    } else {
+      const d = parsed.data;
+      const start = new Date(d.startDate);
+      const end = new Date(d.endDate);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        error = "Format tanggal mulai/selesai tidak valid.";
+      } else if (end < start) {
+        error = "Tanggal selesai lebih awal dari tanggal mulai.";
+      } else if (d.budgetDisbursed > d.budgetAllocated) {
+        error = "Dana cair melebihi pagu anggaran.";
+      }
+    }
+
+    const ok = !error;
+    if (ok) validCount += 1;
+    else invalidCount += 1;
+
+    if (previewRows.length < PREVIEW_ROW_LIMIT || !ok) {
+      if (previewRows.length < PREVIEW_ROW_LIMIT) {
+        previewRows.push({
+          rowNumber: index + 1,
+          code: String(raw.code ?? `#${index + 1}`),
+          title: String(raw.title ?? "(Tanpa judul)"),
+          budgetAllocated: parsed.success ? parsed.data.budgetAllocated : null,
+          ok,
+          error,
+        });
+      }
+    }
+  }
+
+  return { validCount, invalidCount, previewRows };
+}
 
 async function readSource(file: File): Promise<Source> {
   const text = await file.text();
@@ -25,10 +92,25 @@ async function readSource(file: File): Promise<Source> {
     const rows: unknown = JSON.parse(text);
     if (!Array.isArray(rows))
       throw new Error("Berkas JSON harus berisi daftar program.");
-    return { name: file.name, rowCount: rows.length, payload: { rows } };
+    const validation = validateRows(rows);
+    return {
+      name: file.name,
+      rowCount: rows.length,
+      ...validation,
+      payload: { rows },
+    };
   }
-  const { data } = Papa.parse(text, { header: true, skipEmptyLines: true });
-  return { name: file.name, rowCount: data.length, payload: { csv: text } };
+  const { data } = Papa.parse<Record<string, unknown>>(text, {
+    header: true,
+    skipEmptyLines: true,
+  });
+  const validation = validateRows(data);
+  return {
+    name: file.name,
+    rowCount: data.length,
+    ...validation,
+    payload: { csv: text },
+  };
 }
 
 function ScorePill({ program }: { program: ProgramSummaryDto }) {
@@ -128,13 +210,13 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
               type="file"
               accept=".csv,.json,text/csv,application/json"
               onChange={(event) => void pickFile(event.target.files?.[0])}
-              className="sr-only"
+              className="peer sr-only"
             />
             <label
               htmlFor="berkas-impor"
               onDragOver={(event) => event.preventDefault()}
               onDrop={drop}
-              className="flex flex-1 flex-col items-center justify-center gap-2.5 rounded-[18px] border-2 border-dashed border-biru-utama px-6 py-11 text-center"
+              className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[18px] border-2 border-dashed border-biru-utama px-6 py-11 text-center peer-focus-visible:ring-2 peer-focus-visible:ring-biru-utama peer-focus-visible:ring-offset-2"
             >
               <Image
                 src="/images/panel/ikon-unggah.svg"
@@ -158,12 +240,18 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
             )}
             <Button
               onClick={runImport}
-              disabled={!source || source.rowCount === 0 || busy}
+              disabled={
+                !source ||
+                source.rowCount === 0 ||
+                source.rowCount > MAX_IMPORT_ROWS ||
+                source.invalidCount > 0 ||
+                busy
+              }
               className="w-full rounded-[14px] py-4 text-[17px] font-bold"
             >
               {busy
                 ? "Memindai..."
-                : `Pindai dan impor ${source?.rowCount ?? 0} program`}
+                : `Pindai dan impor ${source?.validCount ?? 0} program`}
             </Button>
           </div>
 
@@ -193,7 +281,7 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
                         <p className="text-lg leading-[1.3] font-bold text-biru-tua">
                           {program.title}
                         </p>
-                        <p className="text-[15px] font-medium text-teks-redup">
+                        <p className="text-[15px] font-medium tabular-nums text-teks-redup">
                           {formatRupiahShort(program.budgetAllocated)} Cair{" "}
                           {Math.round(program.disbursementPct)}%, fisik{" "}
                           {Math.round(program.officialProgressPct)}%
@@ -204,10 +292,64 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
                   ))}
                 </ul>
               </>
+            ) : source ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2 text-[15px] font-semibold tabular-nums">
+                  <span className="rounded-lg bg-biru-muda px-3 py-1.5 text-biru-utama">
+                    {source.validCount} baris valid
+                  </span>
+                  {source.invalidCount > 0 && (
+                    <span className="rounded-lg bg-anomali-latar px-3 py-1.5 text-bata">
+                      {source.invalidCount} baris perlu diperbaiki
+                    </span>
+                  )}
+                  {source.rowCount > MAX_IMPORT_ROWS && (
+                    <span className="rounded-lg bg-anomali-latar px-3 py-1.5 text-bata">
+                      Melebihi batas {MAX_IMPORT_ROWS} baris
+                    </span>
+                  )}
+                </div>
+                <ul className="flex flex-col gap-2.5">
+                  {source.previewRows.map((row) => (
+                    <li
+                      key={`${row.rowNumber}-${row.code}`}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-garis bg-latar px-4 py-3"
+                    >
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <p className="truncate text-[15px] font-bold text-biru-tua">
+                          Baris {row.rowNumber}: {row.code} - {row.title}
+                        </p>
+                        <p
+                          className={
+                            row.ok
+                              ? "text-sm tabular-nums text-teks-redup"
+                              : "text-sm font-medium text-bata"
+                          }
+                        >
+                          {row.ok
+                            ? row.budgetAllocated !== null
+                              ? `Pagu ${formatRupiahShort(row.budgetAllocated)}, skema valid`
+                              : "Skema valid"
+                            : row.error}
+                        </p>
+                      </div>
+                      <Pill tone={row.ok ? "outline-utama" : "bata"}>
+                        {row.ok ? "Valid" : "Gagal"}
+                      </Pill>
+                    </li>
+                  ))}
+                </ul>
+                {source.rowCount > PREVIEW_ROW_LIMIT && (
+                  <p className="text-sm text-teks-redup">
+                    Menampilkan {PREVIEW_ROW_LIMIT} baris pertama dari{" "}
+                    {source.rowCount} baris.
+                  </p>
+                )}
+              </>
             ) : (
               <p className="rounded-2xl border border-dashed border-garis-tegas px-5 py-10 text-center text-[15px] leading-normal text-teks-redup">
-                Pilih berkas lalu tekan pindai. Hasil validasi dan prediksi skor
-                celah tiap program tampil di sini.
+                Pilih berkas lalu tekan pindai. Hasil validasi skema dan
+                prediksi skor celah tiap program tampil di sini.
               </p>
             )}
           </div>

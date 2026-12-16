@@ -130,7 +130,7 @@ function OpdWorkspace({ user }: { user: SessionUser }) {
           </div>
         </section>
       </div>
-      <AidBatchGenerator programs={programs} />
+      <AidBatchGenerator programs={programs} onGenerated={reload} />
     </>
   );
 }

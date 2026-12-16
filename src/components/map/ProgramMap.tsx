@@ -17,16 +17,31 @@ type ProgramMapProps = {
   className?: string;
 };
 
+const PIN_COLORS = {
+  verified: "#2b6b6b",
+  needs_review: "#9a7228",
+  anomaly: "#9e3f29",
+} as const;
+
+const INFRA_ICON_SVG =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/></svg>';
+const AID_ICON_SVG =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>';
+
 function createPinIcon(program: ProgramSummaryDto, selected: boolean): L.DivIcon {
-  const color = program.verificationStatus === "verified" ? "#2b6b6b" : "#b5523a";
-  const size = selected ? 56 : 44;
-  const ring = selected ? "box-shadow:0 0 0 6px rgba(255,255,255,.85);" : "";
+  const color = PIN_COLORS[program.verificationStatus];
+  const size = selected ? 48 : 38;
+  const radius = program.programType === "aid" ? "12px" : "9999px";
+  const ring = selected
+    ? "box-shadow:0 0 0 5px rgba(255,255,255,.92),0 8px 20px rgba(20,40,47,.32);"
+    : "box-shadow:0 3px 10px rgba(20,40,47,.25);";
+  const glyph = program.programType === "aid" ? AID_ICON_SVG : INFRA_ICON_SVG;
 
   return L.divIcon({
     className: "",
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<span style="display:flex;width:${size}px;height:${size}px;align-items:center;justify-content:center;border-radius:9999px;background:${color};${ring}"><span style="width:${size / 3}px;height:${size / 3}px;border-radius:9999px;border:3px solid #fff"></span></span>`,
+    html: `<span style="display:flex;width:${size}px;height:${size}px;align-items:center;justify-content:center;border-radius:${radius};border:2.5px solid #fff;background:${color};${ring}">${glyph}</span>`,
   });
 }
 
@@ -50,6 +65,10 @@ export function ProgramMap({ programs, selectedId, onSelect, className }: Progra
 
   function locateUser() {
     setLocationError(null);
+    if (!("geolocation" in navigator)) {
+      setLocationError("Browser ini tidak mendukung akses lokasi GPS.");
+      return;
+    }
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => map?.flyTo([coords.latitude, coords.longitude], USER_ZOOM),
       () => setLocationError("Lokasi tidak dapat diakses. Izinkan akses lokasi di browser.")
@@ -72,8 +91,8 @@ export function ProgramMap({ programs, selectedId, onSelect, className }: Progra
         className="size-full"
       >
         <TileLayer
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
         />
         {programs.map((program) => (
           <Marker
@@ -89,16 +108,16 @@ export function ProgramMap({ programs, selectedId, onSelect, className }: Progra
       <button
         type="button"
         onClick={locateUser}
-        className="absolute top-6 left-6 z-[1000] min-h-11 rounded-xl bg-white px-5 text-sm font-semibold text-biru-utama"
+        className="absolute top-4 left-4 z-[1000] min-h-11 rounded-xl bg-white px-4 text-sm font-semibold text-biru-utama shadow-sm sm:top-6 sm:left-6 sm:px-5"
       >
         Lokasi saya
       </button>
-      <div className="absolute top-6 right-6 z-[1000] flex flex-col gap-2">
+      <div className="absolute top-4 right-4 z-[1000] flex flex-col gap-2 sm:top-6 sm:right-6">
         <button
           type="button"
           aria-label="Perbesar peta"
           onClick={() => map?.zoomIn()}
-          className="flex size-11 items-center justify-center rounded-xl bg-white text-xl font-bold text-biru-tua"
+          className="flex size-11 items-center justify-center rounded-xl bg-white text-xl font-bold text-biru-tua shadow-sm"
         >
           +
         </button>
@@ -106,23 +125,30 @@ export function ProgramMap({ programs, selectedId, onSelect, className }: Progra
           type="button"
           aria-label="Perkecil peta"
           onClick={() => map?.zoomOut()}
-          className="flex size-11 items-center justify-center rounded-xl bg-white text-xl font-bold text-biru-tua"
+          className="flex size-11 items-center justify-center rounded-xl bg-white text-xl font-bold text-biru-tua shadow-sm"
         >
           -
         </button>
       </div>
-      <ul className="absolute bottom-6 left-6 z-[1000] flex gap-[18px] rounded-xl bg-white px-5 py-3 text-[13px] font-medium text-teks">
-        <li className="flex items-center gap-2">
+      <ul className="absolute right-4 bottom-4 left-4 z-[1000] flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl bg-white/95 px-4 py-2.5 text-xs font-medium text-teks shadow-sm sm:right-auto sm:bottom-6 sm:left-6 sm:gap-[18px] sm:px-5 sm:py-3 sm:text-[13px]">
+        <li className="flex items-center gap-1.5">
           <span className="size-3 rounded-full bg-biru-utama" aria-hidden="true" />
-          Sesuai target
+          Sesuai
         </li>
-        <li className="flex items-center gap-2">
+        <li className="flex items-center gap-1.5">
+          <span className="size-3 rounded-full bg-kunyit-tua" aria-hidden="true" />
+          Perlu dicek
+        </li>
+        <li className="flex items-center gap-1.5">
           <span className="size-3 rounded-full bg-bata" aria-hidden="true" />
-          Perlu diperiksa
+          Anomali
+        </li>
+        <li className="hidden items-center gap-1.5 border-l border-garis pl-3 text-teks-redup sm:flex">
+          Bulat: Infrastruktur, Kotak: Bantuan
         </li>
       </ul>
       {locationError && (
-        <p role="status" className="absolute bottom-20 left-6 z-[1000] max-w-xs rounded-xl bg-white px-4 py-2 text-[13px] text-bata">
+        <p role="status" className="absolute bottom-20 left-4 z-[1000] max-w-xs rounded-xl bg-white px-4 py-2 text-[13px] text-bata shadow-sm sm:left-6">
           {locationError}
         </p>
       )}

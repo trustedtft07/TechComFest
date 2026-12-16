@@ -1,4 +1,5 @@
 import { SegmentBar } from "@/components/claim/SegmentBar";
+import { SectionLabel } from "@/components/ui/SectionLabel";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { AID_CLAIM_LABELS, CLAIMER_ROLE_LABELS } from "@/lib/labels";
@@ -63,10 +64,7 @@ export function DistributionMonitor({
       className="page-x flex scroll-mt-6 flex-col gap-7 bg-latar py-10 xl:gap-11 xl:pt-[88px] xl:pb-24"
     >
       <div className="flex flex-col gap-2.5">
-        <p className="flex items-center gap-2.5 text-[17px] font-semibold text-biru-utama">
-          <span className="size-3 rounded-full bg-kunyit" />
-          Pantauan penyaluran
-        </p>
+        <SectionLabel>Pantauan penyaluran</SectionLabel>
         <h2 className="font-serif text-[30px] font-bold text-biru-tua sm:text-[40px]">
           {program.title}: siapa yang sudah menerima?
         </h2>
@@ -78,11 +76,11 @@ export function DistributionMonitor({
 
       <div className="flex flex-col gap-8 xl:flex-row xl:items-end xl:gap-14">
         <div className="flex flex-col xl:w-[360px]">
-          <div className="flex items-end gap-3">
-            <span className="font-serif text-[88px] leading-none font-bold text-biru-tua xl:text-[112px]">
+          <div className="flex items-end gap-3 tabular-nums">
+            <span className="font-serif text-[72px] leading-none font-bold text-biru-tua sm:text-[88px] xl:text-[112px]">
               {summary.receivedIntactCount}
             </span>
-            <span className="pb-4 text-2xl font-bold text-biru-tua">
+            <span className="pb-3 text-xl font-bold text-biru-tua sm:pb-4 sm:text-2xl">
               dari {summary.totalPackages} paket
             </span>
           </div>
@@ -137,23 +135,25 @@ export function DistributionMonitor({
           ))}
         </div>
 
-        <div className="flex flex-col gap-4 self-stretch rounded-tl-[28px] rounded-tr-[100px] rounded-b-[28px] border-[1.5px] border-bata bg-anomali-latar p-8 xl:w-[420px] xl:shrink-0">
-          <div className="flex items-center gap-3">
-            <span className="flex size-8 items-center justify-center rounded-full bg-bata text-[19px] font-extrabold text-white">
-              !
-            </span>
-            <p className="text-[19px] font-bold text-bata">
-              Temuan perlu diperiksa
+        {incomplete > 0 && (
+          <div className="flex flex-col gap-4 self-stretch rounded-tl-[28px] rounded-tr-[100px] rounded-b-[28px] border-[1.5px] border-bata bg-anomali-latar p-8 xl:w-[420px] xl:shrink-0">
+            <div className="flex items-center gap-3">
+              <span className="flex size-8 items-center justify-center rounded-full bg-bata text-[19px] font-extrabold text-white">
+                !
+              </span>
+              <p className="text-[19px] font-bold text-bata">
+                Temuan perlu diperiksa
+              </p>
+            </div>
+            <p className="text-[64px] leading-normal font-extrabold tabular-nums text-bata">
+              {Math.round(summary.tamperedRatePct)}%
+            </p>
+            <p className="text-[17px] leading-[1.45] text-teks">
+              konfirmasi ({incomplete} dari {answered}) melaporkan isi paket tidak
+              utuh. Program ditandai untuk pemeriksaan dinas dan auditor.
             </p>
           </div>
-          <p className="text-[64px] leading-normal font-extrabold text-bata">
-            {Math.round(summary.tamperedRatePct)}%
-          </p>
-          <p className="text-[17px] leading-[1.45] text-teks">
-            konfirmasi ({incomplete} dari {answered}) melaporkan isi paket tidak
-            utuh. Program ditandai untuk pemeriksaan dinas dan auditor.
-          </p>
-        </div>
+        )}
       </div>
 
       <div className="flex flex-col rounded-[28px] border-[1.5px] border-garis-tegas bg-white px-6 pt-8 pb-3 sm:px-9">

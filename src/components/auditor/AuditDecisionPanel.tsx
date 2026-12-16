@@ -109,7 +109,7 @@ function DecisionForm({
             <label
               key={value}
               className={cn(
-                "flex items-center gap-3.5 rounded-2xl px-[18px] py-4",
+                "flex cursor-pointer items-center gap-3.5 rounded-2xl px-[18px] py-4 focus-within:ring-2 focus-within:ring-biru-utama focus-within:ring-offset-2",
                 checked
                   ? "border-[2.5px] border-biru-utama bg-biru-muda"
                   : "border-[1.5px] border-garis-tegas bg-white",

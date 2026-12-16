@@ -6,8 +6,9 @@ import { fetchApi } from "@/lib/api";
 import type { ProgramListResponse } from "@/types";
 
 export const metadata: Metadata = { title: "Jelajah dan Peta Program" };
+export const dynamic = "force-dynamic";
 
-const FILTER_KEYS = ["search", "region", "type", "status", "agencyId"] as const;
+const FILTER_KEYS = ["search", "region", "type", "category", "status", "sort", "agencyId"] as const;
 
 type JelajahPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -29,14 +30,26 @@ export default async function JelajahPage({ searchParams }: JelajahPageProps) {
     fetchApi<ProgramListResponse>(`/api/programs?${query}`),
     query.size > 0 ? fetchApi<ProgramListResponse>("/api/programs") : null,
   ]);
-  const regions = [...new Set((all ?? filtered).programs.map((program) => program.regionName))].sort();
+  const sourcePrograms = (all ?? filtered).programs;
+  const regions = [...new Set(sourcePrograms.map((program) => program.regionName))].sort();
+  const categories = [...new Set(sourcePrograms.map((program) => program.category))].sort();
+  const activeAgencyName = filters.agencyId
+    ? sourcePrograms.find((program) => program.agency.id === filters.agencyId)?.agency.name
+    : undefined;
 
   return (
     <ProgramExplorer
       key={query.toString()}
       programs={filtered.programs}
       header={<ExploreHeader overview={filtered.overview} />}
-      filters={<FilterPanel filters={filters} regions={regions} />}
+      filters={
+        <FilterPanel
+          filters={filters}
+          regions={regions}
+          categories={categories}
+          activeAgencyName={activeAgencyName}
+        />
+      }
     />
   );
 }

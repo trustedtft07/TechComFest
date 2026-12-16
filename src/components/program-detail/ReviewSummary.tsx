@@ -48,7 +48,7 @@ function MeasureBar({
       <div className="h-8 rounded-[10px] bg-garis">
         <div
           className={cn(
-            "flex h-full items-center justify-end rounded-[10px] pr-3 text-lg font-extrabold text-white",
+            "flex h-full items-center justify-end rounded-[10px] pr-3 text-lg font-extrabold tabular-nums text-white",
             tone === "bata" ? "bg-bata" : "bg-biru-utama",
           )}
           style={{ width: `${Math.max(value, 8)}%` }}
@@ -65,18 +65,23 @@ function unitCostNote(program: ProgramDetailDto): string {
     ({ ruleCode }) => ruleCode === "UNIT_COST_OUTLIER",
   );
   if (!overpriced) {
-    return "Sesuai acuan daerah. Selisih berasal dari progres fisik yang tertinggal, bukan dari harga.";
+    return program.verificationStatus === "verified"
+      ? "Harga satuan berada dalam batas wajar sesuai acuan daerah."
+      : "Harga satuan sesuai acuan daerah. Selisih berasal dari realisasi fisik atau temuan lapangan, bukan harga.";
   }
-  const premiumPct = Math.round(
-    (program.actualUnitCost / program.unitCostBenchmark - 1) * 100,
-  );
-  return `Harga satuan program ini ${premiumPct}% di atas patokan, sehingga ikut menambah selisih.`;
+  const premiumPct =
+    program.unitCostBenchmark > 0
+      ? Math.round((program.actualUnitCost / program.unitCostBenchmark - 1) * 100)
+      : 0;
+  return `Harga satuan program ini ${premiumPct}% di atas patokan daerah, sehingga memicu peringatan anomali harga.`;
 }
 
 export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
   const gap = getProgramGap(program);
   const status = SCORE_STATUS[program.verificationStatus];
   const fundPct = program.disbursementPct;
+  const diffPoints = Math.max(0, Math.round(fundPct - gap.actualPct));
+  const flaggedGap = program.verificationStatus !== "verified" || diffPoints > 10;
   const physicalLabel =
     program.programType === "aid" ? "Paket diterima" : "Progres fisik";
 
@@ -105,17 +110,24 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
               tone="utama"
             />
             <div className="flex justify-center">
-              <span className="rounded-full bg-bata px-[18px] py-2 text-[15px] font-bold text-white">
-                Selisih {Math.max(0, Math.round(fundPct - gap.actualPct))} poin
+              <span
+                className={cn(
+                  "rounded-full px-[18px] py-2 text-[15px] font-bold tabular-nums text-white",
+                  flaggedGap && diffPoints > 0 ? "bg-bata" : "bg-biru-utama",
+                )}
+              >
+                {diffPoints > 0
+                  ? `Selisih ${diffPoints} poin`
+                  : "Dana cair dan wujud selaras"}
               </span>
             </div>
             <MeasureBar
               label={physicalLabel}
               value={gap.actualPct}
-              tone="bata"
+              tone={flaggedGap ? "bata" : "utama"}
             />
             <ul
-              className="flex justify-between text-sm font-medium text-teks-redup"
+              className="flex justify-between text-sm font-medium tabular-nums text-teks-redup"
               aria-hidden="true"
             >
               {AXIS_TICKS.map((tick) => (
@@ -123,17 +135,33 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
               ))}
             </ul>
           </div>
-          <div className="flex flex-col gap-3 rounded-2xl bg-biru-muda px-7 py-[22px] sm:flex-row sm:items-center sm:gap-7">
-            <div className="flex flex-col gap-1">
-              <span className="text-[15px] font-medium text-teks-redup">
-                Patokan harga satuan
-              </span>
-              <span className="text-[26px] leading-tight font-extrabold text-biru-tua">
-                {formatRupiah(program.unitCostBenchmark)} / {program.unitLabel}
-              </span>
+          <div className="flex flex-col gap-4 rounded-2xl bg-biru-muda px-5 py-5 sm:px-7 sm:py-[22px]">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1">
+                <span className="text-[15px] font-medium text-teks-redup">
+                  Harga satuan aktual
+                </span>
+                <span
+                  className={cn(
+                    "text-xl leading-tight font-extrabold tabular-nums sm:text-2xl",
+                    program.gapAlerts.some(({ ruleCode }) => ruleCode === "UNIT_COST_OUTLIER")
+                      ? "text-bata"
+                      : "text-biru-tua",
+                  )}
+                >
+                  {formatRupiah(program.actualUnitCost)} / {program.unitLabel}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1 sm:border-l sm:border-garis-tegas sm:pl-5">
+                <span className="text-[15px] font-medium text-teks-redup">
+                  Patokan harga satuan
+                </span>
+                <span className="text-xl leading-tight font-extrabold tabular-nums text-biru-tua sm:text-2xl">
+                  {formatRupiah(program.unitCostBenchmark)} / {program.unitLabel}
+                </span>
+              </div>
             </div>
-            <div className="hidden h-14 w-px bg-garis-tegas sm:block" />
-            <p className="flex-1 text-base leading-[1.45] font-medium text-teks">
+            <p className="border-t border-garis-tegas/50 pt-3 text-[15px] leading-[1.45] font-medium text-teks">
               {unitCostNote(program)}
             </p>
           </div>
@@ -149,7 +177,7 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
             tone={status.tone}
             label={`Skor celah realisasi ${program.realityGapScore} dari 100`}
           >
-            <span className="text-[64px] leading-none font-extrabold text-teks">
+            <span className="text-[64px] leading-none font-extrabold tabular-nums text-teks">
               {Math.round(program.realityGapScore)}
             </span>
             <span className="text-base font-medium text-teks-redup">
@@ -169,14 +197,19 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
               {program.gapAlerts.map((alert) => (
                 <li
                   key={alert.id}
-                  className="flex items-center gap-3 border-t border-garis py-3"
+                  className="flex flex-col gap-1 border-t border-garis py-3"
                 >
-                  <span className="flex-1 text-base font-medium text-teks">
-                    {GAP_RULE_LABELS[alert.ruleCode]}
-                  </span>
-                  <span className="text-[17px] font-extrabold whitespace-nowrap text-bata">
-                    +{Math.round(alert.scoreWeight)}
-                  </span>
+                  <div className="flex items-start gap-3">
+                    <span className="flex-1 text-base font-semibold text-teks">
+                      {GAP_RULE_LABELS[alert.ruleCode]}
+                    </span>
+                    <span className="text-[17px] font-extrabold tabular-nums whitespace-nowrap text-bata">
+                      +{Math.round(alert.scoreWeight)}
+                    </span>
+                  </div>
+                  <p className="text-sm leading-[1.45] text-teks-redup">
+                    {alert.explanation}
+                  </p>
                 </li>
               ))}
             </ul>

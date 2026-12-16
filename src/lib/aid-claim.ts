@@ -11,17 +11,38 @@ export const ITEM_MARK_LABELS: Record<ItemMark, string> = {
 };
 
 const CLAIM_CODE_IN_TEXT = /[A-Z0-9]+(?:-[A-Z0-9]+)+/;
+const LEADING_QTY_PATTERN =
+  /^(\d+(?:[.,]\d+)?(?:\s*(?:kg|gr|g|liter|l|ml|pcs|buah|paket|butir|bungkus|botol|kaleng|dus|sak|pack))?)\s+(.+)$/i;
+const TRAILING_QTY_PATTERN = /^([^\d].+?)\s+(\d.*)$/;
+
+function parseUrlSafe(text: string): URL | null {
+  try {
+    return new URL(text);
+  } catch {
+    return null;
+  }
+}
 
 export function parsePackageItems(spec: string): PackageItem[] {
-  return spec.split("+").map((part) => {
-    const [, name, standard] = part.trim().match(/^(.+?)\s+(\d.*)$/) ?? [];
-    return name ? { name, standard } : { name: part.trim(), standard: "" };
-  });
+  return spec
+    .split("+")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((trimmed) => {
+      const leading = trimmed.match(LEADING_QTY_PATTERN);
+      if (leading) return { name: leading[2].trim(), standard: leading[1].trim() };
+
+      const trailing = trimmed.match(TRAILING_QTY_PATTERN);
+      if (trailing) return { name: trailing[1].trim(), standard: trailing[2].trim() };
+
+      return { name: trimmed, standard: "" };
+    });
 }
 
 export function extractClaimCode(scanned: string): string {
   const text = scanned.trim();
-  const candidate = (URL.canParse(text) ? new URL(text).searchParams.get("code") ?? text : text).toUpperCase();
+  const parsed = parseUrlSafe(text);
+  const candidate = (parsed?.searchParams.get("code") ?? text).toUpperCase();
   return candidate.match(CLAIM_CODE_IN_TEXT)?.[0] ?? candidate;
 }
 

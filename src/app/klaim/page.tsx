@@ -6,6 +6,7 @@ import { fetchApi } from "@/lib/api";
 import type { ProgramDetailResponse, ProgramListResponse } from "@/types";
 
 export const metadata: Metadata = { title: "Klaim Bantuan" };
+export const dynamic = "force-dynamic";
 
 async function loadFeaturedAidProgram() {
   const { programs } = await fetchApi<ProgramListResponse>("/api/programs?type=aid&sort=budget_desc");
@@ -16,13 +17,38 @@ async function loadFeaturedAidProgram() {
   return (await fetchApi<ProgramDetailResponse>(`/api/programs/${featured.id}`)).program;
 }
 
-export default async function ClaimPage() {
-  const program = await loadFeaturedAidProgram();
+type ClaimPageProps = {
+  searchParams: Promise<{ code?: string }>;
+};
+
+export default async function ClaimPage({ searchParams }: ClaimPageProps) {
+  const [{ code }, program] = await Promise.all([
+    searchParams,
+    loadFeaturedAidProgram(),
+  ]);
+
+  const sampleDistribution =
+    program?.aidDistributions.find((item) => item.claimStatus === "unclaimed") ??
+    program?.aidDistributions[0] ??
+    null;
 
   return (
     <>
-      <ClaimHero monitoredPackages={program?.aidSummary?.totalPackages ?? 0} />
-      <ClaimFlow />
+      <ClaimHero
+        monitoredPackages={program?.aidSummary?.totalPackages ?? 0}
+        sampleCoupon={
+          program && sampleDistribution
+            ? {
+                programTitle: program.title,
+                claimCode: sampleDistribution.claimCode,
+                recipientMasked: sampleDistribution.recipientMasked,
+                regionSubarea: sampleDistribution.regionSubarea,
+                unitValue: program.actualUnitCost,
+              }
+            : null
+        }
+      />
+      <ClaimFlow initialCode={typeof code === "string" ? code : undefined} />
       {program && <DistributionMonitor program={program} />}
     </>
   );

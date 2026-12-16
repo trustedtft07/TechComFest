@@ -23,7 +23,6 @@ type Location = {
   isWithinRadius: boolean;
 };
 
-const OUTSIDE_RADIUS_OFFSET_DEG = 0.01;
 const CONDITIONS = Object.keys(CONDITION_LABELS) as ConditionStatus[];
 
 export function VerificationForm({ program }: { program: ProgramDetailDto }) {
@@ -77,7 +76,13 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
     setMessage(null);
   }
 
+  const outsideRadiusOffsetDeg = (program.radiusMeters + 500) / 111_000;
+
   function readDeviceLocation() {
+    if (!("geolocation" in navigator)) {
+      setGpsDenied(true);
+      return;
+    }
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setGpsDenied(false);
@@ -160,7 +165,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
                 <label
                   key={value}
                   className={cn(
-                    "flex min-h-11 items-center rounded-xl border-[1.5px] px-[18px] text-[15px] font-semibold",
+                    "flex min-h-11 cursor-pointer items-center rounded-xl border-[1.5px] px-[18px] text-[15px] font-semibold focus-within:ring-2 focus-within:ring-biru-utama focus-within:ring-offset-2",
                     condition === value
                       ? "border-biru-utama bg-biru-utama text-white"
                       : "border-garis-tegas bg-white text-biru-tua",
@@ -251,7 +256,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
                 variant="outline"
                 onClick={() =>
                   applyLocation(
-                    program.latitude + OUTSIDE_RADIUS_OFFSET_DEG,
+                    program.latitude + outsideRadiusOffsetDeg,
                     program.longitude,
                     true,
                   )
@@ -270,11 +275,11 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={(event) => selectPhoto(event.target.files?.[0] ?? null)}
-            className="sr-only"
+            className="peer sr-only"
           />
           <label
             htmlFor="foto-lapangan"
-            className="flex min-h-[200px] flex-1 flex-col items-center justify-center gap-1 rounded-[20px] border-[1.5px] border-dashed border-biru-utama bg-white px-5 py-[30px] text-center"
+            className="flex min-h-[200px] flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-[20px] border-[1.5px] border-dashed border-biru-utama bg-white px-5 py-[30px] text-center peer-focus-visible:ring-2 peer-focus-visible:ring-biru-utama peer-focus-visible:ring-offset-2"
           >
             {previewUrl && photo ? (
               // eslint-disable-next-line @next/next/no-img-element -- pratinjau berkas lokal, bukan aset statis

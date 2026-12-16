@@ -33,7 +33,7 @@ export function AuditorSummary({
         title={title}
         description="Antrean pemeriksaan otomatis, diurutkan dari skor celah realisasi tertinggi. Putuskan, lalu keputusanmu tercatat di jejak audit publik."
         aside={
-          <dl className="flex font-bold text-white">
+          <dl className="grid w-full grid-cols-3 gap-2 font-bold text-white sm:flex sm:w-auto sm:gap-0">
             {[
               {
                 value: stats.anomalyCount,
@@ -50,19 +50,19 @@ export function AuditorSummary({
               <div
                 key={label}
                 className={cn(
-                  "flex flex-col gap-1 px-8",
+                  "flex min-w-0 flex-col gap-1 px-2 sm:px-6 lg:px-8",
                   index > 0 && "border-l border-white/35",
                 )}
               >
                 <dd
                   className={cn(
-                    "font-serif text-[80px] leading-none",
+                    "font-serif text-[44px] leading-none tabular-nums sm:text-[64px] lg:text-[80px]",
                     accent && "text-kunyit",
                   )}
                 >
                   {value}
                 </dd>
-                <dt className="text-[17px] font-semibold">{label}</dt>
+                <dt className="text-sm font-semibold sm:text-[17px]">{label}</dt>
               </div>
             ))}
           </dl>
@@ -72,7 +72,7 @@ export function AuditorSummary({
       <section className="page-x py-8 lg:py-14">
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-0 lg:rounded-[28px] lg:border-[1.5px] lg:border-garis-tegas lg:bg-white">
           <div className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-garis-tegas bg-white p-4 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-garis lg:p-8 lg:first:border-l-0">
-            <dd className="font-serif text-[32px] leading-none lg:text-[52px] font-bold text-biru-tua">
+            <dd className="font-serif text-[32px] leading-none tabular-nums lg:text-[52px] font-bold text-biru-tua">
               {stats.decidedCount}/{stats.caseCount}
             </dd>
             <dt className="font-serif text-base font-bold text-biru-tua lg:text-lg">
@@ -83,7 +83,7 @@ export function AuditorSummary({
             </p>
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-garis-tegas bg-white p-4 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-garis lg:p-8 lg:first:border-l-0">
-            <dd className="font-serif text-[32px] leading-none lg:text-[52px] font-bold text-bata">
+            <dd className="font-serif text-[32px] leading-none tabular-nums lg:text-[52px] font-bold text-bata">
               {stats.anomalyCount}
             </dd>
             <dt className="font-serif text-base font-bold text-biru-tua lg:text-lg">
@@ -103,7 +103,7 @@ export function AuditorSummary({
               key={label}
               className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-garis-tegas bg-white p-4 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-garis lg:p-8 lg:first:border-l-0"
             >
-              <dd className="font-serif text-[32px] leading-none lg:text-[52px] font-bold text-biru-tua">
+              <dd className="font-serif text-[32px] leading-none tabular-nums lg:text-[52px] font-bold text-biru-tua">
                 {Math.round(value)}%
               </dd>
               <dt className="font-serif text-base font-bold text-biru-tua lg:text-lg">

@@ -9,7 +9,11 @@ import { CONDITION_LABELS } from "@/lib/labels";
 import type { CitizenVerificationDto } from "@/types";
 
 function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  });
 }
 
 export function CitizenReportList({ reports }: { reports: CitizenVerificationDto[] }) {

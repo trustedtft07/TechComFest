@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Pager, paginate } from "@/components/ui/Pager";
 import { Pill } from "@/components/ui/Pill";
@@ -85,11 +86,13 @@ function QueueCard({
           </Pill>
         )}
       </div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h3 className="min-w-0 flex-1 font-serif text-[22px] leading-[1.25] font-bold text-biru-tua">
-          {program.title}
+          <Link href={`/programs/${program.id}`} className="hover:text-biru-utama hover:underline">
+            {program.title}
+          </Link>
         </h3>
-        <span className="shrink-0 text-[22px] font-extrabold text-biru-utama">
+        <span className="shrink-0 text-[22px] font-extrabold tabular-nums text-biru-utama">
           {formatRupiahShort(program.budgetAllocated)}
         </span>
       </div>
@@ -110,19 +113,27 @@ function QueueCard({
         <p className="text-base font-medium text-teks-redup">
           {describeProgress(latest)}
         </p>
-        <button
-          type="button"
-          aria-pressed={selected}
-          onClick={onSelect}
-          className={cn(
-            "rounded-xl border-[1.5px] border-biru-utama px-[22px] py-[11px] text-base font-semibold",
-            selected
-              ? "bg-biru-utama text-white"
-              : "text-biru-utama hover:bg-biru-muda",
-          )}
-        >
-          {selected ? "Sedang ditinjau" : "Tinjau kasus"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href={`/programs/${program.id}`}
+            className="inline-flex min-h-11 items-center rounded-xl border border-garis-tegas px-4 text-[15px] font-semibold text-biru-tua hover:border-biru-utama hover:text-biru-utama"
+          >
+            Lihat detail
+          </Link>
+          <button
+            type="button"
+            aria-pressed={selected}
+            onClick={onSelect}
+            className={cn(
+              "min-h-11 rounded-xl border-[1.5px] border-biru-utama px-[22px] py-2.5 text-base font-semibold",
+              selected
+                ? "bg-biru-utama text-white"
+                : "text-biru-utama hover:bg-biru-muda",
+            )}
+          >
+            {selected ? "Sedang ditinjau" : "Tinjau kasus"}
+          </button>
+        </div>
       </div>
     </li>
   );
@@ -155,7 +166,7 @@ export function AuditQueue({
                 setPage(1);
               }}
               className={cn(
-                "rounded-xl border-[1.5px] px-[18px] py-[9px] text-[15px] font-semibold",
+                "min-h-11 rounded-xl border-[1.5px] px-[18px] py-2 text-[15px] font-semibold",
                 filter === value
                   ? "border-biru-utama bg-biru-utama text-white"
                   : "border-garis-tegas bg-white text-biru-tua",

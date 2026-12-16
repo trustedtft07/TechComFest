@@ -77,7 +77,7 @@ export function ResponseLetter({ letter }: { letter: ResponseLetterData }) {
                 Surat tanggapan resmi
               </Dialog.Title>
               <Dialog.Description className="truncate text-xs text-white/80">
-                {letter.programCode} · {letter.programTitle}
+                {letter.programCode} - {letter.programTitle}
               </Dialog.Description>
             </div>
             <Dialog.Close
