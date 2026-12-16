@@ -8,6 +8,8 @@ import { VerificationForm } from "@/components/program-detail/VerificationForm";
 import { ApiError, fetchApi } from "@/lib/api";
 import type { ProgramDetailResponse } from "@/types";
 
+export const dynamic = "force-dynamic";
+
 type ProgramPageProps = { params: Promise<{ id: string }> };
 
 async function loadProgram(id: string) {

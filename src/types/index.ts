@@ -170,6 +170,8 @@ export interface ProgramSummaryDto {
   agency: AgencyDto;
   alertCount: number;
   citizenReportCount: number;
+  latestPhotoUrl: string | null;
+  latestUpdateAt: string | null;
   aidSummary: AidSummaryDto | null;
 }
 

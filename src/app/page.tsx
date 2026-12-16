@@ -9,7 +9,9 @@ import { TopPrograms } from "@/components/home/TopPrograms";
 import { TwoTracks } from "@/components/home/TwoTracks";
 import { fetchApi } from "@/lib/api";
 import { getProgramGap, getProgramPhotoUrl } from "@/lib/program-view";
-import type { ProgramDetailResponse, ProgramListResponse, ScorecardResponse } from "@/types";
+import type { ProgramListResponse, ScorecardResponse } from "@/types";
+
+export const dynamic = "force-dynamic";
 
 const ANOMALY_LIMIT = 4;
 const TOP_PROGRAM_LIMIT = 6;
@@ -21,17 +23,17 @@ export default async function HomePage() {
     fetchApi<ScorecardResponse>("/api/scorecard"),
   ]);
 
-  const topPrograms = programs.slice(0, TOP_PROGRAM_LIMIT);
-  const details = await Promise.all(
-    topPrograms.map(({ id }) => fetchApi<ProgramDetailResponse>(`/api/programs/${id}`))
-  );
-  const topItems = topPrograms.map((program, index) => ({
+  const topItems = programs.slice(0, TOP_PROGRAM_LIMIT).map((program) => ({
     program,
-    photoUrl: getProgramPhotoUrl(program, details[index].program),
+    photoUrl: getProgramPhotoUrl(program),
   }));
 
   const biggestGaps = [...programs]
-    .sort((a, b) => getProgramGap(b).gapPoints - getProgramGap(a).gapPoints)
+    .sort(
+      (a, b) =>
+        b.realityGapScore - a.realityGapScore ||
+        getProgramGap(b).gapPoints - getProgramGap(a).gapPoints,
+    )
     .slice(0, ANOMALY_LIMIT);
 
   const bestAgencies = scorecard

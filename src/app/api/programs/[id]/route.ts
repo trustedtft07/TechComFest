@@ -9,6 +9,7 @@ import {
 } from "@/lib/http";
 import {
   calculateDisbursementPct,
+  getProgramDetailById,
   mapProgramToDetail,
   PROGRAM_DETAIL_INCLUDE,
   recomputeProgramRealityGap,
@@ -21,17 +22,13 @@ interface RouteContext {
 
 export async function GET(_request: Request, context: RouteContext) {
   const { id } = await context.params;
-
-  const program = await prisma.program.findUnique({
-    where: { id },
-    include: PROGRAM_DETAIL_INCLUDE,
-  });
+  const program = await getProgramDetailById(id);
 
   if (!program) {
     return jsonError("Program tidak ditemukan.", 404);
   }
 
-  return jsonOk({ program: mapProgramToDetail(program) });
+  return jsonOk({ program });
 }
 
 export async function PATCH(request: Request, context: RouteContext) {

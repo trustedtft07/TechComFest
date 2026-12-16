@@ -1,20 +1,13 @@
 import Image from "next/image";
 import { formatDate, formatRupiahShort } from "@/lib/format";
+import { MILESTONE_LABELS } from "@/lib/labels";
 import {
-  countPaidTermin,
   daysSince,
-  TERMIN_COUNT,
   getProgramGap,
   getProgramPhotoUrl,
   getScheduleStatus,
 } from "@/lib/program-view";
 import type { ProgramDetailDto } from "@/types";
-
-const TERMIN_PLAN = [
-  { name: "uang muka", target: 0 },
-  { name: "pengerjaan", target: 50 },
-  { name: "serah terima", target: 100 },
-] as const;
 
 function DataRow({
   label,
@@ -72,8 +65,8 @@ function FigureCard({
       <span
         className={
           dark
-            ? "font-serif text-base font-bold whitespace-nowrap sm:text-[32px] text-kunyit"
-            : "font-serif text-base font-bold whitespace-nowrap sm:text-[32px] text-biru-tua"
+            ? "font-serif text-base font-bold tabular-nums whitespace-nowrap sm:text-[32px] text-kunyit"
+            : "font-serif text-base font-bold tabular-nums whitespace-nowrap sm:text-[32px] text-biru-tua"
         }
       >
         {value}
@@ -84,7 +77,9 @@ function FigureCard({
 
 export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
   const gap = getProgramGap(program);
-  const paidTermin = countPaidTermin(program);
+  const updates = [...program.officialUpdates].sort((a, b) =>
+    a.createdAt.localeCompare(b.createdAt),
+  );
   const schedule = getScheduleStatus(
     program.endDate,
     program.officialProgressPct,
@@ -96,8 +91,7 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
   return (
     <article className="flex min-w-0 flex-1 flex-col gap-[30px] rounded-3xl border-[1.5px] border-garis-tegas bg-white px-5 py-7 sm:px-16 sm:py-14 print:border-0 print:p-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2.5 text-[15px] font-bold tracking-[1.5px] text-biru-utama">
-          <span className="size-3.5 rounded-full bg-kunyit" />
+        <p className="text-[15px] font-bold tracking-[1.5px] text-biru-utama">
           DOKUMEN PROGRAM
         </p>
         <span className="rounded-[10px] bg-biru-tua px-3.5 py-2 text-[15px] font-bold text-white">
@@ -154,7 +148,7 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
           aria-label={`Fisik ${Math.round(gap.actualPct)} persen, cair ${Math.round(program.disbursementPct)} persen`}
         >
           <span
-            className="absolute inset-y-0 left-0 bg-kunyit"
+            className="absolute inset-y-0 left-0 bg-kunyit-tua"
             style={{ width: `${program.disbursementPct}%` }}
           />
           <span
@@ -162,13 +156,13 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
             style={{ width: `${gap.actualPct}%` }}
           />
         </div>
-        <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base font-medium text-teks">
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base font-medium tabular-nums text-teks">
           <li className="flex items-center gap-2">
             <span className="size-3 rounded-full bg-biru-tua" />
             {gap.actualBarLabel} {Math.round(gap.actualPct)}%
           </li>
           <li className="flex items-center gap-2">
-            <span className="size-3 rounded-full bg-kunyit" />
+            <span className="size-3 rounded-full bg-kunyit-tua" />
             Cair {Math.round(program.disbursementPct)}%
           </li>
           {gap.gapPoints > 0 && (
@@ -180,35 +174,34 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
       </div>
 
       <h2 className="font-serif text-2xl font-bold text-biru-tua sm:text-[28px]">
-        Rincian termin
+        Riwayat tahapan resmi
       </h2>
-      <ul className="flex flex-col divide-y divide-garis">
-        {TERMIN_PLAN.map(({ name, target }, index) => (
-          <li
-            key={name}
-            className="flex items-center justify-between gap-3 py-4 first:pt-0"
-          >
-            <div className="flex flex-col gap-0.5">
-              <p className="text-lg font-bold text-teks">
-                Termin {index + 1}, {name}
-              </p>
-              <p className="text-sm text-teks-redup">
-                {formatRupiahShort(program.budgetAllocated / TERMIN_COUNT)} ·
-                target {target}%
-              </p>
-            </div>
-            <span
-              className={
-                index < paidTermin
-                  ? "shrink-0 rounded-full bg-biru-utama px-3.5 py-1.5 text-sm font-bold text-white"
-                  : "shrink-0 rounded-full border-[1.5px] border-garis-tegas px-3.5 py-1.5 text-sm font-semibold text-teks-redup"
-              }
+      {updates.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-garis">
+          {updates.map((update) => (
+            <li
+              key={update.id}
+              className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0"
             >
-              {index < paidTermin ? "Terbayar" : "Belum cair"}
-            </span>
-          </li>
-        ))}
-      </ul>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p className="text-lg font-bold text-teks">
+                  {MILESTONE_LABELS[update.milestoneStage]}
+                </p>
+                <p className="text-sm text-teks-redup">
+                  {formatDate(update.createdAt)}, diunggah {update.createdByName}
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full bg-biru-utama px-3.5 py-1.5 text-sm font-bold tabular-nums text-white">
+                Progres {Math.round(update.reportedProgressPct)}%
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-2xl border border-dashed border-garis-tegas bg-latar px-5 py-4 text-base text-teks-redup">
+          Belum ada dokumentasi tahapan resmi yang diunggah instansi pelaksana.
+        </p>
+      )}
 
       <p className="text-[15px] leading-normal text-teks-redup">
         Dataset Simulasi untuk Techcomfest 2027. Angka dan foto adalah contoh,

@@ -34,11 +34,12 @@ const PLACEHOLDER_PHOTO = {
 } as const;
 
 export function getProgramPhotoUrl(
-  program: Pick<ProgramSummaryDto, "programType">,
+  program: Pick<ProgramSummaryDto, "programType"> & Partial<Pick<ProgramSummaryDto, "latestPhotoUrl">>,
   detail?: ProgramDetailDto | null,
 ): string {
   return (
     detail?.officialUpdates[0]?.photoUrl ??
+    program.latestPhotoUrl ??
     PLACEHOLDER_PHOTO[program.programType]
   );
 }
@@ -65,17 +66,4 @@ export function getScheduleStatus(
   return progressPct >= 100
     ? { overdue: false, note: "Selesai" }
     : { overdue: true, note: "Sudah lewat tenggat" };
-}
-
-export const TERMIN_COUNT = 3;
-
-export function countPaidTermin({
-  budgetDisbursed,
-  budgetAllocated,
-}: ProgramDetailDto): number {
-  if (budgetAllocated <= 0) return 0;
-  const paid = Math.floor(
-    (budgetDisbursed / budgetAllocated) * TERMIN_COUNT + 0.01,
-  );
-  return Math.min(TERMIN_COUNT, paid);
 }

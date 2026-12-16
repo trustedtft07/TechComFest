@@ -6,7 +6,6 @@ import { formatRupiahShort } from "@/lib/format";
 import { getProgramGap } from "@/lib/program-view";
 import type { ProgramSummaryDto } from "@/types";
 
-const ON_SCHEDULE_MAX_GAP = 10;
 const ROW_STYLE = {
   textClass: "text-[13px]",
   labelWidthClass: "w-[66px]",
@@ -25,8 +24,15 @@ export function ProgramCard({
   radiusClass = "rounded-3xl",
 }: ProgramCardProps) {
   const gap = getProgramGap(program);
-  const onSchedule = gap.gapPoints <= ON_SCHEDULE_MAX_GAP;
-  const physicalTone = onSchedule ? "utama" : "bata";
+  const isVerified = program.verificationStatus === "verified";
+  const physicalTone = isVerified ? "utama" : "bata";
+  const statusLabel = isVerified
+    ? "Sesuai jadwal"
+    : gap.gapPoints > 0
+      ? `Selisih ${gap.gapPoints} poin`
+      : program.verificationStatus === "anomaly"
+        ? "Anomali terdeteksi"
+        : "Perlu diperiksa";
 
   return (
     <Link
@@ -50,16 +56,16 @@ export function ProgramCard({
           {program.title}
         </h3>
         <div className="flex items-start justify-between gap-2 text-sm leading-[1.4]">
-          <span className="text-teks-redup">
+          <span className="tabular-nums text-teks-redup">
             {formatRupiahShort(program.budgetAllocated)} anggaran
           </span>
           <span
             className={cn(
-              "font-bold",
-              onSchedule ? "text-biru-utama" : "text-bata",
+              "font-bold tabular-nums",
+              isVerified ? "text-biru-utama" : "text-bata",
             )}
           >
-            {onSchedule ? "Sesuai jadwal" : `Selisih ${gap.gapPoints} poin`}
+            {statusLabel}
           </span>
         </div>
         <hr className="border-garis" />

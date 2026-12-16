@@ -5,6 +5,8 @@ import { DocumentSidebar } from "@/components/program-document/DocumentSidebar";
 import { ApiError, fetchApi } from "@/lib/api";
 import type { ProgramDetailResponse } from "@/types";
 
+export const dynamic = "force-dynamic";
+
 type DocumentPageProps = { params: Promise<{ id: string }> };
 
 async function loadProgram(id: string) {

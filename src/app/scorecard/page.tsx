@@ -8,6 +8,7 @@ import { rankAgencies } from "@/lib/scorecard";
 import type { ProgramListResponse, ScorecardResponse } from "@/types";
 
 export const metadata: Metadata = { title: "Rapor Instansi" };
+export const dynamic = "force-dynamic";
 
 export default async function ScorecardPage() {
   const [{ scorecard }, { overview, programs }] = await Promise.all([

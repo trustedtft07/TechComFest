@@ -4,9 +4,8 @@ import { useState } from "react";
 import { RingChart } from "@/components/ui/RingChart";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { formatRupiahShort } from "@/lib/format";
+import { formatDate, formatRupiahShort } from "@/lib/format";
 import { MILESTONE_LABELS } from "@/lib/labels";
-import { countPaidTermin, TERMIN_COUNT } from "@/lib/program-view";
 import type { ProgramDetailDto } from "@/types";
 
 const COPIED_RESET_MS = 2000;
@@ -18,8 +17,9 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
     "idle",
   );
   const score = Math.round(program.realityGapScore);
-  const paidTermin = countPaidTermin(program);
-  const terminAmount = program.budgetAllocated / TERMIN_COUNT;
+  const isVerified = program.verificationStatus === "verified";
+  const remainingBudget = Math.max(0, program.budgetAllocated - program.budgetDisbursed);
+  const latestUpdate = program.officialUpdates[0] ?? null;
 
   function saveAsPdf() {
     setPdfPhase("preparing");
@@ -46,18 +46,25 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
           value={score}
           label={`Skor celah ${score} dari 100`}
           size={96}
-          tone="bata"
+          tone={isVerified ? "utama" : "bata"}
         >
-          <span className="text-[27px] font-extrabold text-bata">{score}</span>
+          <span
+            className={cn(
+              "text-[27px] font-extrabold tabular-nums",
+              isVerified ? "text-biru-utama" : "text-bata",
+            )}
+          >
+            {score}
+          </span>
         </RingChart>
         <div className="flex flex-1 flex-col gap-1">
           <p className="font-serif text-xl font-bold text-biru-tua">
             Skor celah
           </p>
           <p className="text-sm leading-[1.4] text-teks-redup">
-            {score >= 50
-              ? "Progres fisik jauh di bawah dana yang cair. Perlu klarifikasi."
-              : "Dana yang cair dan wujud di lapangan relatif sejalan."}
+            {isVerified
+              ? "Dana yang cair dan wujud di lapangan relatif sejalan."
+              : "Terdapat indikator selisih atau temuan lapangan yang perlu diperiksa."}
           </p>
         </div>
       </div>
@@ -130,38 +137,32 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
 
       <div className="flex flex-col gap-3.5 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-[26px]">
         <p className="font-serif text-xl font-bold text-biru-tua">
-          Riwayat pencairan
+          Ringkasan realisasi dana
         </p>
-        <ol className="flex flex-col gap-3">
-          {Array.from({ length: TERMIN_COUNT }, (_, index) => {
-            const paid = index < paidTermin;
-            return (
-              <li key={index} className="flex items-center gap-3 text-[15px]">
-                <span
-                  className={cn(
-                    "size-3.5 shrink-0 rounded-full border-2",
-                    paid
-                      ? "border-biru-utama bg-biru-utama"
-                      : "border-bata bg-white",
-                  )}
-                />
-                <span className="flex-1 font-medium text-teks">
-                  Termin {index + 1}, {formatRupiahShort(terminAmount)}
-                </span>
-                <span
-                  className={cn(
-                    "font-bold",
-                    paid ? "text-biru-utama" : "text-bata",
-                  )}
-                >
-                  {paid ? "Terbayar" : "Belum cair"}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+        <dl className="flex flex-col gap-2.5 text-[15px] tabular-nums">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-teks-redup">Sudah cair</dt>
+            <dd className="font-bold text-biru-tua">
+              {formatRupiahShort(program.budgetDisbursed)} ({Math.round(program.disbursementPct)}%)
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-3 border-t border-garis pt-2.5">
+            <dt className="text-teks-redup">Sisa pagu</dt>
+            <dd className="font-semibold text-teks">
+              {formatRupiahShort(remainingBudget)}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-3 border-t border-garis pt-2.5">
+            <dt className="text-teks-redup">Bukti dinas</dt>
+            <dd className="font-semibold text-biru-utama">
+              {program.officialUpdates.length} unggahan
+            </dd>
+          </div>
+        </dl>
         <p className="text-sm text-teks-redup">
-          Dihitung dari dana cair, dengan asumsi tiga termin sama besar.
+          {latestUpdate
+            ? `Pembaruan resmi terakhir pada ${formatDate(latestUpdate.createdAt)} (${MILESTONE_LABELS[latestUpdate.milestoneStage]}).`
+            : "Belum ada pembaruan progres resmi dari instansi pelaksana."}
         </p>
       </div>
 

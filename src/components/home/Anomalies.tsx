@@ -54,11 +54,11 @@ export function Anomalies({ programs }: { programs: ProgramSummaryDto[] }) {
                   <GapBar gap={gap} />
                 </div>
                 <div className="col-start-2 row-start-1 flex shrink-0 flex-col items-end text-right sm:w-24 sm:items-center sm:text-center">
-                  <span className="text-[32px] leading-none font-extrabold tracking-[-0.64px] text-biru-indigo sm:text-[40px]">
-                    {gap.gapPoints}
+                  <span className="text-[32px] leading-none font-extrabold tracking-[-0.64px] tabular-nums text-biru-indigo sm:text-[40px]">
+                    {gap.gapPoints > 0 ? gap.gapPoints : Math.round(program.realityGapScore)}
                   </span>
                   <span className="text-sm leading-[1.45] text-teks-redup">
-                    poin selisih
+                    {gap.gapPoints > 0 ? "poin selisih" : "skor celah"}
                   </span>
                 </div>
               </Link>

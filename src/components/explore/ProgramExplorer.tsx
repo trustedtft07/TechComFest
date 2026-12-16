@@ -27,20 +27,25 @@ type ProgramExplorerProps = {
   filters: ReactNode;
 };
 
+function pickHighestAnomaly(programs: ProgramSummaryDto[]): ProgramSummaryDto | null {
+  return (
+    [...programs].sort(
+      (a, b) =>
+        b.realityGapScore - a.realityGapScore ||
+        getProgramGap(b).gapPoints - getProgramGap(a).gapPoints,
+    )[0] ?? null
+  );
+}
+
 export function ProgramExplorer({
   programs,
   header,
   filters,
 }: ProgramExplorerProps) {
-  const [selectedId, setSelectedId] = useState(
-    () =>
-      [...programs].sort(
-        (a, b) => getProgramGap(b).gapPoints - getProgramGap(a).gapPoints,
-      )[0]?.id ?? null,
-  );
+  const [selectedId, setSelectedId] = useState(() => pickHighestAnomaly(programs)?.id ?? null);
   const [relatedPage, setRelatedPage] = useState(1);
   const selected =
-    programs.find((program) => program.id === selectedId) ?? null;
+    programs.find((program) => program.id === selectedId) ?? pickHighestAnomaly(programs);
   const related = selected
     ? programs.filter(
         (program) =>
@@ -62,7 +67,7 @@ export function ProgramExplorer({
           <div className="flex flex-col gap-6 lg:h-[600px] lg:flex-row">
             <ProgramMap
               programs={programs}
-              selectedId={selectedId}
+              selectedId={selected.id}
               onSelect={setSelectedId}
               className="h-[320px] lg:h-full lg:flex-1"
             />

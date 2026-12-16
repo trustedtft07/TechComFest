@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { ProgressRow } from "@/components/programs/ProgressRow";
-import { useProgramDetail } from "@/components/programs/useProgramDetail";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { formatRupiahShort } from "@/lib/format";
@@ -12,14 +11,19 @@ import type { ProgramSummaryDto } from "@/types";
 const ROW_STYLE = { textClass: "text-[13px]", labelWidthClass: "w-[84px]", barClass: "flex-1", heightClass: "h-2.5" };
 
 function formatCheckedDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
 }
 
 export function SelectedProgramPanel({ program }: { program: ProgramSummaryDto }) {
-  const detail = useProgramDetail(program.id);
   const gap = getProgramGap(program);
   const flagged = program.verificationStatus !== "verified";
-  const lastChecked = detail?.officialUpdates[0]?.createdAt;
+  const lastChecked = program.latestUpdateAt;
+  const showGapPoints = gap.gapPoints > 0 || !flagged;
 
   return (
     <aside
@@ -28,7 +32,7 @@ export function SelectedProgramPanel({ program }: { program: ProgramSummaryDto }
     >
       <div className="relative h-[200px] shrink-0">
         <Image
-          src={getProgramPhotoUrl(program, detail)}
+          src={getProgramPhotoUrl(program)}
           alt={`Foto progres ${program.title}`}
           fill
           sizes="400px"
@@ -40,16 +44,18 @@ export function SelectedProgramPanel({ program }: { program: ProgramSummaryDto }
           {program.regionName}
         </p>
         <h2 className="font-serif text-2xl font-bold text-biru-tua">{program.title}</h2>
-        <p className="text-sm text-teks-redup">
+        <p className="text-sm tabular-nums text-teks-redup">
           {formatRupiahShort(program.budgetAllocated)} anggaran
           {lastChecked && `, diperiksa ${formatCheckedDate(lastChecked)}`}
         </p>
         <div className="flex w-full items-center gap-3.5 rounded-2xl bg-latar px-[18px] py-3.5">
-          <span className={cn("text-[40px] leading-normal font-extrabold", flagged ? "text-bata" : "text-biru-utama")}>
-            {gap.gapPoints}
+          <span className={cn("text-[40px] leading-normal font-extrabold tabular-nums", flagged ? "text-bata" : "text-biru-utama")}>
+            {showGapPoints ? gap.gapPoints : program.realityGapScore}
           </span>
           <span className="flex-1 text-[13px] font-medium text-teks-redup">
-            poin selisih antara dana cair dan wujud fisik
+            {showGapPoints
+              ? "poin selisih antara dana cair dan wujud fisik"
+              : "skor anomali berdasarkan indikator lapangan dan harga satuan"}
           </span>
         </div>
         <ProgressRow label="Dana cair" value={program.disbursementPct} tone="utama" {...ROW_STYLE} />
