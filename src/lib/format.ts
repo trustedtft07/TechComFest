@@ -42,7 +42,9 @@ export const VERIFICATION_STATUS_SHORT_LABELS: Record<VerificationStatus, string
 };
 
 export function formatDate(iso: string, month: "short" | "long" = "short"): string {
-  return new Date(iso).toLocaleDateString("id-ID", {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return parsed.toLocaleDateString("id-ID", {
     day: "numeric",
     month,
     year: "numeric",

@@ -1,6 +1,5 @@
 "use client";
 
-import QRCode from "qrcode";
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
@@ -8,6 +7,12 @@ import { Field, FIELD_CONTROL } from "@/components/ui/Field";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { QrGalleryDialog } from "@/components/opd/QrGalleryDialog";
 import { requestJson } from "@/lib/api-client";
+import {
+  renderQrCardsFromDistributions,
+  resolveClaimOrigin,
+  serializeQrBatchToCsv,
+  type PrintableQrCard,
+} from "@/lib/qr-batch";
 import type { AidBatchResponse, ProgramSummaryDto } from "@/types";
 import { useToast } from "@/components/ui/Toast";
 
@@ -15,7 +20,7 @@ const MAX_CARDS = 200;
 const PREVIEW_CARDS = 4;
 const MOBILE_STEP = 8;
 
-type QrCard = { claimCode: string; regionSubarea: string; qrUrl: string };
+type QrCard = PrintableQrCard;
 
 function CompactTile({ card }: { card: QrCard }) {
   return (
@@ -115,19 +120,16 @@ export function AidBatchGenerator({
           },
         },
       );
-      setCards(
-        await Promise.all(
-          distributions.map(async ({ claimCode, regionSubarea }) => ({
-            claimCode,
-            regionSubarea,
-            qrUrl: await QRCode.toDataURL(claimCode, { margin: 1, width: 168 }),
-          })),
-        ),
+      const rendered = await renderQrCardsFromDistributions(
+        distributions,
+        resolveClaimOrigin(),
       );
+      setCards(rendered);
+      setMobileShown(MOBILE_STEP);
       toast({
         tone: "success",
         title: "Kartu QR berhasil dibuat",
-        text: `${distributions.length} kupon siap dicetak.`,
+        text: `${distributions.length} kupon siap dicetak atau diunduh ke CSV.`,
       });
       onGenerated?.();
     } catch (error) {
@@ -139,6 +141,21 @@ export function AidBatchGenerator({
     } finally {
       setBusy(false);
     }
+  }
+
+  function downloadCsv() {
+    if (cards.length === 0) return;
+    const csvContent = serializeQrBatchToCsv(cards);
+    const url = URL.createObjectURL(
+      new Blob([csvContent], { type: "text/csv;charset=utf-8;" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    const selectedCode =
+      aidPrograms.find(({ id }) => id === programId)?.code ?? "batch";
+    link.download = `kupon-qr-${selectedCode.toLowerCase()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -230,14 +247,24 @@ export function AidBatchGenerator({
                   Pratinjau siap cetak
                   {cards.length > 0 && ` (${cards.length} kode)`}
                 </h3>
-                <Button
-                  variant="outline"
-                  disabled={cards.length === 0}
-                  onClick={() => window.print()}
-                  className="px-[18px] py-[11px] text-base"
-                >
-                  Unduh lembar cetak
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    disabled={cards.length === 0}
+                    onClick={downloadCsv}
+                    className="px-[18px] py-[11px] text-base"
+                  >
+                    Unduh CSV kode
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={cards.length === 0}
+                    onClick={() => window.print()}
+                    className="px-[18px] py-[11px] text-base"
+                  >
+                    Unduh lembar cetak
+                  </Button>
+                </div>
               </div>
               {cards.length === 0 ? (
                 <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-[18px] border-[1.5px] border-dashed border-garis-tegas px-6 py-12 text-center">

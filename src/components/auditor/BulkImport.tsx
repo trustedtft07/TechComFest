@@ -1,125 +1,70 @@
 "use client";
 
 import Image from "next/image";
-import Papa from "papaparse";
 import { useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { useToast } from "@/components/ui/Toast";
 import { requestJson } from "@/lib/api-client";
+import {
+  detectImportFormat,
+  parseProgramImportContent,
+  type CsvImportParseResult,
+} from "@/lib/csv-import";
 import { formatRupiahShort } from "@/lib/format";
-import { csvImportRowSchema } from "@/lib/validators";
-import type { ImportResponse, ProgramSummaryDto } from "@/types";
+import { GAP_RULE_SHORT_LABELS } from "@/lib/labels";
+import type {
+  ImportResponse,
+  ProgramSummaryDto,
+  VerificationStatus,
+} from "@/types";
 
 const SAMPLE_CSV_URL = "/samples/program-impor-demo.csv";
 const MAX_IMPORT_ROWS = 100;
 const PREVIEW_ROW_LIMIT = 8;
 
-type ValidationRow = {
-  rowNumber: number;
-  code: string;
-  title: string;
-  budgetAllocated: number | null;
-  ok: boolean;
-  error?: string;
-};
-
 type Source = {
   name: string;
-  rowCount: number;
-  validCount: number;
-  invalidCount: number;
-  previewRows: ValidationRow[];
-  payload: { csv: string } | { rows: unknown[] };
+  parsed: CsvImportParseResult;
+  payload: { csv: string } | { rows: CsvImportParseResult["validRows"] };
 };
-
-function validateRows(rawRows: unknown[]): {
-  validCount: number;
-  invalidCount: number;
-  previewRows: ValidationRow[];
-} {
-  let validCount = 0;
-  let invalidCount = 0;
-  const previewRows: ValidationRow[] = [];
-
-  for (let index = 0; index < rawRows.length; index += 1) {
-    const raw = (rawRows[index] ?? {}) as Record<string, unknown>;
-    const parsed = csvImportRowSchema.safeParse(raw);
-    let error: string | undefined;
-
-    if (!parsed.success) {
-      const issue = parsed.error.issues[0];
-      const field = issue?.path.join(".") || "kolom";
-      error = `${field}: ${issue?.message ?? "format tidak valid"}`;
-    } else {
-      const d = parsed.data;
-      const start = new Date(d.startDate);
-      const end = new Date(d.endDate);
-      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-        error = "Format tanggal mulai/selesai tidak valid.";
-      } else if (end < start) {
-        error = "Tanggal selesai lebih awal dari tanggal mulai.";
-      } else if (d.budgetDisbursed > d.budgetAllocated) {
-        error = "Dana cair melebihi pagu anggaran.";
-      }
-    }
-
-    const ok = !error;
-    if (ok) validCount += 1;
-    else invalidCount += 1;
-
-    if (previewRows.length < PREVIEW_ROW_LIMIT || !ok) {
-      if (previewRows.length < PREVIEW_ROW_LIMIT) {
-        previewRows.push({
-          rowNumber: index + 1,
-          code: String(raw.code ?? `#${index + 1}`),
-          title: String(raw.title ?? "(Tanpa judul)"),
-          budgetAllocated: parsed.success ? parsed.data.budgetAllocated : null,
-          ok,
-          error,
-        });
-      }
-    }
-  }
-
-  return { validCount, invalidCount, previewRows };
-}
 
 async function readSource(file: File): Promise<Source> {
   const text = await file.text();
-  if (file.name.toLowerCase().endsWith(".json")) {
-    const rows: unknown = JSON.parse(text);
-    if (!Array.isArray(rows))
-      throw new Error("Berkas JSON harus berisi daftar program.");
-    const validation = validateRows(rows);
-    return {
-      name: file.name,
-      rowCount: rows.length,
-      ...validation,
-      payload: { rows },
-    };
+  const format = detectImportFormat(file.name, text);
+  const parsed = parseProgramImportContent(text, format);
+  if (parsed.fatalError) {
+    throw new Error(parsed.fatalError);
   }
-  const { data } = Papa.parse<Record<string, unknown>>(text, {
-    header: true,
-    skipEmptyLines: true,
-  });
-  const validation = validateRows(data);
   return {
     name: file.name,
-    rowCount: data.length,
-    ...validation,
-    payload: { csv: text },
+    parsed,
+    payload: format === "json" ? { rows: parsed.validRows } : { csv: text },
   };
 }
 
+function StatusScorePill({
+  status,
+  score,
+}: {
+  status: VerificationStatus;
+  score: number;
+}) {
+  const rounded = Math.round(score);
+  if (status === "anomaly") return <Pill tone="bata">Anomali {rounded}</Pill>;
+  if (status === "needs_review")
+    return <Pill tone="kunyit">Perlu cek {rounded}</Pill>;
+  return <Pill tone="outline-utama">Selaras {rounded}</Pill>;
+}
+
 function ScorePill({ program }: { program: ProgramSummaryDto }) {
-  const score = Math.round(program.realityGapScore);
-  if (program.verificationStatus === "anomaly")
-    return <Pill tone="bata">Anomali {score}</Pill>;
-  if (program.verificationStatus === "needs_review")
-    return <Pill tone="kunyit">Perlu cek {score}</Pill>;
-  return <Pill tone="outline-utama">Selaras {score}</Pill>;
+  return (
+    <StatusScorePill
+      status={program.verificationStatus}
+      score={program.realityGapScore}
+    />
+  );
 }
 
 export function BulkImport({ onImported }: { onImported: () => void }) {
@@ -144,8 +89,8 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
       setSource(null);
       setMessage(
         error instanceof Error
-          ? "Berkas tidak dapat dibaca. Pastikan formatnya CSV atau JSON yang valid."
-          : null,
+          ? error.message
+          : "Berkas tidak dapat dibaca. Pastikan formatnya CSV atau JSON yang valid.",
       );
     }
   }
@@ -229,7 +174,7 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
               </span>
               <span className="text-[15px] text-biru-utama">
                 {source
-                  ? `${source.name}, ${source.rowCount} baris terbaca`
+                  ? `${source.name}, ${source.parsed.rows.length} baris terbaca`
                   : "Belum ada berkas dipilih"}
               </span>
             </label>
@@ -242,16 +187,16 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
               onClick={runImport}
               disabled={
                 !source ||
-                source.rowCount === 0 ||
-                source.rowCount > MAX_IMPORT_ROWS ||
-                source.invalidCount > 0 ||
+                source.parsed.rows.length === 0 ||
+                source.parsed.rows.length > MAX_IMPORT_ROWS ||
+                source.parsed.invalidCount > 0 ||
                 busy
               }
               className="w-full rounded-[14px] py-4 text-[17px] font-bold"
             >
               {busy
                 ? "Memindai..."
-                : `Pindai dan impor ${source?.validCount ?? 0} program`}
+                : `Pindai dan impor ${source?.parsed.validRows.length ?? 0} program`}
             </Button>
           </div>
 
@@ -296,53 +241,74 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
               <>
                 <div className="flex flex-wrap items-center gap-2 text-[15px] font-semibold tabular-nums">
                   <span className="rounded-lg bg-biru-muda px-3 py-1.5 text-biru-utama">
-                    {source.validCount} baris valid
+                    {source.parsed.validRows.length} baris valid
                   </span>
-                  {source.invalidCount > 0 && (
-                    <span className="rounded-lg bg-anomali-latar px-3 py-1.5 text-bata">
-                      {source.invalidCount} baris perlu diperbaiki
+                  {source.parsed.flaggedCount > 0 && (
+                    <span className="rounded-lg bg-kunyit/35 px-3 py-1.5 text-biru-tua">
+                      {source.parsed.flaggedCount} prediksi temuan
                     </span>
                   )}
-                  {source.rowCount > MAX_IMPORT_ROWS && (
+                  {source.parsed.invalidCount > 0 && (
+                    <span className="rounded-lg bg-anomali-latar px-3 py-1.5 text-bata">
+                      {source.parsed.invalidCount} baris perlu diperbaiki
+                    </span>
+                  )}
+                  {source.parsed.rows.length > MAX_IMPORT_ROWS && (
                     <span className="rounded-lg bg-anomali-latar px-3 py-1.5 text-bata">
                       Melebihi batas {MAX_IMPORT_ROWS} baris
                     </span>
                   )}
                 </div>
                 <ul className="flex flex-col gap-2.5">
-                  {source.previewRows.map((row) => (
+                  {source.parsed.rows.slice(0, PREVIEW_ROW_LIMIT).map((row) => (
                     <li
-                      key={`${row.rowNumber}-${row.code}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-garis bg-latar px-4 py-3"
+                      key={`${row.rowNumber}-${row.rawCode}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-garis bg-latar px-4 py-3"
                     >
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <p className="truncate text-[15px] font-bold text-biru-tua">
-                          Baris {row.rowNumber}: {row.code} - {row.title}
+                          Baris {row.rowNumber}: {row.rawCode} - {row.rawTitle}
                         </p>
-                        <p
-                          className={
-                            row.ok
-                              ? "text-sm tabular-nums text-teks-redup"
-                              : "text-sm font-medium text-bata"
-                          }
-                        >
-                          {row.ok
-                            ? row.budgetAllocated !== null
-                              ? `Pagu ${formatRupiahShort(row.budgetAllocated)}, skema valid`
-                              : "Skema valid"
-                            : row.error}
-                        </p>
+                        {row.isValid && row.data ? (
+                          <p className="text-sm tabular-nums text-teks-redup">
+                            {formatRupiahShort(row.data.budgetAllocated)}, cair{" "}
+                            {Math.round(row.disbursementPct ?? 0)}%, fisik{" "}
+                            {Math.round(row.data.officialProgressPct)}%
+                          </p>
+                        ) : (
+                          <p className="text-sm font-medium text-bata">
+                            {row.errors[0]}
+                          </p>
+                        )}
+                        {row.gapPreview && row.gapPreview.alerts.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            {row.gapPreview.alerts.map((alert) => (
+                              <span
+                                key={alert.ruleCode}
+                                className="rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-bata"
+                              >
+                                {GAP_RULE_SHORT_LABELS[alert.ruleCode]} +
+                                {Math.round(alert.scoreWeight)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <Pill tone={row.ok ? "outline-utama" : "bata"}>
-                        {row.ok ? "Valid" : "Gagal"}
-                      </Pill>
+                      {row.isValid && row.gapPreview ? (
+                        <StatusScorePill
+                          status={row.gapPreview.status}
+                          score={row.gapPreview.score}
+                        />
+                      ) : (
+                        <Pill tone="bata">Gagal</Pill>
+                      )}
                     </li>
                   ))}
                 </ul>
-                {source.rowCount > PREVIEW_ROW_LIMIT && (
+                {source.parsed.rows.length > PREVIEW_ROW_LIMIT && (
                   <p className="text-sm text-teks-redup">
                     Menampilkan {PREVIEW_ROW_LIMIT} baris pertama dari{" "}
-                    {source.rowCount} baris.
+                    {source.parsed.rows.length} baris.
                   </p>
                 )}
               </>

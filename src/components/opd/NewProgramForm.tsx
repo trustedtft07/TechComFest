@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import { requestJson } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import { readDeviceCoordinates } from "@/lib/device-location";
-import { formatDate, formatRupiahShort } from "@/lib/format";
+import { formatDate, formatRupiah, formatRupiahShort } from "@/lib/format";
 import type { ProgramType, SessionUser } from "@/types";
 
 const DEFAULT_COORDINATES = { latitude: -7.0562, longitude: 110.4411 };
@@ -118,19 +118,43 @@ function money(text: string): string {
   return value ? value.toLocaleString("id-ID") : "";
 }
 
-function validate(form: FormState): Partial<Record<FieldName, string>> {
-  const errors: Partial<Record<FieldName, string>> = {};
+function validate(
+  form: FormState,
+  coordinates: { latitude: number; longitude: number },
+): Partial<Record<FieldName | "coordinates", string>> {
+  const errors: Partial<Record<FieldName | "coordinates", string>> = {};
   for (const name of REQUIRED_FIELDS)
     if (!form[name].trim()) errors[name] = "Wajib diisi.";
   if (form.title.trim() && form.title.trim().length < 5)
     errors.title = "Judul minimal 5 karakter.";
   if (form.description.trim() && form.description.trim().length < 10)
     errors.description = "Deskripsi minimal 10 karakter.";
+  if (form.targetSpec.trim() && form.targetSpec.trim().length < 5)
+    errors.targetSpec = "Spesifikasi target minimal 5 karakter.";
+  if (form.contractor.trim() && form.contractor.trim().length < 2)
+    errors.contractor = "Nama pelaksana minimal 2 karakter.";
+  if (form.regionName.trim() && form.regionName.trim().length < 2)
+    errors.regionName = "Nama wilayah minimal 2 karakter.";
   if (form.targetVolume && digits(form.targetVolume) <= 0)
-    errors.targetVolume = "Harus lebih dari 0.";
+    errors.targetVolume = "Volume target harus lebih dari 0.";
+  if (form.unitCost && digits(form.unitCost) <= 0)
+    errors.unitCost = "Patokan biaya satuan harus lebih dari 0.";
+  if (form.budget && digits(form.budget) <= 0)
+    errors.budget = "Pagu anggaran harus lebih dari 0.";
   if (form.startDate && form.endDate && form.endDate < form.startDate)
     errors.endDate =
       "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.";
+  if (
+    !Number.isFinite(coordinates.latitude) ||
+    coordinates.latitude < -90 ||
+    coordinates.latitude > 90 ||
+    !Number.isFinite(coordinates.longitude) ||
+    coordinates.longitude < -180 ||
+    coordinates.longitude > 180
+  ) {
+    errors.coordinates =
+      "Koordinat harus valid (lintang -90 sampai 90, bujur -180 sampai 180).";
+  }
   return errors;
 }
 
@@ -190,7 +214,9 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [coordinates, setCoordinates] = useState(DEFAULT_COORDINATES);
   const [radius, setRadius] = useState(250);
-  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<FieldName | "coordinates", string>>
+  >({});
   const [busy, setBusy] = useState(false);
   const [mobileStep, setMobileStep] = useState(0);
   const [saved, setSaved] = useState<{
@@ -202,6 +228,13 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
   const mobileCard = MOBILE_STEPS[mobileStep].card;
 
   const budget = digits(form.budget);
+  const volume = digits(form.targetVolume);
+  const benchmark = digits(form.unitCost);
+  const estimatedUnitCost = volume > 0 && budget > 0 ? Math.round(budget / volume) : null;
+  const unitCostRatioPct =
+    estimatedUnitCost !== null && benchmark > 0
+      ? Math.round((estimatedUnitCost / benchmark) * 100)
+      : null;
   const filled = REQUIRED_FIELDS.filter((name) => form[name].trim()).length;
   const completeness = Math.round((filled / REQUIRED_FIELDS.length) * 100);
 
@@ -221,7 +254,15 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = validate(form);
+    if (!user.agencyId) {
+      toast({
+        tone: "error",
+        title: "Akun belum terhubung ke instansi",
+        text: "Masuk dengan akun Admin OPD yang terdaftar pada sebuah instansi.",
+      });
+      return;
+    }
+    const found = validate(form, coordinates);
     setErrors(found);
     if (Object.keys(found).length > 0) {
       toast({
@@ -311,10 +352,12 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
   ];
 
   function goNext() {
-    const found = validate(form);
-    const stepErrors = MOBILE_STEPS[mobileStep].fields.filter(
-      (name) => found[name],
-    );
+    const found = validate(form, coordinates);
+    const stepFields: ReadonlyArray<FieldName | "coordinates"> =
+      MOBILE_STEPS[mobileStep].card === 2
+        ? [...MOBILE_STEPS[mobileStep].fields, "coordinates"]
+        : MOBILE_STEPS[mobileStep].fields;
+    const stepErrors = stepFields.filter((name) => found[name]);
     if (stepErrors.length > 0) {
       setErrors(found);
       toast({
@@ -538,6 +581,8 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
             <Field label="Judul program">
               <input
                 {...inputProps("title")}
+                minLength={5}
+                maxLength={160}
                 placeholder="Pengaspalan Jalan Dusun 3"
               />
               <FieldError message={errors.title} />
@@ -578,32 +623,39 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
               <Field label="Lintang">
                 <input
                   type="number"
+                  min={-90}
+                  max={90}
                   step="any"
                   value={coordinates.latitude}
-                  onChange={(event) =>
+                  onChange={(event) => {
                     setCoordinates({
                       ...coordinates,
                       latitude: Number(event.target.value),
-                    })
-                  }
-                  className={FIELD_CONTROL}
+                    });
+                    setErrors((current) => ({ ...current, coordinates: undefined }));
+                  }}
+                  className={cn(FIELD_CONTROL, "tabular-nums")}
                 />
               </Field>
               <Field label="Bujur">
                 <input
                   type="number"
+                  min={-180}
+                  max={180}
                   step="any"
                   value={coordinates.longitude}
-                  onChange={(event) =>
+                  onChange={(event) => {
                     setCoordinates({
                       ...coordinates,
                       longitude: Number(event.target.value),
-                    })
-                  }
-                  className={FIELD_CONTROL}
+                    });
+                    setErrors((current) => ({ ...current, coordinates: undefined }));
+                  }}
+                  className={cn(FIELD_CONTROL, "tabular-nums")}
                 />
               </Field>
             </div>
+            <FieldError message={errors.coordinates} />
             <Button
               variant="outline"
               onClick={() => void locateMe()}
@@ -685,6 +737,24 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
                 <FieldError message={errors.budget} />
               </Field>
             </div>
+            {estimatedUnitCost !== null && (
+              <div className="rounded-2xl border border-garis bg-latar px-4 py-3 text-sm tabular-nums text-teks">
+                Estimasi biaya satuan:{" "}
+                <strong className="font-bold text-biru-tua">
+                  {formatRupiah(estimatedUnitCost)} / {form.unitLabel.trim() || "satuan"}
+                </strong>
+                {unitCostRatioPct !== null && (
+                  <span
+                    className={cn(
+                      "ml-1.5 font-semibold",
+                      unitCostRatioPct > 125 ? "text-bata" : "text-biru-utama",
+                    )}
+                  >
+                    ({unitCostRatioPct}% dari patokan daerah)
+                  </span>
+                )}
+              </div>
+            )}
           </Card>
 
           <Card
