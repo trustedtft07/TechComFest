@@ -1,56 +1,34 @@
+import { computeFileSha256, prepareProofImage } from "@/lib/image-proof";
 import type { ApiErrorResponse } from "@/types";
 
-export class ApiRequestError extends Error {
-  readonly status: number;
-  readonly details: string[];
+export type UploadedPhoto = { photoUrl: string; photoHash: string };
 
-  constructor(status: number, message: string, details: string[] = []) {
-    super(message);
-    this.name = "ApiRequestError";
-    this.status = status;
-    this.details = details;
-  }
+export async function readApiError(response: Response): Promise<string> {
+  const body = (await response.json().catch(() => null)) as ApiErrorResponse | null;
+  if (!body?.error) return `Permintaan gagal (${response.status}).`;
+  return body.details?.length ? `${body.error} ${body.details.join(" ")}` : body.error;
 }
 
-export interface UploadedPhotoResult {
-  photoUrl: string;
-  photoHash: string;
-  sizeBytes: number;
-}
-
-export async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
-  if (init?.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-
+export async function requestJson<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+  const { json, ...rest } = init ?? {};
   const response = await fetch(url, {
-    ...init,
-    headers,
+    ...rest,
+    ...(json === undefined
+      ? {}
+      : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(json) }),
   });
-
-  const payload = (await response.json().catch(() => null)) as
-    | (T & Partial<ApiErrorResponse>)
-    | ApiErrorResponse
-    | null;
-
-  if (!response.ok) {
-    const errPayload = payload as ApiErrorResponse | null;
-    const message =
-      errPayload?.error || `Permintaan gagal dengan status HTTP ${response.status}.`;
-    const details = Array.isArray(errPayload?.details) ? errPayload.details : [];
-    const combinedMessage = details.length > 0 ? `${message} (${details[0]})` : message;
-    throw new ApiRequestError(response.status, combinedMessage, details);
-  }
-
-  return payload as T;
+  if (!response.ok) throw new Error(await readApiError(response));
+  return response.json() as Promise<T>;
 }
 
-export async function uploadEvidenceFile(file: File): Promise<UploadedPhotoResult> {
-  const formData = new FormData();
-  formData.append("file", file);
-  return apiRequest<UploadedPhotoResult>("/api/uploads", {
-    method: "POST",
-    body: formData,
-  });
+export async function uploadProofPhoto(file: File, caption: string, claimCode?: string): Promise<UploadedPhoto> {
+  const [originalPhotoHash, prepared] = await Promise.all([
+    computeFileSha256(file),
+    prepareProofImage(file, caption),
+  ]);
+  const form = new FormData();
+  form.append("file", prepared);
+  if (originalPhotoHash) form.append("originalPhotoHash", originalPhotoHash);
+  if (claimCode) form.append("claimCode", claimCode);
+  return requestJson<UploadedPhoto>("/api/uploads", { method: "POST", body: form });
 }

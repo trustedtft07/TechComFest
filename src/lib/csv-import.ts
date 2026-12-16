@@ -13,7 +13,6 @@ export interface CsvPreviewRow {
   data: CsvImportRowInput | null;
   errors: string[];
   disbursementPct: number | null;
-  actualUnitCost: number | null;
   gapPreview: RealityGapEvaluation | null;
 }
 
@@ -25,6 +24,29 @@ export interface CsvImportParseResult {
   flaggedCount: number;
   fatalError: string | null;
 }
+
+const FIELD_LABELS: Record<string, string> = {
+  code: "Kode program",
+  agencyName: "Nama instansi",
+  agencyRegion: "Wilayah instansi",
+  title: "Judul program",
+  programType: "Jenis program",
+  category: "Kategori",
+  description: "Deskripsi",
+  targetSpec: "Spesifikasi target",
+  targetVolume: "Volume target",
+  unitLabel: "Satuan",
+  unitCostBenchmark: "Patokan biaya satuan",
+  budgetAllocated: "Pagu anggaran",
+  budgetDisbursed: "Dana cair",
+  officialProgressPct: "Progres fisik",
+  contractorOrDistributor: "Pelaksana",
+  regionName: "Wilayah",
+  latitude: "Lintang",
+  longitude: "Bujur",
+  startDate: "Tanggal mulai",
+  endDate: "Tanggal selesai",
+};
 
 function emptyResult(format: "csv" | "json", fatalError: string): CsvImportParseResult {
   return {
@@ -42,10 +64,28 @@ function parseValidDate(raw: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
+function invalidPreviewRow(
+  rowNumber: number,
+  rawCode: string,
+  rawTitle: string,
+  errors: string[],
+): CsvPreviewRow {
+  return {
+    rowNumber,
+    rawCode: rawCode || "-",
+    rawTitle: rawTitle || "Tanpa judul",
+    isValid: false,
+    data: null,
+    errors,
+    disbursementPct: null,
+    gapPreview: null,
+  };
+}
+
 function validateRawRows(
   rawRows: unknown[],
   format: "csv" | "json",
-  now: Date
+  now: Date,
 ): CsvImportParseResult {
   if (rawRows.length === 0) {
     return emptyResult(format, "Berkas tidak memiliki baris data untuk diproses.");
@@ -66,52 +106,47 @@ function validateRawRows(
     const parsed = csvImportRowSchema.safeParse(record);
     if (!parsed.success) {
       invalidCount += 1;
-      rows.push({
-        rowNumber,
-        rawCode: rawCode || "-",
-        rawTitle: rawTitle || "Tanpa judul",
-        isValid: false,
-        data: null,
-        errors: parsed.error.issues.map((issue) => {
-          const field = issue.path.join(".") || "baris";
-          return `${field}: ${issue.message}`;
-        }),
-        disbursementPct: null,
-        actualUnitCost: null,
-        gapPreview: null,
+      const errors = parsed.error.issues.map((issue) => {
+        const key = String(issue.path[0] ?? "");
+        const label = FIELD_LABELS[key] ?? (key || "Baris");
+        return `${label}: ${issue.message}`;
       });
+      rows.push(invalidPreviewRow(rowNumber, rawCode, rawTitle, errors));
       return;
     }
 
-    const startDate = parseValidDate(parsed.data.startDate);
-    const endDate = parseValidDate(parsed.data.endDate);
+    const data = parsed.data;
+    const startDate = parseValidDate(data.startDate);
+    const endDate = parseValidDate(data.endDate);
+    const domainErrors: string[] = [];
+
     if (!startDate || !endDate) {
+      domainErrors.push("Format tanggal mulai atau selesai tidak valid (gunakan YYYY-MM-DD).");
+    } else if (endDate < startDate) {
+      domainErrors.push("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.");
+    }
+
+    if (data.budgetDisbursed > data.budgetAllocated) {
+      domainErrors.push("Dana cair tidak boleh melebihi pagu anggaran.");
+    }
+
+    if (domainErrors.length > 0 || !startDate || !endDate) {
       invalidCount += 1;
-      rows.push({
-        rowNumber,
-        rawCode: parsed.data.code,
-        rawTitle: parsed.data.title,
-        isValid: false,
-        data: null,
-        errors: ["Format tanggal startDate atau endDate tidak valid (gunakan YYYY-MM-DD)."],
-        disbursementPct: null,
-        actualUnitCost: null,
-        gapPreview: null,
-      });
+      rows.push(invalidPreviewRow(rowNumber, data.code, data.title, domainErrors));
       return;
     }
 
     const gapPreview = evaluateRealityGap({
-      programType: parsed.data.programType,
-      targetVolume: parsed.data.targetVolume,
-      unitLabel: parsed.data.unitLabel,
-      unitCostBenchmark: parsed.data.unitCostBenchmark,
-      budgetAllocated: parsed.data.budgetAllocated,
-      budgetDisbursed: parsed.data.budgetDisbursed,
-      officialProgressPct: parsed.data.officialProgressPct,
+      programType: data.programType,
+      targetVolume: data.targetVolume,
+      unitLabel: data.unitLabel,
+      unitCostBenchmark: data.unitCostBenchmark,
+      budgetAllocated: data.budgetAllocated,
+      budgetDisbursed: data.budgetDisbursed,
+      officialProgressPct: data.officialProgressPct,
       startDate,
       endDate,
-      handoverDate: null,
+      handoverDate: data.officialProgressPct >= 100 ? endDate : null,
       officialUpdates: [{ createdAt: startDate }],
       citizenVerifications: [],
       aidDistributions: [],
@@ -123,24 +158,17 @@ function validateRawRows(
     }
 
     const disbursementPct =
-      parsed.data.budgetAllocated > 0
-        ? (parsed.data.budgetDisbursed / parsed.data.budgetAllocated) * 100
-        : 0;
-    const actualUnitCost =
-      parsed.data.targetVolume > 0
-        ? parsed.data.budgetAllocated / parsed.data.targetVolume
-        : 0;
+      data.budgetAllocated > 0 ? (data.budgetDisbursed / data.budgetAllocated) * 100 : 0;
 
-    validRows.push(parsed.data);
+    validRows.push(data);
     rows.push({
       rowNumber,
-      rawCode: parsed.data.code,
-      rawTitle: parsed.data.title,
+      rawCode: data.code,
+      rawTitle: data.title,
       isValid: true,
-      data: parsed.data,
+      data,
       errors: [],
       disbursementPct,
-      actualUnitCost,
       gapPreview,
     });
   });
@@ -155,6 +183,16 @@ function validateRawRows(
   };
 }
 
+function extractJsonArray(parsedJson: unknown): unknown[] | null {
+  if (Array.isArray(parsedJson)) return parsedJson;
+  if (!parsedJson || typeof parsedJson !== "object") return null;
+
+  const container = parsedJson as { rows?: unknown; programs?: unknown };
+  if (Array.isArray(container.rows)) return container.rows;
+  if (Array.isArray(container.programs)) return container.programs;
+  return null;
+}
+
 export function detectImportFormat(fileName: string, rawText: string): "csv" | "json" {
   if (fileName.toLowerCase().endsWith(".json")) return "json";
   const trimmed = rawText.trimStart();
@@ -165,34 +203,32 @@ export function detectImportFormat(fileName: string, rawText: string): "csv" | "
 export function parseProgramImportContent(
   rawText: string,
   format: "csv" | "json",
-  now: Date = new Date()
+  now: Date = new Date(),
 ): CsvImportParseResult {
   const trimmed = rawText.trim();
   if (!trimmed) {
-    return emptyResult(format, "Isi berkas kosong. Pilih berkas CSV atau JSON yang berisi daftar program.");
+    return emptyResult(
+      format,
+      "Isi berkas kosong. Pilih berkas CSV atau JSON yang berisi daftar program.",
+    );
   }
 
   if (format === "json") {
     try {
       const parsedJson = JSON.parse(trimmed) as unknown;
-      const candidateArray = Array.isArray(parsedJson)
-        ? parsedJson
-        : parsedJson &&
-            typeof parsedJson === "object" &&
-            Array.isArray((parsedJson as { programs?: unknown[] }).programs)
-          ? (parsedJson as { programs: unknown[] }).programs
-          : null;
-
+      const candidateArray = extractJsonArray(parsedJson);
       if (!candidateArray) {
         return emptyResult(
           "json",
-          "Format JSON harus berupa array objek program atau objek dengan properti array programs."
+          "Format JSON harus berupa array program atau objek dengan properti rows atau programs.",
         );
       }
-
       return validateRawRows(candidateArray, "json", now);
     } catch {
-      return emptyResult("json", "Struktur JSON tidak valid. Periksa tanda kutip dan koma pada berkas.");
+      return emptyResult(
+        "json",
+        "Struktur JSON tidak valid. Periksa tanda kutip dan koma pada berkas.",
+      );
     }
   }
 
@@ -205,7 +241,7 @@ export function parseProgramImportContent(
   if (parsedCsv.errors.length > 0 && parsedCsv.data.length === 0) {
     return emptyResult(
       "csv",
-      `Gagal membaca berkas CSV: ${parsedCsv.errors[0]?.message ?? "format kolom tidak dikenali."}`
+      `Gagal membaca berkas CSV: ${parsedCsv.errors[0]?.message ?? "format kolom tidak dikenali."}`,
     );
   }
 

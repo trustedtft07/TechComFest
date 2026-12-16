@@ -25,10 +25,14 @@ Panduan cepat 19 endpoint backend untuk Anggota 2 (Portal Publik, Peta, Aksi War
 | Method | Endpoint | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Publik | Cek status server & koneksi PostgreSQL (`{ ok, service, database, timestamp }`). |
-| `GET` | `/api/auth/me` | Publik | Mengembalikan `{ user: SessionUser \| null }` dari cookie JWT HttpOnly. |
+| `GET` | `/api/auth/me` | Publik | Mengembalikan `{ user: SessionUser \| null, googleAuthEnabled: boolean }` dari cookie JWT HttpOnly. |
+| `GET` | `/api/auth/google` | Publik | Mulai login Google OAuth 2.0 **khusus peran `citizen`** (opsional `?next=/path` lokal). Jika gagal/ditolak, redirect kembali dengan `?authError=...`. |
+| `GET` | `/api/auth/google/callback` | Callback Google | Redirect URI OAuth dari Google (didaftarkan di Google Cloud Console). |
 | `POST` | `/api/auth/demo-switch` | Publik | 1-klik pindah peran demo untuk juri. Body: `{ "role": "citizen" \| "agency_admin" \| "auditor" }`. |
 | `POST` | `/api/auth/login` | Publik | Login email & kata sandi. Body: `{ "email", "password" }`. |
 | `POST` | `/api/auth/logout` | Publik | Menghapus cookie sesi aktif. |
+
+Catatan tombol Login Google di UI: tampilkan tombol `<a href="/api/auth/google?next=...">` hanya ketika `GET /api/auth/me` mengembalikan `googleAuthEnabled: true`. Kemungkinan nilai query `?authError=` saat redirect balik: `google_not_configured`, `google_cancelled`, `google_state_invalid`, `google_token_exchange_failed`, `google_token_invalid`, `google_role_restricted` (akun OPD/Auditor ditolak masuk lewat Google), `google_account_conflict`.
 
 ### 2. Data Publik, Peta, & Scorecard
 | Method | Endpoint | Akses | Keterangan |

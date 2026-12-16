@@ -1,10 +1,12 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, ProgramType, VerificationStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { evaluateRealityGap, type RealityGapEvaluation } from "@/lib/reality-gap";
 import type {
+  AgencyScorecardDto,
   AidSummaryDto,
   ClarificationDto,
   ProgramDetailDto,
+  ProgramListResponse,
   ProgramSummaryDto,
   PublicImpactOverviewDto,
 } from "@/types";
@@ -12,6 +14,14 @@ import type {
 export const PROGRAM_SUMMARY_INCLUDE = {
   agency: true,
   gapAlerts: true,
+  officialUpdates: {
+    select: {
+      photoUrl: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: "desc" },
+    take: 1,
+  },
   _count: {
     select: {
       citizenVerifications: true,
@@ -143,6 +153,8 @@ export function mapProgramToSummary(row: ProgramSummaryRow): ProgramSummaryDto {
     },
     alertCount: row.gapAlerts.length,
     citizenReportCount: row._count.citizenVerifications,
+    latestPhotoUrl: row.officialUpdates[0]?.photoUrl ?? null,
+    latestUpdateAt: row.officialUpdates[0]?.createdAt.toISOString() ?? null,
     aidSummary:
       row.programType === "aid" ? computeAidSummary(row.aidDistributions) : null,
   };
@@ -209,6 +221,8 @@ export function mapProgramToDetail(row: ProgramDetailRow): ProgramDetailDto {
     },
     alertCount: row.gapAlerts.length,
     citizenReportCount: row.citizenVerifications.length,
+    latestPhotoUrl: row.officialUpdates[0]?.photoUrl ?? null,
+    latestUpdateAt: row.officialUpdates[0]?.createdAt.toISOString() ?? null,
     aidSummary:
       row.programType === "aid" ? computeAidSummary(row.aidDistributions) : null,
     officialUpdates: row.officialUpdates.map((u) => ({
@@ -387,4 +401,136 @@ export async function recomputeProgramRealityGap(
   ]);
 
   return evaluation;
+}
+
+const VALID_PROGRAM_TYPES = new Set<ProgramType>(["infrastructure", "aid"]);
+const VALID_STATUSES = new Set<VerificationStatus>([
+  "verified",
+  "needs_review",
+  "anomaly",
+]);
+
+function resolveProgramOrderBy(sort: string | null): Prisma.ProgramOrderByWithRelationInput[] {
+  if (sort === "budget_desc") return [{ budgetAllocated: "desc" }, { createdAt: "desc" }];
+  if (sort === "recent") return [{ createdAt: "desc" }];
+  return [{ realityGapScore: "desc" }, { createdAt: "desc" }];
+}
+
+export async function listProgramsWithOverview(
+  searchParams: URLSearchParams
+): Promise<ProgramListResponse> {
+  const typeParam = searchParams.get("type");
+  const statusParam = searchParams.get("status");
+  const category = searchParams.get("category")?.trim().slice(0, 80);
+  const agencyId = searchParams.get("agencyId")?.trim().slice(0, 80);
+  const region = searchParams.get("region")?.trim().slice(0, 100);
+  const search = searchParams.get("search")?.trim().slice(0, 100);
+  const sort = searchParams.get("sort");
+
+  const where: Prisma.ProgramWhereInput = {};
+
+  if (typeParam && VALID_PROGRAM_TYPES.has(typeParam as ProgramType)) {
+    where.programType = typeParam as ProgramType;
+  }
+  if (statusParam && VALID_STATUSES.has(statusParam as VerificationStatus)) {
+    where.verificationStatus = statusParam as VerificationStatus;
+  }
+  if (category) where.category = { equals: category, mode: "insensitive" };
+  if (agencyId) where.agencyId = agencyId;
+  if (region) where.regionName = { contains: region, mode: "insensitive" };
+  if (search) {
+    where.OR = [
+      { title: { contains: search, mode: "insensitive" } },
+      { code: { contains: search, mode: "insensitive" } },
+      { regionName: { contains: search, mode: "insensitive" } },
+      { contractorOrDistributor: { contains: search, mode: "insensitive" } },
+    ];
+  }
+
+  const rows = await prisma.program.findMany({
+    where,
+    include: PROGRAM_SUMMARY_INCLUDE,
+    orderBy: resolveProgramOrderBy(sort),
+  });
+
+  const overview = buildImpactOverview(
+    rows.map((row) => ({
+      programType: row.programType,
+      budgetAllocated: row.budgetAllocated,
+      budgetDisbursed: row.budgetDisbursed,
+      verificationStatus: row.verificationStatus,
+      clarificationCount: row._count.clarifications,
+    }))
+  );
+
+  return {
+    overview,
+    programs: rows.map(mapProgramToSummary),
+  };
+}
+
+export async function getProgramDetailById(id: string): Promise<ProgramDetailDto | null> {
+  const program = await prisma.program.findUnique({
+    where: { id },
+    include: PROGRAM_DETAIL_INCLUDE,
+  });
+  return program ? mapProgramToDetail(program) : null;
+}
+
+export async function getAgencyScorecard(): Promise<AgencyScorecardDto[]> {
+  const agencies = await prisma.agency.findMany({
+    include: {
+      programs: {
+        include: {
+          gapAlerts: { select: { ruleCode: true } },
+        },
+      },
+      clarifications: {
+        select: { auditorDecision: true },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+
+  return agencies
+    .map((agency) => {
+      const totalPrograms = agency.programs.length;
+      let verifiedCount = 0;
+      let needsReviewCount = 0;
+      let anomalyCount = 0;
+      let postHandoverDecayCount = 0;
+      let scoreSum = 0;
+
+      for (const program of agency.programs) {
+        scoreSum += program.realityGapScore;
+        if (program.verificationStatus === "verified") verifiedCount += 1;
+        else if (program.verificationStatus === "needs_review") needsReviewCount += 1;
+        else anomalyCount += 1;
+
+        if (program.gapAlerts.some((a) => a.ruleCode === "POST_HANDOVER_DECAY")) {
+          postHandoverDecayCount += 1;
+        }
+      }
+
+      const clarificationResolvedCount = agency.clarifications.filter(
+        (c) => c.auditorDecision !== "pending"
+      ).length;
+
+      return {
+        agencyId: agency.id,
+        agencyName: agency.name,
+        region: agency.region,
+        agencyType: agency.agencyType,
+        totalPrograms,
+        verifiedCount,
+        needsReviewCount,
+        anomalyCount,
+        postHandoverDecayCount,
+        clarificationTotal: agency.clarifications.length,
+        clarificationResolvedCount,
+        averageGapScore:
+          totalPrograms > 0 ? roundOneDecimal(scoreSum / totalPrograms) : 0,
+      };
+    })
+    .sort((a, b) => a.averageGapScore - b.averageGapScore);
 }

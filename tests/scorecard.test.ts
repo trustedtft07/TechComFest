@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { GOVERNANCE_PREVIEW_PROGRAMS } from "@/lib/governance-preview";
 import {
   buildContractorScorecard,
-  buildPreviewScorecard,
-  computeClarificationResolutionPct,
-  computeScorecardSummary,
-  computeVerifiedPct,
-  shortenLabel,
-  sortAgencyScorecards,
+  getAgencyMatchPct,
+  rankAgencies,
 } from "@/lib/scorecard";
-import type { AgencyScorecardDto } from "@/types";
+import type { AgencyScorecardDto, ProgramSummaryDto } from "@/types";
 
 const SAMPLE_AGENCIES: AgencyScorecardDto[] = [
   {
@@ -42,47 +37,111 @@ const SAMPLE_AGENCIES: AgencyScorecardDto[] = [
   },
 ];
 
+function makeProgram(overrides: Partial<ProgramSummaryDto>): ProgramSummaryDto {
+  return {
+    id: "prog-1",
+    code: "INF-01",
+    title: "Pengaspalan Jalan Desa",
+    programType: "infrastructure",
+    category: "Jalan & Jembatan",
+    targetSpec: "Aspal 500 m",
+    targetVolume: 500,
+    unitLabel: "meter",
+    unitCostBenchmark: 900_000,
+    actualUnitCost: 900_000,
+    budgetAllocated: 450_000_000,
+    budgetDisbursed: 450_000_000,
+    disbursementPct: 100,
+    officialProgressPct: 100,
+    contractorOrDistributor: "CV Karya Konstruksi [Simulasi]",
+    regionName: "Kec. Uji",
+    latitude: -7.05,
+    longitude: 110.43,
+    radiusMeters: 250,
+    startDate: "2026-08-01T00:00:00.000Z",
+    endDate: "2026-11-30T00:00:00.000Z",
+    handoverDate: "2026-11-30T00:00:00.000Z",
+    realityGapScore: 0,
+    verificationStatus: "verified",
+    isSimulated: true,
+    agency: {
+      id: "opd-a",
+      name: "Dinas Pekerjaan Umum Kab. Nusantara [Simulasi]",
+      region: "Kabupaten Nusantara",
+      agencyType: "OPD Teknis",
+    },
+    alertCount: 0,
+    citizenReportCount: 0,
+    latestPhotoUrl: null,
+    latestUpdateAt: null,
+    aidSummary: null,
+    ...overrides,
+  };
+}
+
 describe("scorecard helpers", () => {
-  it("menghitung persentase Terbukti Nyata dan penyelesaian klarifikasi dengan aman pada pembagi nol", () => {
-    expect(computeVerifiedPct(3, 4)).toBe(75);
-    expect(computeVerifiedPct(0, 0)).toBe(0);
-    expect(computeClarificationResolutionPct(1, 3)).toBe(33.3);
-    expect(computeClarificationResolutionPct(0, 0)).toBe(0);
+  it("menghitung persentase kesesuaian instansi dengan aman saat total program nol", () => {
+    expect(getAgencyMatchPct({ verifiedCount: 3, totalPrograms: 4 })).toBe(75);
+    expect(getAgencyMatchPct({ verifiedCount: 0, totalPrograms: 0 })).toBe(0);
   });
 
-  it("mengurutkan daftar OPD sesuai kriteria sort yang dipilih", () => {
-    expect(sortAgencyScorecards(SAMPLE_AGENCIES, "verified_desc")[0]?.agencyId).toBe("opd-b");
-    expect(sortAgencyScorecards(SAMPLE_AGENCIES, "gap_desc")[0]?.agencyId).toBe("opd-a");
-    expect(sortAgencyScorecards(SAMPLE_AGENCIES, "decay_desc")[0]?.agencyId).toBe("opd-a");
-    expect(sortAgencyScorecards(SAMPLE_AGENCIES, "clarification_desc")[0]?.agencyId).toBe(
-      "opd-b"
-    );
+  it("mengurutkan peringkat instansi berdasarkan persentase kesesuaian dan mengumpulkan jenis program", () => {
+    const programs = [
+      makeProgram({ id: "p1", agency: { id: "opd-a", name: "Dinas PU", region: "Nusantara", agencyType: "OPD" }, programType: "infrastructure" }),
+      makeProgram({ id: "p2", agency: { id: "opd-b", name: "Dinas Pendidikan", region: "Nusantara", agencyType: "OPD" }, programType: "aid" }),
+    ];
+
+    const ranked = rankAgencies(SAMPLE_AGENCIES, programs);
+    expect(ranked[0]?.agencyId).toBe("opd-b");
+    expect(ranked[0]?.rank).toBe(1);
+    expect(ranked[0]?.matchPct).toBe(75);
+    expect(ranked[0]?.programTypes).toEqual(["aid"]);
+    expect(ranked[1]?.agencyId).toBe("opd-a");
+    expect(ranked[1]?.rank).toBe(2);
   });
 
-  it("mengagregasi rekam jejak kontraktor dari daftar program", () => {
-    const contractors = buildContractorScorecard(GOVERNANCE_PREVIEW_PROGRAMS);
-    expect(contractors).toHaveLength(3);
-    expect(contractors[0]?.contractorName).toBe("CV Karya Konstruksi [Simulasi]");
-    expect(contractors[0]?.riskStatus).toBe("anomaly");
-    expect(contractors[contractors.length - 1]?.riskStatus).toBe("verified");
-  });
+  it("mengagregasi rekam jejak pelaksana dan mengurutkan dari skor celah tertinggi", () => {
+    const programs = [
+      makeProgram({
+        id: "p1",
+        contractorOrDistributor: "CV Bermasalah [Simulasi]",
+        budgetAllocated: 500_000_000,
+        realityGapScore: 75,
+        verificationStatus: "anomaly",
+      }),
+      makeProgram({
+        id: "p2",
+        contractorOrDistributor: "CV Bermasalah [Simulasi]",
+        budgetAllocated: 300_000_000,
+        realityGapScore: 65,
+        verificationStatus: "anomaly",
+      }),
+      makeProgram({
+        id: "p3",
+        contractorOrDistributor: "PT Tertib Karya [Simulasi]",
+        budgetAllocated: 250_000_000,
+        realityGapScore: 10,
+        verificationStatus: "verified",
+      }),
+    ];
 
-  it("membangun preview scorecard dan ringkasan lintas instansi dari dataset preview", () => {
-    const preview = buildPreviewScorecard(GOVERNANCE_PREVIEW_PROGRAMS);
-    expect(preview).toHaveLength(3);
-
-    const summary = computeScorecardSummary(SAMPLE_AGENCIES);
-    expect(summary.agencyCount).toBe(2);
-    expect(summary.totalPrograms).toBe(8);
-    expect(summary.totalVerified).toBe(4);
-    expect(summary.overallVerifiedPct).toBe(50);
-    expect(summary.totalPostHandoverDecay).toBe(2);
-    expect(summary.overallClarificationPct).toBe(50);
-  });
-
-  it("memendekkan label instansi tanpa tag [Simulasi]", () => {
-    const short = shortenLabel("Dinas Pekerjaan Umum Kab. Nusantara [Simulasi]", 22);
-    expect(short).not.toContain("[Simulasi]");
-    expect(short.length).toBeLessThanOrEqual(22);
+    const contractors = buildContractorScorecard(programs);
+    expect(contractors).toHaveLength(2);
+    expect(contractors[0]).toMatchObject({
+      contractorName: "CV Bermasalah [Simulasi]",
+      totalPrograms: 2,
+      anomalyCount: 2,
+      verifiedPct: 0,
+      totalBudgetAllocated: 800_000_000,
+      averageGapScore: 70,
+      riskStatus: "anomaly",
+    });
+    expect(contractors[1]).toMatchObject({
+      contractorName: "PT Tertib Karya [Simulasi]",
+      totalPrograms: 1,
+      verifiedCount: 1,
+      verifiedPct: 100,
+      riskStatus: "verified",
+    });
   });
 });

@@ -11,6 +11,7 @@ import {
 import { CLAIM_CODE_PATTERN } from "@/lib/validators";
 
 const MAX_MULTIPART_BYTES = MAX_UPLOAD_BYTES + 256 * 1024;
+const SHA256_HEX_PATTERN = /^[a-f0-9]{64}$/;
 
 export async function POST(request: Request) {
   const blocked = guardMutationRequest(request, "upload");
@@ -68,14 +69,30 @@ export async function POST(request: Request) {
     return jsonError(validation.error, 400);
   }
 
-  const photoHash = computeSha256(buffer);
-  if (await isDuplicatePhotoHash(photoHash)) {
+  const rawOriginalHash = formData.get("originalPhotoHash");
+  let originalPhotoHash: string | null = null;
+  if (typeof rawOriginalHash === "string" && rawOriginalHash.trim().length > 0) {
+    const normalized = rawOriginalHash.trim().toLowerCase();
+    if (!SHA256_HEX_PATTERN.test(normalized)) {
+      return jsonError("Format hash foto bukti tidak valid.", 400);
+    }
+    originalPhotoHash = normalized;
+  }
+
+  const bufferHash = computeSha256(buffer);
+  const duplicateBuffer = await isDuplicatePhotoHash(bufferHash);
+  const duplicateOriginal =
+    originalPhotoHash && originalPhotoHash !== bufferHash
+      ? await isDuplicatePhotoHash(originalPhotoHash)
+      : false;
+  if (duplicateBuffer || duplicateOriginal) {
     return jsonError(
       "Foto bukti ini sudah pernah dipakai pada laporan lain. Ambil foto baru di lokasi.",
       409
     );
   }
 
+  const photoHash = originalPhotoHash ?? bufferHash;
   const saved = await saveUploadedImage(buffer, validation.ext);
   return jsonOk(
     {
