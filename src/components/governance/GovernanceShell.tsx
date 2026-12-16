@@ -1,8 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Buildings, ClipboardText, MagnifyingGlass } from "@phosphor-icons/react/ssr";
+import {
+  Buildings,
+  ChartBar,
+  ClipboardText,
+  MagnifyingGlass,
+} from "@phosphor-icons/react/ssr";
 
-type GovernancePath = "/opd" | "/auditor";
+type GovernancePath = "/scorecard" | "/opd" | "/auditor";
 
 interface GovernanceShellProps {
   activePath: GovernancePath;
@@ -17,9 +22,18 @@ const NAV_ITEMS: {
   kind: "public" | GovernancePath;
 }[] = [
   { href: "/", label: "Portal Publik", kind: "public" },
+  { href: "/scorecard", label: "Scorecard OPD", kind: "/scorecard" },
   { href: "/opd", label: "Panel OPD", kind: "/opd" },
   { href: "/auditor", label: "Panel Auditor", kind: "/auditor" },
 ];
+
+function renderNavIcon(kind: "public" | GovernancePath, isActive: boolean) {
+  const weight = isActive ? "bold" : "regular";
+  if (kind === "public") return <MagnifyingGlass size={16} weight={weight} aria-hidden="true" />;
+  if (kind === "/scorecard") return <ChartBar size={16} weight={weight} aria-hidden="true" />;
+  if (kind === "/opd") return <Buildings size={16} weight={weight} aria-hidden="true" />;
+  return <ClipboardText size={16} weight={weight} aria-hidden="true" />;
+}
 
 export function GovernanceShell({
   activePath,
@@ -57,13 +71,7 @@ export function GovernanceShell({
                       : "border border-slate-200 bg-white font-medium text-slate-700 hover:bg-slate-100"
                   }`}
                 >
-                  {item.kind === "public" ? (
-                    <MagnifyingGlass size={16} weight={isActive ? "bold" : "regular"} aria-hidden="true" />
-                  ) : item.kind === "/opd" ? (
-                    <Buildings size={16} weight={isActive ? "bold" : "regular"} aria-hidden="true" />
-                  ) : (
-                    <ClipboardText size={16} weight={isActive ? "bold" : "regular"} aria-hidden="true" />
-                  )}
+                  {renderNavIcon(item.kind, isActive)}
                   <span>{item.label}</span>
                 </Link>
               );
