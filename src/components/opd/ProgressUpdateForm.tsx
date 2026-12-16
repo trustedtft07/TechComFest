@@ -19,8 +19,11 @@ type ProgressUpdateFormProps = {
   onSaved: () => void;
 };
 
-function parseDigits(text: string): number {
-  return Number(text.replace(/\D/g, "")) || 0;
+function parseStrictDigits(text: string): number | null {
+  const digits = text.replace(/\D/g, "");
+  if (!digits) return null;
+  const value = Number(digits);
+  return Number.isSafeInteger(value) ? value : null;
 }
 
 function ProgressFields({
@@ -34,8 +37,8 @@ function ProgressFields({
   const [progressPct, setProgressPct] = useState(
     String(Math.round(program.officialProgressPct)),
   );
-  const [disbursed, setDisbursed] = useState(
-    Math.round(program.budgetDisbursed),
+  const [disbursedInput, setDisbursedInput] = useState(
+    Math.round(program.budgetDisbursed).toLocaleString("id-ID"),
   );
   const [photo, setPhoto] = useState<File | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
@@ -49,10 +52,21 @@ function ProgressFields({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const progress = Number(progressPct);
     if (!stage) return setMessage("Pilih tahap dokumentasi terlebih dulu.");
-    if (!Number.isFinite(progress) || progress < 0 || progress > 100)
+    if (!progressPct.trim()) return setMessage("Isi progres fisik baru terlebih dulu.");
+    const progress = Number(progressPct);
+    if (!Number.isFinite(progress) || progress < 0 || progress > 100) {
       return setMessage("Progres fisik harus 0 sampai 100.");
+    }
+    const disbursed = parseStrictDigits(disbursedInput);
+    if (disbursed === null) {
+      return setMessage("Isi pencairan kumulatif terlebih dulu.");
+    }
+    if (disbursed < 0 || disbursed > program.budgetAllocated) {
+      return setMessage(
+        `Pencairan kumulatif harus antara Rp 0 dan ${formatRupiah(program.budgetAllocated)}.`,
+      );
+    }
     if (!photo) return setMessage("Unggah foto progres sebagai bukti.");
 
     setStatus("sending");
@@ -109,7 +123,7 @@ function ProgressFields({
             <label
               key={value}
               className={cn(
-                "flex min-h-11 items-center rounded-xl border-[1.5px] px-4 text-base font-semibold",
+                "flex min-h-11 cursor-pointer items-center rounded-xl border-[1.5px] px-4 text-base font-semibold focus-within:ring-2 focus-within:ring-biru-utama focus-within:ring-offset-2",
                 stage === value
                   ? "border-biru-utama bg-biru-utama text-white"
                   : "border-garis-tegas bg-white text-biru-tua",
@@ -141,13 +155,16 @@ function ProgressFields({
             className={FIELD_CONTROL}
           />
         </Field>
-        <Field label="Pencairan kumulatif (Rp)">
+        <Field label={`Pencairan kumulatif (maks. ${formatRupiah(program.budgetAllocated)})`}>
           <input
             type="text"
             inputMode="numeric"
-            value={disbursed.toLocaleString("id-ID")}
-            onChange={(event) => setDisbursed(parseDigits(event.target.value))}
-            className={FIELD_CONTROL}
+            value={disbursedInput}
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, "");
+              setDisbursedInput(digits ? Number(digits).toLocaleString("id-ID") : "");
+            }}
+            className={cn(FIELD_CONTROL, "tabular-nums")}
           />
         </Field>
       </div>

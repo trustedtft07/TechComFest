@@ -33,6 +33,10 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   google_state_invalid: "Sesi login Google kedaluwarsa. Coba lagi.",
   google_token_exchange_failed: "Google menolak permintaan masuk. Coba lagi.",
   google_token_invalid: "Akun Google tidak dapat diverifikasi.",
+  google_role_restricted:
+    "Akun Instansi dan Auditor wajib masuk menggunakan surel dan kata sandi, bukan Google.",
+  google_account_conflict:
+    "Surel Google ini sudah terhubung ke akun lain. Hubungi administrator.",
 };
 
 const INPUT_CLASS =
@@ -171,7 +175,7 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
         <p className="font-serif text-xl font-bold text-kunyit xl:font-sans xl:text-base xl:text-biru-tua">
           Mode demo untuk juri
         </p>
-        <div className="flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:gap-2">
+        <div className="flex flex-col gap-3 xl:grid xl:grid-cols-3 xl:gap-2">
           {ROLE_TABS.map(({ role: value }) => (
             <div key={value} className="flex flex-col gap-2 rounded-xl bg-biru-indigo p-4 xl:contents">
               <p className="font-bold text-white xl:hidden">{DEMO_NOTES[value].title}</p>
@@ -180,9 +184,10 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
                 variant="outline"
                 disabled={busy}
                 onClick={() => void signIn(() => postJson("/api/auth/demo-switch", { role: value }))}
-                className="w-full rounded-[10px] border-[1.5px] bg-white px-4 py-[9px] xl:w-auto"
+                className="w-full rounded-[10px] border-[1.5px] bg-white px-4 py-[9px]"
               >
-                {DEMO_LABELS[value]}
+                <span className="xl:hidden">{DEMO_LABELS[value]}</span>
+                <span className="hidden xl:inline">{DEMO_NOTES[value].title}</span>
               </Button>
             </div>
           ))}

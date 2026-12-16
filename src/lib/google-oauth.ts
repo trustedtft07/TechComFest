@@ -134,6 +134,20 @@ export function buildAuthRedirectUrl(
   return url;
 }
 
+export function buildAuthErrorRedirectUrl(
+  origin: string,
+  nextPath: string,
+  authError: string
+): URL {
+  const safeNext = sanitizeNextPath(nextPath);
+  const url = new URL("/masuk", origin);
+  url.searchParams.set("authError", authError);
+  if (safeNext !== "/" && safeNext !== "/masuk") {
+    url.searchParams.set("next", safeNext);
+  }
+  return url;
+}
+
 export function createOAuthStateAndPkce(): {
   state: string;
   nonce: string;

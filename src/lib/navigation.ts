@@ -25,6 +25,19 @@ export const ROLE_HOME: Record<UserRole, string> = {
 };
 
 export function sanitizeNextPath(next: string | undefined): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
-  return next;
+  if (!next) return null;
+  const trimmed = next.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return null;
+  }
+  if (/[\u0000-\u001f\u007f]/.test(trimmed)) return null;
+
+  try {
+    const parsed = new URL(trimmed, "https://saksidana.local");
+    if (parsed.origin !== "https://saksidana.local") return null;
+    if (parsed.pathname.startsWith("/api/auth/google")) return null;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return null;
+  }
 }

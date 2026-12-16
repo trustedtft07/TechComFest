@@ -3,6 +3,7 @@ import { createLocalJWKSet, exportJWK, SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
 import {
   assertGoogleCitizenEligibility,
+  buildAuthErrorRedirectUrl,
   buildAuthRedirectUrl,
   createOAuthStateAndPkce,
   sanitizeGoogleDisplayName,
@@ -11,6 +12,7 @@ import {
   verifyGoogleIdTokenWithKeySet,
   verifyOAuthTransaction,
 } from "@/lib/google-oauth";
+import { sanitizeNextPath as sanitizeNavNextPath } from "@/lib/navigation";
 
 describe("Google OAuth open-redirect, PKCE, and transaction token", () => {
   it("menolak URL redirect eksternal, protocol-relative, dan loop OAuth", () => {
@@ -28,6 +30,21 @@ describe("Google OAuth open-redirect, PKCE, and transaction token", () => {
     expect(errUrl.toString()).toBe(
       "https://saksidana.example.com/?authError=google_role_restricted"
     );
+
+    expect(
+      buildAuthErrorRedirectUrl(
+        "https://saksidana.example.com",
+        "/programs/prog-1",
+        "google_role_restricted"
+      ).toString()
+    ).toBe(
+      "https://saksidana.example.com/masuk?authError=google_role_restricted&next=%2Fprograms%2Fprog-1"
+    );
+
+    expect(sanitizeNavNextPath("/programs/abc?tab=verif")).toBe("/programs/abc?tab=verif");
+    expect(sanitizeNavNextPath("/\\evil.example")).toBeNull();
+    expect(sanitizeNavNextPath("/ok\nSet-Cookie: a=1")).toBeNull();
+    expect(sanitizeNavNextPath("/api/auth/google?next=/")).toBeNull();
   });
 
   it("menandatangani dan memverifikasi transaksi OAuth PKCE serta menolak manipulasi", async () => {

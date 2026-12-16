@@ -4,6 +4,7 @@ import { setSessionCookie, toSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
   assertGoogleCitizenEligibility,
+  buildAuthErrorRedirectUrl,
   buildAuthRedirectUrl,
   exchangeGoogleCodeForIdToken,
   getGoogleOAuthConfig,
@@ -40,14 +41,14 @@ export async function GET(request: Request) {
   const config = getGoogleOAuthConfig();
   if (!config) {
     return redirectWithClearedTxCookie(
-      buildAuthRedirectUrl(origin, nextPath, "google_not_configured")
+      buildAuthErrorRedirectUrl(origin, nextPath, "google_not_configured")
     );
   }
 
   const { searchParams } = new URL(request.url);
   if (searchParams.get("error")) {
     return redirectWithClearedTxCookie(
-      buildAuthRedirectUrl(origin, nextPath, "google_cancelled")
+      buildAuthErrorRedirectUrl(origin, nextPath, "google_cancelled")
     );
   }
 
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
   const codeParam = searchParams.get("code");
   if (!tx || !stateParam || !codeParam || !timingSafeStringEqual(stateParam, tx.state)) {
     return redirectWithClearedTxCookie(
-      buildAuthRedirectUrl(origin, nextPath, "google_state_invalid")
+      buildAuthErrorRedirectUrl(origin, nextPath, "google_state_invalid")
     );
   }
 
@@ -68,14 +69,14 @@ export async function GET(request: Request) {
   });
   if (!idToken) {
     return redirectWithClearedTxCookie(
-      buildAuthRedirectUrl(origin, nextPath, "google_token_exchange_failed")
+      buildAuthErrorRedirectUrl(origin, nextPath, "google_token_exchange_failed")
     );
   }
 
   const profile = await verifyGoogleIdToken(idToken, config.clientId, tx.nonce);
   if (!profile) {
     return redirectWithClearedTxCookie(
-      buildAuthRedirectUrl(origin, nextPath, "google_token_invalid")
+      buildAuthErrorRedirectUrl(origin, nextPath, "google_token_invalid")
     );
   }
 
@@ -97,7 +98,7 @@ export async function GET(request: Request) {
   });
   if (!verdict.ok) {
     return redirectWithClearedTxCookie(
-      buildAuthRedirectUrl(origin, nextPath, verdict.errorCode)
+      buildAuthErrorRedirectUrl(origin, nextPath, verdict.errorCode)
     );
   }
 

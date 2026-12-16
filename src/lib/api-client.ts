@@ -1,4 +1,4 @@
-import { prepareProofImage } from "@/lib/image-proof";
+import { computeFileSha256, prepareProofImage } from "@/lib/image-proof";
 import type { ApiErrorResponse } from "@/types";
 
 export type UploadedPhoto = { photoUrl: string; photoHash: string };
@@ -22,8 +22,13 @@ export async function requestJson<T>(url: string, init?: RequestInit & { json?: 
 }
 
 export async function uploadProofPhoto(file: File, caption: string, claimCode?: string): Promise<UploadedPhoto> {
+  const [originalPhotoHash, prepared] = await Promise.all([
+    computeFileSha256(file),
+    prepareProofImage(file, caption),
+  ]);
   const form = new FormData();
-  form.append("file", await prepareProofImage(file, caption));
+  form.append("file", prepared);
+  if (originalPhotoHash) form.append("originalPhotoHash", originalPhotoHash);
   if (claimCode) form.append("claimCode", claimCode);
   return requestJson<UploadedPhoto>("/api/uploads", { method: "POST", body: form });
 }

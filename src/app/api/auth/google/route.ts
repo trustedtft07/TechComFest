@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  buildAuthRedirectUrl,
+  buildAuthErrorRedirectUrl,
   buildGoogleAuthorizationUrl,
   buildGoogleRedirectUri,
   createOAuthStateAndPkce,
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const config = getGoogleOAuthConfig();
   if (!config) {
     return NextResponse.redirect(
-      buildAuthRedirectUrl(origin, nextPath, "google_not_configured")
+      buildAuthErrorRedirectUrl(origin, nextPath, "google_not_configured")
     );
   }
 
