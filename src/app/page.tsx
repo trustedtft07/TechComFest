@@ -1,24 +1,59 @@
-export default function HomePage() {
+import { AgencyReport } from "@/components/home/AgencyReport";
+import { Anomalies } from "@/components/home/Anomalies";
+import { CtaBanner } from "@/components/home/CtaBanner";
+import { Hero } from "@/components/home/Hero";
+import { Method } from "@/components/home/Method";
+import { QuickMenu } from "@/components/home/QuickMenu";
+import { Stats } from "@/components/home/Stats";
+import { TopPrograms } from "@/components/home/TopPrograms";
+import { TwoTracks } from "@/components/home/TwoTracks";
+import { fetchApi } from "@/lib/api";
+import { getProgramGap, getProgramPhotoUrl } from "@/lib/program-view";
+import type { ProgramListResponse, ScorecardResponse } from "@/types";
+
+export const dynamic = "force-dynamic";
+
+const ANOMALY_LIMIT = 4;
+const TOP_PROGRAM_LIMIT = 6;
+const REPORT_LIMIT = 3;
+
+export default async function HomePage() {
+  const [{ overview, programs }, { scorecard }] = await Promise.all([
+    fetchApi<ProgramListResponse>("/api/programs?sort=budget_desc"),
+    fetchApi<ScorecardResponse>("/api/scorecard"),
+  ]);
+
+  const topItems = programs.slice(0, TOP_PROGRAM_LIMIT).map((program) => ({
+    program,
+    photoUrl: getProgramPhotoUrl(program),
+  }));
+
+  const biggestGaps = [...programs]
+    .sort(
+      (a, b) =>
+        b.realityGapScore - a.realityGapScore ||
+        getProgramGap(b).gapPoints - getProgramGap(a).gapPoints,
+    )
+    .slice(0, ANOMALY_LIMIT);
+
+  const bestAgencies = scorecard
+    .filter(({ totalPrograms }) => totalPrograms > 0)
+    .sort((a, b) => b.verifiedCount / b.totalPrograms - a.verifiedCount / a.totalPrograms)
+    .slice(0, REPORT_LIMIT);
+
+  const answeredCount = scorecard.reduce((sum, agency) => sum + agency.clarificationTotal, 0);
+
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-        Saksidana
-      </h1>
-      <p className="mt-3 text-base leading-relaxed text-slate-700">
-        Fondasi repositori dan mesin deteksi Reality Gap aktif. Antarmuka publik,
-        peta interaktif, dan panel instansi sedang disiapkan sesuai pembagian kerja
-        tim.
-      </p>
-      <p className="mt-4 text-sm text-slate-600">
-        Status kesiapan server dapat diperiksa melalui endpoint{" "}
-        <a
-          href="/api/health"
-          className="font-medium text-teal-800 underline underline-offset-4"
-        >
-          /api/health
-        </a>
-        .
-      </p>
-    </main>
+    <>
+      <Hero totalPrograms={overview.totalPrograms} />
+      <QuickMenu />
+      <TwoTracks infrastructureCount={overview.infrastructureCount} aidCount={overview.aidCount} />
+      <Anomalies programs={biggestGaps} />
+      <Stats overview={overview} answeredCount={answeredCount} />
+      <TopPrograms totalPrograms={overview.totalPrograms} items={topItems} />
+      <Method />
+      <AgencyReport agencies={bestAgencies} />
+      <CtaBanner />
+    </>
   );
 }

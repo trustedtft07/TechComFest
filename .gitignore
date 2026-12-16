@@ -26,9 +26,10 @@ service-account*.json
 .aws/
 .gcloud/
 
-# Uploaded runtime files
+# Uploaded runtime files & local server overrides
 storage/uploads/*
 !storage/uploads/.gitkeep
+docker-compose.override.yml
 
 # System & editor artifacts
 .DS_Store

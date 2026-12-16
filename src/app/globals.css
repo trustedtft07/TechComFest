@@ -1,10 +1,35 @@
 @import "tailwindcss";
 
+@theme {
+  --color-biru-tua: #173f40;
+  --color-biru-indigo: #1f5051;
+  --color-biru-utama: #2b6b6b;
+  --color-biru-langit: #cfe1e5;
+  --color-biru-muda: #e6eff1;
+  --color-biru-logo: #1e4d52;
+  --color-teks: #14282f;
+  --color-teks-redup: #566a71;
+  --color-garis: #e0e6eb;
+  --color-garis-tegas: #86a0a8;
+  --color-latar: #f4f7fa;
+  --color-kunyit: #dac08c;
+  --color-kunyit-tua: #9a7228;
+  --color-bata: #9e3f29;
+  --color-anomali-latar: #fceae8;
+
+  --font-sans: var(--font-source-sans), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+}
+
+@utility page-x {
+  padding-inline: max(1.25rem, calc((100% - 75rem) / 2));
+}
+
 @layer base {
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #fff;
+    color: var(--color-teks);
+    font-family: var(--font-sans);
   }
 
   a[href],
@@ -27,8 +52,129 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0f766e;
+    outline: 2px solid var(--color-biru-utama);
     outline-offset: 2px;
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: var(--ring-circumference);
+  }
+}
+
+@keyframes podium-rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility animate-toast {
+  animation: toast-in 0.3s ease-out both;
+}
+
+@utility animate-toast-timer {
+  transform-origin: left;
+  animation: toast-timer var(--toast-ms, 5000ms) linear forwards;
+}
+
+@utility animate-dialog {
+  animation: dialog-in 0.25s ease-out both;
+}
+
+@utility animate-overlay {
+  animation: overlay-in 0.2s ease-out both;
+}
+
+@utility animate-fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-bar {
+  transform-origin: left;
+  animation: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-ring {
+  animation: ring-fill 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-podium {
+  animation: podium-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-pop {
+  animation: pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility lift {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgb(15 41 92 / 0.12);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  main section:not(section section):not(:first-of-type) {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
   }
 }
 
@@ -40,5 +186,17 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  main section {
+    animation: none !important;
+  }
+
+  header,
+  footer,
+  [data-print-hidden] {
+    display: none;
   }
 }

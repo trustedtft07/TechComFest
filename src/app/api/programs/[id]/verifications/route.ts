@@ -1,0 +1,92 @@
+import { prisma } from "@/lib/db";
+import { checkProjectRadius } from "@/lib/geo";
+import {
+  guardMutationRequest,
+  jsonError,
+  jsonOk,
+  parseJsonBody,
+  requireSession,
+} from "@/lib/http";
+import {
+  isDuplicatePhotoHash,
+  recomputeProgramRealityGap,
+} from "@/lib/program-service";
+import { citizenVerificationSchema } from "@/lib/validators";
+
+interface RouteContext {
+  params: Promise<{ id: string }>;
+}
+
+export async function POST(request: Request, context: RouteContext) {
+  const blocked = guardMutationRequest(request);
+  if (blocked) return blocked;
+
+  const auth = await requireSession();
+  if (!auth.ok) return auth.response;
+
+  const { id } = await context.params;
+  const program = await prisma.program.findUnique({ where: { id } });
+  if (!program) {
+    return jsonError("Program tidak ditemukan.", 404);
+  }
+
+  const parsed = await parseJsonBody(request, citizenVerificationSchema);
+  if (!parsed.ok) return parsed.response;
+
+  const data = parsed.data;
+  if (await isDuplicatePhotoHash(data.photoHash)) {
+    return jsonError(
+      "Foto bukti ini terdeteksi duplikat dari laporan sebelumnya. Unggah foto kondisi terbaru.",
+      409
+    );
+  }
+
+  const { distanceMeters, isWithinRadius } = checkProjectRadius(
+    program.latitude,
+    program.longitude,
+    data.latitude,
+    data.longitude,
+    program.radiusMeters
+  );
+
+  const verification = await prisma.citizenVerification.create({
+    data: {
+      programId: id,
+      userId: auth.user.id,
+      conditionStatus: data.conditionStatus,
+      comment: data.comment,
+      photoUrl: data.photoUrl,
+      photoHash: data.photoHash,
+      latitude: data.latitude,
+      longitude: data.longitude,
+      distanceMeters,
+      isWithinRadius,
+      isSimulatedLocation: data.isSimulatedLocation,
+    },
+    include: {
+      user: { select: { name: true } },
+    },
+  });
+
+  const evaluation = await recomputeProgramRealityGap(id);
+
+  return jsonOk(
+    {
+      verification: {
+        id: verification.id,
+        conditionStatus: verification.conditionStatus,
+        comment: verification.comment,
+        photoUrl: verification.photoUrl,
+        latitude: verification.latitude,
+        longitude: verification.longitude,
+        distanceMeters: verification.distanceMeters,
+        isWithinRadius: verification.isWithinRadius,
+        isSimulatedLocation: verification.isSimulatedLocation,
+        reporterName: verification.user.name,
+        createdAt: verification.createdAt.toISOString(),
+      },
+      evaluation,
+    },
+    201
+  );
+}
