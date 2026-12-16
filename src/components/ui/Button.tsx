@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, MouseEventHandler, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const VARIANTS = {
@@ -21,24 +21,29 @@ export function Button({
   href,
   className,
   children,
+  onClick,
   ...buttonProps
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex min-h-11 items-center justify-center rounded-xl px-[26px] py-3.5 text-[15px] font-semibold leading-[1.4] whitespace-nowrap transition duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0",
+    "inline-flex min-h-11 items-center justify-center rounded-xl px-[26px] py-3.5 text-center text-[15px] font-semibold leading-[1.4] sm:whitespace-nowrap transition duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0",
     VARIANTS[variant],
     className,
   );
 
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link
+        href={href}
+        onClick={onClick as MouseEventHandler<HTMLAnchorElement> | undefined}
+        className={classes}
+      >
         {children}
       </Link>
     );
   }
 
   return (
-    <button type="button" className={classes} {...buttonProps}>
+    <button type="button" onClick={onClick} className={classes} {...buttonProps}>
       {children}
     </button>
   );

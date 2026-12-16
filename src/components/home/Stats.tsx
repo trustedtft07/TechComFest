@@ -65,7 +65,7 @@ export function Stats({ overview, answeredCount }: StatsProps) {
             className={`lift flex flex-col items-start gap-2 bg-white px-5 py-6 sm:items-center sm:px-7 sm:py-[30px] ${CARD_RADII[index % 2]}`}
           >
             <dt className="flex flex-wrap items-baseline gap-x-1.5 whitespace-nowrap sm:flex-col sm:items-center sm:gap-0.5">
-              <span className="text-[28px] leading-none font-extrabold tracking-[-0.84px] text-biru-utama sm:text-[56px] sm:tracking-[-1.68px]">
+              <span className="text-[28px] leading-none font-extrabold tracking-[-0.84px] tabular-nums text-biru-utama sm:text-[56px] sm:tracking-[-1.68px]">
                 {value}
               </span>
               <span className="text-base leading-[1.4] font-semibold text-biru-indigo sm:text-xl">

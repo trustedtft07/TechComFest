@@ -345,7 +345,7 @@ export function DocumentBrowser({
       </section>
 
       <section className="page-x flex flex-col gap-3 bg-latar pt-5 lg:hidden">
-        <label className="flex items-center gap-3 rounded-2xl border-[1.5px] border-garis-tegas bg-white px-4">
+        <label className="flex items-center gap-3 rounded-2xl border-[1.5px] border-garis-tegas bg-white px-4 focus-within:border-biru-utama focus-within:ring-2 focus-within:ring-biru-utama">
           <MagnifyingGlass
             size={18}
             className="text-teks-redup"
@@ -363,7 +363,7 @@ export function DocumentBrowser({
         <div className="flex flex-wrap items-center gap-2.5">
           <Dialog.Root open={sheetOpen} onOpenChange={openSheet}>
             <Dialog.Trigger className="min-h-11 rounded-2xl border-[1.5px] border-biru-utama bg-white px-5 text-[15px] font-bold text-biru-utama">
-              Filter{activeFilters > 0 && ` · ${activeFilters}`}
+              Filter{activeFilters > 0 && ` (${activeFilters})`}
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="animate-overlay fixed inset-0 z-[60] bg-biru-tua/60" />
@@ -495,8 +495,7 @@ export function DocumentBrowser({
 
       <section className="page-x hidden flex-col items-start justify-between gap-10 bg-biru-tua py-14 lg:flex lg:flex-row lg:items-center">
         <div className="animate-fade-up flex max-w-[560px] flex-col gap-4">
-          <p className="flex items-center gap-2.5 text-[17px] font-semibold text-kunyit">
-            <span className="size-3 rounded-full bg-kunyit" />
+          <p className="text-[15px] font-semibold tracking-[0.04em] text-kunyit uppercase sm:text-base">
             Dokumen program
           </p>
           <h1 className="font-serif text-[36px] leading-[1.1] font-bold text-white lg:text-[48px]">
@@ -511,7 +510,7 @@ export function DocumentBrowser({
           <h2 className="font-serif text-xl font-bold text-biru-tua">
             Cari dokumen
           </h2>
-          <label className="flex items-center gap-3 rounded-xl border-[1.5px] border-garis-tegas bg-latar px-4">
+          <label className="flex items-center gap-3 rounded-xl border-[1.5px] border-garis-tegas bg-latar px-4 focus-within:border-biru-utama focus-within:ring-2 focus-within:ring-biru-utama">
             <MagnifyingGlass
               size={18}
               className="text-teks-redup"

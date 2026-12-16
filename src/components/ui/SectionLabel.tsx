@@ -20,12 +20,11 @@ export function SectionLabel({
   return (
     <p
       className={cn(
-        "flex items-center gap-2.5 text-[17px] leading-normal font-semibold",
+        "text-[15px] leading-normal font-semibold tracking-[0.04em] uppercase sm:text-base",
         TONE_CLASSES[tone],
         className,
       )}
     >
-      <span className="size-3 rounded-full bg-kunyit" />
       {children}
     </p>
   );

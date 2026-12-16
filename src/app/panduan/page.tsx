@@ -447,7 +447,7 @@ function VerificationIllustration() {
         <div className="flex flex-col gap-1">
           <p className="font-bold text-teks">foto-lapangan.jpg</p>
           <p className="text-xs text-teks-redup">
-            3 Des 2026 07.12 · -7,0562, 110,4411
+            3 Des 2026 07.12, -7,0562, 110,4411
           </p>
         </div>
       </div>
@@ -480,7 +480,7 @@ function ScoreScale() {
         className="absolute top-3 -translate-x-1/2 rounded-xl bg-white px-3.5 py-2 text-[13px] font-bold whitespace-nowrap text-bata"
         style={{ left: `${SCORE_MARK}%` }}
       >
-        {SCORE_MARK} · Anomali
+        {SCORE_MARK} (Anomali)
       </div>
       <div className="relative flex gap-1">
         <span className="h-[18px] flex-[30] rounded-full bg-biru-utama" />

@@ -60,11 +60,11 @@ export function PhotoDropzone({
         type="file"
         accept="image/jpeg,image/png,image/webp"
         onChange={(event) => select(event.target.files?.[0] ?? null)}
-        className="sr-only"
+        className="peer sr-only"
       />
       <label
         htmlFor={id}
-        className="flex items-center gap-3.5 rounded-2xl border-2 border-dashed border-biru-utama px-5 py-[18px]"
+        className="flex cursor-pointer items-center gap-3.5 rounded-2xl border-2 border-dashed border-biru-utama px-5 py-[18px] peer-focus-visible:ring-2 peer-focus-visible:ring-biru-utama peer-focus-visible:ring-offset-2"
       >
         {selection ? (
           // eslint-disable-next-line @next/next/no-img-element -- pratinjau berkas lokal, bukan aset statis

@@ -31,7 +31,7 @@ export function DatasetStrip() {
         className="mt-1.5 size-2 shrink-0 rounded-full bg-kunyit"
       />
       <span>
-        Dataset Simulasi · angka dan foto adalah contoh, bukan data resmi
+        Dataset Simulasi: angka dan foto adalah contoh, bukan data resmi
       </span>
     </p>
   );

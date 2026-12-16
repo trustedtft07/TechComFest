@@ -42,7 +42,12 @@ export const VERIFICATION_STATUS_SHORT_LABELS: Record<VerificationStatus, string
 };
 
 export function formatDate(iso: string, month: "short" | "long" = "short"): string {
-  return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month, year: "numeric" });
+  return new Date(iso).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month,
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
 }
 
 export function formatCoordinates(latitude: number, longitude: number): string {
@@ -51,5 +56,9 @@ export function formatCoordinates(latitude: number, longitude: number): string {
 }
 
 export function currentPeriodLabel(now: Date = new Date()): string {
-  return now.toLocaleDateString("id-ID", { month: "short", year: "numeric" });
+  return now.toLocaleDateString("id-ID", {
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
 }

@@ -26,7 +26,7 @@ export function ProgressRow({
         {label}
       </span>
       <ProgressBar value={value} tone={tone} label={label} heightClass={heightClass} className={barClass} />
-      <span className={cn("font-bold leading-[1.4] whitespace-nowrap text-teks", textClass)}>
+      <span className={cn("font-bold leading-[1.4] tabular-nums whitespace-nowrap text-teks", textClass)}>
         {Math.round(value)}%
       </span>
     </div>

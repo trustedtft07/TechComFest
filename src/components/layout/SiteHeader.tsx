@@ -15,8 +15,6 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 const HEADER_SCROLLED_PX = 8;
-const HEADER_SCROLL_DELTA_PX = 6;
-const HEADER_HIDE_AFTER_PX = 120;
 
 export function Brand({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const dark = tone === "dark";
@@ -128,18 +126,12 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    let lastY = window.scrollY;
     function onScroll() {
-      const y = window.scrollY;
-      setScrolled(y > HEADER_SCROLLED_PX);
-      if (Math.abs(y - lastY) > HEADER_SCROLL_DELTA_PX) {
-        setHidden(y > lastY && y > HEADER_HIDE_AFTER_PX);
-        lastY = y;
-      }
+      setScrolled(window.scrollY > HEADER_SCROLLED_PX);
     }
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -147,11 +139,10 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "page-x sticky top-0 z-30 flex items-center justify-between gap-6 border-b py-[22px] transition-[transform,background-color,box-shadow] duration-300 print:static",
+        "page-x sticky top-0 z-30 flex items-center justify-between gap-6 border-b py-[22px] transition-[background-color,box-shadow] duration-300 print:static",
         scrolled
-          ? "border-garis/60 bg-white/80 shadow-[0_6px_24px_#0f295c14] backdrop-blur-md"
+          ? "border-garis/60 bg-white/90 shadow-[0_6px_24px_#0f295c14] backdrop-blur-md"
           : "border-garis bg-white",
-        hidden && !drawerOpen && "-translate-y-full",
       )}
     >
       <Brand />
@@ -187,8 +178,8 @@ export function SiteHeader() {
           <List size={24} weight="bold" aria-hidden="true" />
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-biru-tua/50 lg:hidden" />
-          <Dialog.Content className="fixed inset-0 z-50 flex flex-col gap-6 overflow-y-auto bg-white p-6 lg:hidden">
+          <Dialog.Overlay className="animate-overlay fixed inset-0 z-40 bg-biru-tua/55 backdrop-blur-[2px] lg:hidden" />
+          <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-[304px] max-w-[85vw] flex-col gap-6 overflow-y-auto border-l border-garis bg-white p-6 shadow-2xl focus:outline-none lg:hidden">
             <div className="flex items-center justify-between">
               <Dialog.Title className="sr-only">Menu</Dialog.Title>
               <div onClick={() => setDrawerOpen(false)}>

@@ -56,7 +56,11 @@ export function RingChart({
           cy={center}
           r={radius}
           fill="none"
-          stroke={TONE_STROKES[tone]}
+          stroke={
+            tone === "kunyit" && !onDark
+              ? "var(--color-kunyit-tua)"
+              : TONE_STROKES[tone]
+          }
           strokeWidth={stroke}
           strokeLinecap="round"
           className="animate-ring"

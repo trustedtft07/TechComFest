@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 const FILL_TONES = {
   utama: "bg-biru-utama",
   bata: "bg-bata",
-  kunyit: "bg-kunyit",
+  kunyit: "bg-kunyit-tua",
 } as const;
 
 type ProgressBarProps = {
