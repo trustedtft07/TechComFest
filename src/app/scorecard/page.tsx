@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { AgencyRecapTable } from "@/components/scorecard/AgencyRecapTable";
+import { ContractorRecapSection } from "@/components/scorecard/ContractorRecapSection";
 import { ScorecardComparison } from "@/components/scorecard/ScorecardComparison";
 import { ScorecardHero } from "@/components/scorecard/ScorecardHero";
 import { ScorecardMethod } from "@/components/scorecard/ScorecardMethod";
 import { fetchApi } from "@/lib/api";
-import { rankAgencies } from "@/lib/scorecard";
+import { buildContractorScorecard, rankAgencies } from "@/lib/scorecard";
 import type { ProgramListResponse, ScorecardResponse } from "@/types";
 
 export const metadata: Metadata = { title: "Rapor Instansi" };
@@ -16,6 +17,7 @@ export default async function ScorecardPage() {
     fetchApi<ProgramListResponse>("/api/programs"),
   ]);
   const agencies = rankAgencies(scorecard, programs);
+  const contractors = buildContractorScorecard(programs);
   const averagePct = agencies.length ? agencies.reduce((sum, { matchPct }) => sum + matchPct, 0) / agencies.length : 0;
   const totals = {
     agencyCount: agencies.length,
@@ -29,6 +31,7 @@ export default async function ScorecardPage() {
       <ScorecardHero agencies={agencies} totals={totals} />
       <ScorecardComparison agencies={agencies} averagePct={averagePct} />
       <AgencyRecapTable agencies={agencies} />
+      <ContractorRecapSection contractors={contractors} />
       <ScorecardMethod />
     </>
   );
