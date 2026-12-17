@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { ROLE_HOME } from "@/lib/navigation";
-import { useSession } from "@/lib/use-session";
+import { notifySessionChanged, useSession } from "@/lib/use-session";
 import type { ApiErrorResponse, SessionUser, UserRole } from "@/types";
 
 const DEMO_NOTES = {
@@ -72,6 +72,7 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
     setMessage(null);
     try {
       const { user } = await request();
+      notifySessionChanged();
       router.push(nextPath ?? ROLE_HOME[user.role]);
       router.refresh();
     } catch (error) {
@@ -89,7 +90,7 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
   const citizenTab = role === "citizen";
 
   return (
-    <div className="flex w-full max-w-[520px] flex-col gap-[22px] rounded-tl-[28px] rounded-tr-[90px] rounded-b-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-10">
+    <div className="animate-pop flex w-full max-w-[520px] flex-col gap-[22px] rounded-tl-[28px] rounded-tr-[90px] rounded-b-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-10">
       <h2 className="font-serif text-4xl font-bold text-biru-tua">Masuk</h2>
 
       <div role="tablist" aria-label="Peran" className="flex gap-1 rounded-[14px] bg-biru-muda p-[5px]">
@@ -101,10 +102,10 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
             aria-selected={role === value}
             onClick={() => setRole(value)}
             className={cn(
-              "min-h-11 flex-1 rounded-[10px] py-[11px] text-base",
+              "min-h-11 flex-1 rounded-[10px] py-[11px] text-base transition-colors duration-150",
               role === value
-                ? "border-[1.5px] border-garis-tegas bg-white font-bold text-biru-tua"
-                : "font-semibold text-teks-redup"
+                ? "border-[1.5px] border-garis-tegas bg-white font-bold text-biru-tua shadow-xs"
+                : "font-semibold text-teks-redup hover:text-biru-tua"
             )}
           >
             {label}
@@ -113,11 +114,11 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
       </div>
 
       {citizenTab && (
-        <>
+        <div className="animate-fade-in flex flex-col gap-[22px]">
           {googleAuthEnabled ? (
             <a
               href={googleHref}
-              className="flex min-h-11 items-center justify-center gap-3 rounded-[14px] border-[1.5px] border-garis-tegas bg-white px-5 py-[15px] text-[17px] font-bold text-biru-tua"
+              className="flex min-h-11 items-center justify-center gap-3 rounded-[14px] border-[1.5px] border-garis-tegas bg-white px-5 py-[15px] text-[17px] font-bold text-biru-tua transition duration-200 hover:-translate-y-0.5 hover:border-biru-utama hover:shadow-sm active:translate-y-0"
             >
               <Image src="/images/masuk/ikon-google.svg" alt="" width={22} height={22} />
               Lanjut dengan Google
@@ -132,7 +133,7 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
             <span className="text-[15px] text-teks-redup">atau, untuk instansi dan auditor</span>
             <span className="h-px flex-1 bg-garis" />
           </div>
-        </>
+        </div>
       )}
 
       <form onSubmit={submit} className="flex flex-col gap-[22px]">

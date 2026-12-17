@@ -55,18 +55,18 @@ const MOBILE_STEPS = [
     label: "Data dasar",
     card: 1,
     fields: ["title", "description"],
-    next: "Lanjut ke anggaran",
-  },
-  {
-    label: "Anggaran",
-    card: 3,
-    fields: ["targetSpec", "targetVolume", "unitLabel", "unitCost", "budget"],
     next: "Lanjut ke lokasi",
   },
   {
     label: "Lokasi",
     card: 2,
     fields: ["regionName"],
+    next: "Lanjut ke anggaran",
+  },
+  {
+    label: "Anggaran",
+    card: 3,
+    fields: ["targetSpec", "targetVolume", "unitLabel", "unitCost", "budget"],
     next: "Lanjut ke jadwal",
   },
   {
@@ -348,7 +348,6 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
       hint: "Waktu pengerjaan",
       done: Boolean(form.startDate && form.endDate && form.contractor.trim()),
     },
-    { label: "Tinjau dan simpan", hint: "Periksa ringkasan", done: false },
   ];
 
   function goNext() {
@@ -447,25 +446,25 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
         Panel OPD &rsaquo; Program &rsaquo;{" "}
         <span className="text-teks-redup">Tambah baru</span>
       </nav>
-      <div className="flex flex-col gap-2">
+      <div className="animate-fade-up flex flex-col gap-2">
         <h1 className="font-serif text-[30px] leading-tight font-bold text-biru-tua lg:text-[40px]">
           Tambah program baru
         </h1>
         <p className="max-w-[640px] text-base text-teks-redup">
           Isi data program supaya warga bisa memantau dan auditor bisa
-          memeriksanya. Semua isian bersifat simulasi.
+          memeriksanya.
         </p>
       </div>
 
-      <ol className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 lg:hidden">
+      <ol className="grid grid-cols-4 gap-1.5 lg:hidden">
         {MOBILE_STEPS.map(({ label }, index) => (
           <li
             key={label}
-            className="flex shrink-0 items-center gap-2 text-sm font-semibold text-biru-tua"
+            className="flex flex-col items-center gap-1 text-center text-xs font-semibold text-biru-tua"
           >
             <span
               className={cn(
-                "flex size-8 items-center justify-center rounded-full border-[1.5px] text-sm font-bold",
+                "flex size-8 items-center justify-center rounded-full border-[1.5px] text-xs font-bold",
                 index < mobileStep && "border-biru-utama text-biru-utama",
                 index === mobileStep &&
                   "border-biru-utama bg-biru-utama text-white",
@@ -479,15 +478,12 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
                 index + 1
               )}
             </span>
-            {label}
-            {index < MOBILE_STEPS.length - 1 && (
-              <span aria-hidden className="h-0.5 w-5 bg-garis-tegas" />
-            )}
+            <span className="leading-tight">{label}</span>
           </li>
         ))}
       </ol>
 
-      <ol className="hidden grid-cols-5 gap-3 rounded-full bg-biru-tua p-4 px-8 text-white lg:grid">
+      <ol className="hidden grid-cols-4 gap-3 rounded-full bg-biru-tua p-4 px-8 text-white lg:grid">
         {stepStates.map(({ label, hint, done }, index) => (
           <li key={label} className="flex items-center gap-3">
             <span

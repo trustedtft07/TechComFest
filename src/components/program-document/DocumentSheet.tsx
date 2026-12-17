@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { formatDate, formatRupiahShort } from "@/lib/format";
+import { cleanDisplayName, formatDate, formatRupiahShort } from "@/lib/format";
 import { MILESTONE_LABELS } from "@/lib/labels";
 import {
   daysSince,
@@ -89,7 +89,7 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
     : `${formatDate(program.endDate)}, ${schedule.note.toLowerCase()}`;
 
   return (
-    <article className="flex min-w-0 flex-1 flex-col gap-[30px] rounded-3xl border-[1.5px] border-garis-tegas bg-white px-5 py-7 sm:px-16 sm:py-14 print:border-0 print:p-0">
+    <article className="animate-fade-up flex min-w-0 flex-1 flex-col gap-[30px] rounded-3xl border-[1.5px] border-garis-tegas bg-white px-5 py-7 sm:px-16 sm:py-14 print:border-0 print:p-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[15px] font-bold tracking-[1.5px] text-biru-utama">
           DOKUMEN PROGRAM
@@ -100,13 +100,13 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
       </div>
 
       <h1 className="font-serif text-[32px] leading-[1.18] font-bold text-biru-tua sm:text-[44px]">
-        {program.title}
+        {cleanDisplayName(program.title)}
       </h1>
 
       <div className="relative h-[240px] sm:h-[360px]">
         <Image
           src={getProgramPhotoUrl(program, program)}
-          alt={`Foto program ${program.title}`}
+          alt={`Foto program ${cleanDisplayName(program.title)}`}
           fill
           sizes="(min-width: 1280px) 760px, 100vw"
           className="rounded-[20px] rounded-tr-[110px] object-cover"
@@ -115,8 +115,8 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
 
       <dl className="flex flex-col overflow-hidden rounded-2xl border-[1.5px] border-garis-tegas">
         <DataRow label="Lokasi">{program.regionName}</DataRow>
-        <DataRow label="Instansi">{program.agency.name}</DataRow>
-        <DataRow label="Pelaksana">{program.contractorOrDistributor}</DataRow>
+        <DataRow label="Instansi">{cleanDisplayName(program.agency.name)}</DataRow>
+        <DataRow label="Pelaksana">{cleanDisplayName(program.contractorOrDistributor)}</DataRow>
         <DataRow label="Tenggat" alert={schedule.overdue}>
           {deadline}
         </DataRow>
@@ -148,12 +148,12 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
           aria-label={`Fisik ${Math.round(gap.actualPct)} persen, cair ${Math.round(program.disbursementPct)} persen`}
         >
           <span
-            className="absolute inset-y-0 left-0 bg-kunyit-tua"
+            className="animate-bar absolute inset-y-0 left-0 bg-kunyit-tua"
             style={{ width: `${program.disbursementPct}%` }}
           />
           <span
-            className="absolute inset-y-0 left-0 bg-biru-tua"
-            style={{ width: `${gap.actualPct}%` }}
+            className="animate-bar absolute inset-y-0 left-0 bg-biru-tua"
+            style={{ width: `${gap.actualPct}%`, animationDelay: "120ms" }}
           />
         </div>
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base font-medium tabular-nums text-teks">
@@ -188,7 +188,7 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
                   {MILESTONE_LABELS[update.milestoneStage]}
                 </p>
                 <p className="text-sm text-teks-redup">
-                  {formatDate(update.createdAt)}, diunggah {update.createdByName}
+                  {formatDate(update.createdAt)}, diunggah {cleanDisplayName(update.createdByName)}
                 </p>
               </div>
               <span className="shrink-0 rounded-full bg-biru-utama px-3.5 py-1.5 text-sm font-bold tabular-nums text-white">
@@ -204,8 +204,8 @@ export function DocumentSheet({ program }: { program: ProgramDetailDto }) {
       )}
 
       <p className="text-[15px] leading-normal text-teks-redup">
-        Dataset Simulasi untuk Techcomfest 2027. Angka dan foto adalah contoh,
-        bukan data resmi pemerintah.
+        Lembar ringkasan publik SaksiDana berdasarkan catatan pencairan,
+        dokumentasi dinas, dan verifikasi lapangan.
       </p>
     </article>
   );

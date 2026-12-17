@@ -7,8 +7,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { DRAWER_ITEMS, NAV_ITEMS, PANEL_ITEMS } from "@/lib/navigation";
-import { useSession } from "@/lib/use-session";
+import { cleanDisplayName } from "@/lib/format";
+import { DRAWER_ITEMS, NAV_ITEMS, PANEL_ITEMS, ROLE_PANEL_LINK } from "@/lib/navigation";
+import { notifySessionChanged, useSession } from "@/lib/use-session";
+import type { SessionUser } from "@/types";
 
 function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -69,10 +71,10 @@ function DrawerLinks({
           onClick={onNavigate}
           aria-current={isActive(pathname, href) ? "page" : undefined}
           className={cn(
-            "flex min-h-12 items-center justify-between rounded-xl px-3 text-[17px]",
+            "flex min-h-12 items-center justify-between rounded-xl px-3 text-[17px] transition-colors duration-150",
             isActive(pathname, href)
               ? "bg-biru-muda font-bold text-biru-utama"
-              : "font-semibold text-teks",
+              : "font-semibold text-teks hover:bg-latar",
           )}
         >
           {label}
@@ -84,18 +86,23 @@ function DrawerLinks({
 }
 
 function AccountAction({
+  user,
+  refresh,
   onNavigate,
   className,
+  compactName = false,
 }: {
+  user: SessionUser | null | undefined;
+  refresh: () => void;
   onNavigate?: () => void;
   className?: string;
+  compactName?: boolean;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const { user, refresh } = useSession(pathname);
 
   async function signOut() {
     await fetch("/api/auth/logout", { method: "POST" });
+    notifySessionChanged();
     onNavigate?.();
     refresh();
     router.push("/");
@@ -106,8 +113,13 @@ function AccountAction({
     <div className={cn("items-center gap-3", className)}>
       {user ? (
         <>
-          <span className="max-w-[160px] truncate text-[15px] font-semibold text-biru-tua">
-            {user.name}
+          <span
+            className={cn(
+              "truncate text-[15px] font-semibold text-biru-tua",
+              compactName ? "hidden max-w-[200px] xl:inline" : "max-w-[230px]",
+            )}
+          >
+            {cleanDisplayName(user.name)}
           </span>
           <Button variant="outline" onClick={signOut} className="px-4 py-2">
             Keluar
@@ -124,8 +136,12 @@ function AccountAction({
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { user, refresh } = useSession(pathname);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const panelLink = user ? ROLE_PANEL_LINK[user.role] : undefined;
+  const desktopNavItems = panelLink ? [...NAV_ITEMS, panelLink] : NAV_ITEMS;
 
   useEffect(() => {
     function onScroll() {
@@ -139,9 +155,9 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "page-x sticky top-0 z-30 flex items-center justify-between gap-6 border-b py-[22px] transition-[background-color,box-shadow] duration-300 print:static",
+        "page-x sticky top-0 z-[1100] flex items-center justify-between gap-6 border-b py-[22px] transition-[background-color,box-shadow] duration-300 print:static",
         scrolled
-          ? "border-garis/60 bg-white/90 shadow-[0_6px_24px_#0f295c14] backdrop-blur-md"
+          ? "border-garis/60 bg-white/95 shadow-[0_6px_24px_#0f295c14] lg:bg-white/90 lg:backdrop-blur-sm"
           : "border-garis bg-white",
       )}
     >
@@ -149,18 +165,18 @@ export function SiteHeader() {
 
       <nav
         aria-label="Navigasi utama"
-        className="hidden items-center gap-10 lg:flex"
+        className="hidden items-center gap-6 lg:flex xl:gap-9"
       >
-        {NAV_ITEMS.map(({ href, label }) => (
+        {desktopNavItems.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
             aria-current={isActive(pathname, href) ? "page" : undefined}
             className={cn(
-              "text-base leading-[1.4]",
+              "relative py-1 text-base leading-[1.4] whitespace-nowrap transition-colors duration-200 hover:text-biru-utama after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:rounded-full after:bg-biru-utama after:transition-transform after:duration-200",
               isActive(pathname, href)
-                ? "font-bold text-biru-utama"
-                : "font-medium text-teks",
+                ? "font-bold text-biru-utama after:scale-x-100"
+                : "font-medium text-teks after:scale-x-0 hover:after:scale-x-100",
             )}
           >
             {label}
@@ -168,7 +184,12 @@ export function SiteHeader() {
         ))}
       </nav>
 
-      <AccountAction className="hidden lg:flex" />
+      <AccountAction
+        user={user}
+        refresh={refresh}
+        compactName={Boolean(panelLink)}
+        className="hidden lg:flex"
+      />
 
       <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
         <Dialog.Trigger
@@ -178,8 +199,8 @@ export function SiteHeader() {
           <List size={24} weight="bold" aria-hidden="true" />
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="animate-overlay fixed inset-0 z-40 bg-biru-tua/55 backdrop-blur-[2px] lg:hidden" />
-          <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-[304px] max-w-[85vw] flex-col gap-6 overflow-y-auto border-l border-garis bg-white p-6 shadow-2xl focus:outline-none lg:hidden">
+          <Dialog.Overlay className="animate-overlay fixed inset-0 z-[1200] bg-biru-tua/55 lg:hidden" />
+          <Dialog.Content className="animate-drawer fixed inset-y-0 right-0 z-[1201] flex w-[304px] max-w-[85vw] flex-col gap-6 overflow-y-auto border-l border-garis bg-white p-6 shadow-2xl focus:outline-none lg:hidden">
             <div className="flex items-center justify-between">
               <Dialog.Title className="sr-only">Menu</Dialog.Title>
               <div onClick={() => setDrawerOpen(false)}>
@@ -207,12 +228,10 @@ export function SiteHeader() {
               pathname={pathname}
               onNavigate={() => setDrawerOpen(false)}
             />
-            <div className="mt-auto flex flex-col gap-4">
-              <p className="text-sm text-teks-redup">
-                Dataset Simulasi untuk Techcomfest 2027. Foto dan angka adalah
-                contoh, bukan data resmi pemerintah.
-              </p>
+            <div className="mt-auto flex flex-col gap-4 border-t border-garis pt-4">
               <AccountAction
+                user={user}
+                refresh={refresh}
                 onNavigate={() => setDrawerOpen(false)}
                 className="flex [&>*]:flex-1"
               />

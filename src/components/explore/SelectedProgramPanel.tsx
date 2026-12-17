@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ProgressRow } from "@/components/programs/ProgressRow";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { formatRupiahShort } from "@/lib/format";
+import { cleanDisplayName, formatRupiahShort } from "@/lib/format";
 import { getProgramGap, getProgramPhotoUrl } from "@/lib/program-view";
 import type { ProgramSummaryDto } from "@/types";
 
@@ -27,13 +27,14 @@ export function SelectedProgramPanel({ program }: { program: ProgramSummaryDto }
 
   return (
     <aside
+      key={program.id}
       aria-label="Program terpilih"
-      className="flex flex-col overflow-hidden rounded-[32px] border border-garis bg-white lg:w-[400px] lg:shrink-0"
+      className="animate-fade-in flex flex-col overflow-hidden rounded-[32px] border border-garis bg-white lg:w-[400px] lg:shrink-0"
     >
       <div className="relative h-[200px] shrink-0">
         <Image
           src={getProgramPhotoUrl(program)}
-          alt={`Foto progres ${program.title}`}
+          alt={`Foto progres ${cleanDisplayName(program.title)}`}
           fill
           sizes="400px"
           className="object-cover"
@@ -43,7 +44,7 @@ export function SelectedProgramPanel({ program }: { program: ProgramSummaryDto }
         <p className={cn("text-[13px] font-semibold", flagged ? "text-bata" : "text-biru-utama")}>
           {program.regionName}
         </p>
-        <h2 className="font-serif text-2xl font-bold text-biru-tua">{program.title}</h2>
+        <h2 className="font-serif text-2xl font-bold text-biru-tua">{cleanDisplayName(program.title)}</h2>
         <p className="text-sm tabular-nums text-teks-redup">
           {formatRupiahShort(program.budgetAllocated)} anggaran
           {lastChecked && `, diperiksa ${formatCheckedDate(lastChecked)}`}

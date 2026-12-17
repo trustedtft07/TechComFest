@@ -33,7 +33,7 @@ export function TopPrograms({ totalPrograms, items }: TopProgramsProps) {
   }
 
   return (
-    <section className="page-x flex flex-col gap-12 py-16 lg:flex-row">
+    <section className="page-x flex flex-col gap-12 py-20 lg:flex-row lg:gap-14 lg:py-28">
       <div className="flex flex-col items-center justify-center gap-[18px] rounded-tl-[100px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-biru-muda px-5 py-10 text-center lg:w-[264px] lg:shrink-0">
         <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
           Proyek terbesar
@@ -50,7 +50,7 @@ export function TopPrograms({ totalPrograms, items }: TopProgramsProps) {
             type="button"
             aria-label="Geser ke proyek sebelumnya"
             onClick={() => scrollByCard(-1)}
-            className="flex size-[68px] items-center justify-center rounded-full border border-biru-utama text-biru-utama hover:bg-white"
+            className="flex size-[68px] items-center justify-center rounded-full border border-biru-utama text-biru-utama transition duration-150 hover:bg-white active:scale-95"
           >
             <ArrowLeft size={26} weight="bold" aria-hidden="true" />
           </button>
@@ -58,7 +58,7 @@ export function TopPrograms({ totalPrograms, items }: TopProgramsProps) {
             type="button"
             aria-label="Geser ke proyek berikutnya"
             onClick={() => scrollByCard(1)}
-            className="flex size-[68px] items-center justify-center rounded-full bg-biru-utama text-white hover:bg-biru-indigo"
+            className="flex size-[68px] items-center justify-center rounded-full bg-biru-utama text-white transition duration-150 hover:bg-biru-indigo active:scale-95"
           >
             <ArrowRight size={26} weight="bold" aria-hidden="true" />
           </button>

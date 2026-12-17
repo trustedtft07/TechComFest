@@ -83,7 +83,13 @@ export function PhotoDropzone({
           />
         )}
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-[17px] leading-normal font-bold text-biru-utama">
+          <span
+            className={
+              selection
+                ? "truncate text-[17px] leading-normal font-bold text-biru-utama"
+                : "text-[17px] leading-snug font-bold text-biru-utama"
+            }
+          >
             {selection ? selection.name : title}
           </span>
           <span className="text-[15px] leading-normal text-teks-redup">

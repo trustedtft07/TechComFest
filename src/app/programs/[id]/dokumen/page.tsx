@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocumentSheet } from "@/components/program-document/DocumentSheet";
 import { DocumentSidebar } from "@/components/program-document/DocumentSidebar";
@@ -16,11 +15,6 @@ async function loadProgram(id: string) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
-}
-
-export async function generateMetadata({ params }: DocumentPageProps): Promise<Metadata> {
-  const program = await loadProgram((await params).id);
-  return { title: `Dokumen ${program.code}` };
 }
 
 export default async function ProgramDocumentPage({ params }: DocumentPageProps) {

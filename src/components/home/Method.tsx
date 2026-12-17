@@ -21,7 +21,7 @@ const STEPS = [
 
 export function Method() {
   return (
-    <section className="page-x flex flex-col gap-12 bg-latar py-16 lg:flex-row lg:gap-20">
+    <section className="page-x flex flex-col gap-12 bg-latar py-20 lg:flex-row lg:gap-20 lg:py-28">
       <div className="flex flex-col gap-3.5 lg:w-[480px] lg:shrink-0">
         <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
           Cara kami memeriksa
@@ -52,7 +52,7 @@ export function Method() {
         {STEPS.map(({ title, note }, index) => (
           <li
             key={title}
-            className="flex items-center gap-4 border-t border-garis py-4 last:border-b sm:gap-5 sm:py-[22px]"
+            className="flex items-center gap-4 border-t border-garis py-4 transition-colors duration-150 last:border-b hover:bg-latar/60 sm:gap-5 sm:px-2 sm:py-[22px]"
           >
             <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-biru-indigo text-[22px] leading-none font-extrabold text-white">
               {index + 1}

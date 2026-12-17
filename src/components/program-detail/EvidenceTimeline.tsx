@@ -5,10 +5,10 @@ import {
   type EvidencePhoto,
 } from "@/components/program-detail/EvidenceViewer";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/format";
+import { cleanDisplayName, formatDate } from "@/lib/format";
 import { MILESTONE_LABELS, REQUIRED_MILESTONES } from "@/lib/labels";
 import { checkProjectRadius } from "@/lib/geo";
-import { daysSince } from "@/lib/program-view";
+import { daysSince, resolveProgramPhoto } from "@/lib/program-view";
 import type { ProgramDetailDto } from "@/types";
 
 function TimelineEntry({
@@ -55,7 +55,7 @@ export function EvidenceTimeline({ program }: { program: ProgramDetailDto }) {
   const pastDeadline = daysSince(program.endDate) > 0;
   const photos: EvidencePhoto[] = updates.map((update) => ({
     id: update.id,
-    url: update.photoUrl,
+    url: resolveProgramPhoto(update.photoUrl, program),
     label: `Bukti dinas - ${MILESTONE_LABELS[update.milestoneStage]}`,
     createdAt: update.createdAt,
     latitude: update.latitude,
@@ -103,7 +103,7 @@ export function EvidenceTimeline({ program }: { program: ProgramDetailDto }) {
             <div className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-garis-tegas bg-latar p-2.5 sm:flex-nowrap sm:pr-3.5">
               <div className="relative h-[60px] w-[84px] shrink-0">
                 <Image
-                  src={update.photoUrl}
+                  src={resolveProgramPhoto(update.photoUrl, program)}
                   alt={`Bukti foto ${MILESTONE_LABELS[update.milestoneStage]}`}
                   fill
                   sizes="84px"
@@ -111,12 +111,12 @@ export function EvidenceTimeline({ program }: { program: ProgramDetailDto }) {
                 />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <p className="truncate text-[15px] font-bold text-biru-tua">
+                <p className="text-[15px] font-bold text-biru-tua">
                   Foto bukti{" "}
                   {MILESTONE_LABELS[update.milestoneStage].toLowerCase()}
                 </p>
-                <p className="truncate text-sm text-teks-redup">
-                  Diunggah {update.createdByName},{" "}
+                <p className="text-sm text-teks-redup">
+                  Diunggah {cleanDisplayName(update.createdByName)},{" "}
                   {formatDate(update.createdAt)}
                 </p>
               </div>

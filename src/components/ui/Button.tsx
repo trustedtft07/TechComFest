@@ -4,6 +4,8 @@ import { cn } from "@/lib/cn";
 
 const VARIANTS = {
   primary: "bg-biru-utama text-white hover:bg-biru-indigo",
+  dark: "bg-biru-tua text-white hover:bg-biru-indigo",
+  accent: "bg-kunyit text-biru-tua hover:bg-[#cfa969]",
   outline: "border border-biru-utama text-biru-utama hover:bg-biru-muda",
   light: "bg-white text-biru-indigo hover:bg-biru-muda",
   "outline-light": "border border-white text-white hover:bg-white/10",

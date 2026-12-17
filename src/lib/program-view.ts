@@ -28,20 +28,62 @@ export function getProgramGap(program: ProgramSummaryDto): ProgramGap {
   };
 }
 
-const PLACEHOLDER_PHOTO = {
-  infrastructure: "/placeholders/infra-progress.svg",
-  aid: "/placeholders/aid-package.svg",
-} as const;
+function pickCategoryPhoto(
+  programType: ProgramSummaryDto["programType"],
+  category?: string,
+  title?: string,
+): string {
+  const text = `${category ?? ""} ${title ?? ""}`.toLowerCase();
+  if (programType === "aid") {
+    if (/tani|pertanian|benih|bibit|pupuk|sprayer|ternak|alsintan/.test(text)) {
+      return "/demo-photos/bantuan-pertanian.jpg";
+    }
+    return "/demo-photos/bantuan-pangan.jpg";
+  }
+  if (/jembatan/.test(text)) return "/demo-photos/jembatan-progres.jpg";
+  if (/irigasi|drainase|saluran|embung|air bersih|bendung/.test(text)) {
+    return "/demo-photos/irigasi-progres.jpg";
+  }
+  if (/puskesmas|kesehatan|posyandu|klinik|rsud/.test(text)) {
+    return "/demo-photos/puskesmas-progres.jpg";
+  }
+  if (/sekolah|sdn|smp|kelas|pendidikan|madrasah|paud/.test(text)) {
+    return "/demo-photos/sekolah-progres.jpg";
+  }
+  return "/demo-photos/jalan-progres.jpg";
+}
+
+export function resolveProgramPhoto(
+  url: string | null | undefined,
+  context?: {
+    programType?: ProgramSummaryDto["programType"];
+    category?: string;
+    title?: string;
+  },
+): string {
+  const programType = context?.programType ?? "infrastructure";
+  if (!url || url === "/placeholders/infra-progress.svg") {
+    return pickCategoryPhoto(programType, context?.category, context?.title);
+  }
+  if (url === "/placeholders/infra-stalled.svg") {
+    return "/demo-photos/jalan-mangkrak.jpg";
+  }
+  if (url === "/placeholders/infra-decay.svg") {
+    return "/demo-photos/jalan-rusak.jpg";
+  }
+  if (url === "/placeholders/aid-package.svg") {
+    return pickCategoryPhoto("aid", context?.category, context?.title);
+  }
+  return url;
+}
 
 export function getProgramPhotoUrl(
-  program: Pick<ProgramSummaryDto, "programType"> & Partial<Pick<ProgramSummaryDto, "latestPhotoUrl">>,
+  program: Pick<ProgramSummaryDto, "programType"> &
+    Partial<Pick<ProgramSummaryDto, "latestPhotoUrl" | "category" | "title">>,
   detail?: ProgramDetailDto | null,
 ): string {
-  return (
-    detail?.officialUpdates[0]?.photoUrl ??
-    program.latestPhotoUrl ??
-    PLACEHOLDER_PHOTO[program.programType]
-  );
+  const rawUrl = detail?.officialUpdates[0]?.photoUrl ?? program.latestPhotoUrl;
+  return resolveProgramPhoto(rawUrl, program);
 }
 
 const MS_PER_DAY = 86_400_000;

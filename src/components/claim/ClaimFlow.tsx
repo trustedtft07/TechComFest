@@ -18,7 +18,10 @@ import {
 } from "@/lib/aid-claim";
 import { cn } from "@/lib/cn";
 import { readApiError, uploadProofPhoto } from "@/lib/api-client";
-import { VERIFICATION_STATUS_SHORT_LABELS } from "@/lib/format";
+import {
+  cleanDisplayName,
+  VERIFICATION_STATUS_SHORT_LABELS,
+} from "@/lib/format";
 import { CLAIMER_ROLE_LABELS } from "@/lib/labels";
 import type {
   AidClaimLookupDto,
@@ -212,8 +215,8 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
           Konfirmasi paketmu dalam tiga langkah
         </h2>
         <p className="text-[17px] text-teks-redup">
-          Pakai kode kupon yang tercetak di paketmu. Semua isi adalah Dataset
-          Simulasi.
+          Pakai kode kupon yang tercetak di paketmu untuk memeriksa kesesuaian
+          isi bantuan.
         </p>
       </div>
 
@@ -232,7 +235,7 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
                       {distribution.claimCode}
                     </span>
                     <span className="text-base text-teks">
-                      {distribution.program.title},{" "}
+                      {cleanDisplayName(distribution.program.title)},{" "}
                       {distribution.expectedPackageSpec}.
                     </span>
                   </div>

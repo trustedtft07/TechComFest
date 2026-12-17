@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ProgressRow } from "@/components/programs/ProgressRow";
 import { cn } from "@/lib/cn";
-import { formatRupiahShort } from "@/lib/format";
-import { getProgramGap } from "@/lib/program-view";
+import { cleanDisplayName, formatRupiahShort } from "@/lib/format";
+import { getProgramGap, resolveProgramPhoto } from "@/lib/program-view";
 import type { ProgramSummaryDto } from "@/types";
 
 const ROW_STYLE = {
@@ -38,22 +38,22 @@ export function ProgramCard({
     <Link
       href={`/programs/${program.id}`}
       className={cn(
-        "flex flex-col overflow-hidden border border-garis bg-white lift",
+        "group flex flex-col overflow-hidden border border-garis bg-white lift hover:border-biru-utama/40",
         radiusClass,
       )}
     >
-      <div className="relative h-[340px] shrink-0">
+      <div className="relative h-[340px] shrink-0 overflow-hidden">
         <Image
-          src={photoUrl}
-          alt={`Foto progres ${program.title}`}
+          src={resolveProgramPhoto(photoUrl, program)}
+          alt={`Foto progres ${cleanDisplayName(program.title)}`}
           fill
           sizes="(min-width: 1024px) 320px, 80vw"
-          className="object-cover"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       </div>
       <div className="flex flex-col gap-3 p-5">
         <h3 className="text-xl leading-[1.25] font-bold text-teks">
-          {program.title}
+          {cleanDisplayName(program.title)}
         </h3>
         <div className="flex items-start justify-between gap-2 text-sm leading-[1.4]">
           <span className="tabular-nums text-teks-redup">

@@ -6,7 +6,6 @@ import { SEED_AGENCIES, SEED_PROGRAMS, SEED_USERS } from "./seed-data";
 
 const prisma = new PrismaClient();
 
-// Placeholder non-produksi agar data simulasi dapat diuji langsung lewat login maupun Demo Role Switcher.
 const DEMO_PASSWORD_SEED = process.env.SEED_DEMO_PASSWORD || "SaksidanaDemo#2026";
 
 async function main() {
@@ -39,7 +38,7 @@ async function main() {
     });
   }
 
-  const evalReferenceNow = new Date("2026-12-12T12:00:00Z");
+  const evalReferenceNow = new Date();
 
   if (process.env.SEED_CLEAN === "true") {
     const seededCodes = SEED_PROGRAMS.map((p) => p.code);

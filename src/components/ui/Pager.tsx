@@ -10,8 +10,11 @@ type PagerProps = {
   onDark?: boolean;
 };
 
-const BUTTON =
-  "flex size-10 items-center justify-center rounded-xl border-[1.5px] border-garis-tegas bg-white text-sm font-bold text-biru-tua disabled:opacity-40";
+const BUTTON_BASE =
+  "flex size-11 items-center justify-center rounded-xl border-[1.5px] text-sm font-bold transition duration-150 active:scale-95 disabled:opacity-40 disabled:active:scale-100";
+const BUTTON_IDLE =
+  "border-garis-tegas bg-white text-biru-tua hover:border-biru-utama";
+const BUTTON_ACTIVE = "border-biru-utama bg-biru-utama text-white";
 
 export function paginate<T>(
   items: T[],
@@ -56,7 +59,7 @@ export function Pager({
           aria-label="Halaman sebelumnya"
           disabled={page === 1}
           onClick={() => onChange(page - 1)}
-          className={BUTTON}
+          className={cn(BUTTON_BASE, BUTTON_IDLE)}
         >
           <CaretLeft size={16} weight="bold" />
         </button>
@@ -68,8 +71,8 @@ export function Pager({
               aria-current={number === page ? "page" : undefined}
               onClick={() => onChange(number)}
               className={cn(
-                BUTTON,
-                number === page && "border-biru-utama bg-biru-utama text-white",
+                BUTTON_BASE,
+                number === page ? BUTTON_ACTIVE : BUTTON_IDLE,
               )}
             >
               {number}
@@ -81,7 +84,7 @@ export function Pager({
           aria-label="Halaman berikutnya"
           disabled={page === pageCount}
           onClick={() => onChange(page + 1)}
-          className={BUTTON}
+          className={cn(BUTTON_BASE, BUTTON_IDLE)}
         >
           <CaretRight size={16} weight="bold" />
         </button>

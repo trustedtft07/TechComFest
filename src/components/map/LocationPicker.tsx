@@ -61,7 +61,7 @@ export function LocationPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative h-[260px] overflow-hidden rounded-2xl border-[1.5px] border-garis-tegas">
+      <div className="relative z-0 isolate h-[260px] overflow-hidden rounded-2xl border-[1.5px] border-garis-tegas">
         <MapContainer
           center={center}
           zoom={PICKED_ZOOM}
@@ -69,8 +69,8 @@ export function LocationPicker({
           className="size-full"
         >
           <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
           <Circle
             center={center}
@@ -85,8 +85,8 @@ export function LocationPicker({
           <ClickToPick onChange={onChange} />
           <FollowValue value={value} />
         </MapContainer>
-        <span className="pointer-events-none absolute top-3 left-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-biru-tua shadow">
-          Ketuk peta untuk memindahkan titik
+        <span className="pointer-events-none absolute bottom-3 left-3 z-[1000] max-w-[calc(100%-7.5rem)] rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-biru-tua shadow">
+          Ketuk peta untuk geser titik
         </span>
       </div>
     </div>

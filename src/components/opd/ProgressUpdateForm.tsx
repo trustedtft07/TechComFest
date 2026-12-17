@@ -7,7 +7,7 @@ import { PhotoDropzone } from "@/components/ui/PhotoDropzone";
 import { requestJson, uploadProofPhoto } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import { readDeviceCoordinates } from "@/lib/device-location";
-import { formatCoordinates, formatRupiah } from "@/lib/format";
+import { cleanDisplayName, formatCoordinates, formatRupiah } from "@/lib/format";
 import { MILESTONE_LABELS, STAGE_CHOICES } from "@/lib/labels";
 import type { MilestoneStage, ProgramSummaryDto } from "@/types";
 import { useToast } from "@/components/ui/Toast";
@@ -143,7 +143,7 @@ function ProgressFields({
         </div>
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <Field label="Progres fisik baru (%)">
           <input
             type="number"
@@ -154,8 +154,9 @@ function ProgressFields({
             onChange={(event) => setProgressPct(event.target.value)}
             className={FIELD_CONTROL}
           />
+          <span className="text-xs text-teks-redup">Rentang 0 sampai 100%</span>
         </Field>
-        <Field label={`Pencairan kumulatif (maks. ${formatRupiah(program.budgetAllocated)})`}>
+        <Field label="Pencairan kumulatif (Rp)">
           <input
             type="text"
             inputMode="numeric"
@@ -166,6 +167,9 @@ function ProgressFields({
             }}
             className={cn(FIELD_CONTROL, "tabular-nums")}
           />
+          <span className="text-xs tabular-nums text-teks-redup">
+            Maks. {formatRupiah(program.budgetAllocated)}
+          </span>
         </Field>
       </div>
 
@@ -228,7 +232,7 @@ export function ProgressUpdateForm({
             >
               {programs.map(({ id, code, title }) => (
                 <option key={id} value={id}>
-                  {code}, {title}
+                  {code}, {cleanDisplayName(title)}
                 </option>
               ))}
             </select>

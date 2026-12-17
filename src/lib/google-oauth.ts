@@ -198,7 +198,9 @@ export async function signOAuthTransaction(tx: OAuthTransaction): Promise<string
 
 export async function verifyOAuthTransaction(token: string): Promise<OAuthTransaction | null> {
   try {
-    const { payload } = await jwtVerify(token, getJwtSecretBytes());
+    const { payload } = await jwtVerify(token, getJwtSecretBytes(), {
+      algorithms: ["HS256"],
+    });
     if (
       payload.purpose !== OAUTH_TX_PURPOSE ||
       typeof payload.state !== "string" ||
@@ -288,6 +290,7 @@ export async function verifyGoogleIdTokenWithKeySet(
     const { payload } = await jwtVerify(idToken, keySet, {
       issuer: GOOGLE_ISSUERS,
       audience: expectedClientId,
+      algorithms: ["RS256"],
     });
 
     if (

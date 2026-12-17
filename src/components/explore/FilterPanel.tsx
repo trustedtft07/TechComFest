@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { VERIFICATION_STATUS_SHORT_LABELS } from "@/lib/format";
+import { cleanDisplayName, VERIFICATION_STATUS_SHORT_LABELS } from "@/lib/format";
 
 export type ExploreFilters = {
   search?: string;
@@ -77,7 +77,7 @@ export function FilterPanel({
           <span>
             Menampilkan program khusus instansi:{" "}
             <strong className="font-bold">
-              {activeAgencyName ?? filters.agencyId}
+              {activeAgencyName ? cleanDisplayName(activeAgencyName) : filters.agencyId}
             </strong>
           </span>
           <Link href="/jelajah" className="font-bold text-biru-utama underline">
@@ -94,13 +94,13 @@ export function FilterPanel({
           <input type="hidden" name="agencyId" value={filters.agencyId} />
         )}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <label className={`${FIELD_CLASS} flex-1`}>
+          <label className={`${FIELD_CLASS} flex-1 lg:min-w-[230px]`}>
             <span className="text-[11px] font-medium text-teks-redup">Cari</span>
             <input
               type="search"
               name="search"
               defaultValue={filters.search ?? ""}
-              placeholder="Nama proyek, desa, atau instansi"
+              placeholder="Proyek, desa, atau instansi"
               className={`${CONTROL_CLASS} placeholder:font-normal placeholder:text-teks-redup`}
             />
           </label>

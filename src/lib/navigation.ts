@@ -18,6 +18,19 @@ export const PANEL_ITEMS = [
   { href: "/auditor", label: "Panel Auditor" },
 ] as const;
 
+export const FOOTER_EXTRA_ITEMS = [
+  { href: "/dokumen", label: "Dokumen Program" },
+  { href: "/panduan", label: "Panduan" },
+  ...PANEL_ITEMS,
+] as const;
+
+export const ROLE_PANEL_LINK: Partial<
+  Record<UserRole, { href: string; label: string }>
+> = {
+  agency_admin: { href: "/opd", label: "Panel OPD" },
+  auditor: { href: "/auditor", label: "Panel Auditor" },
+};
+
 export const ROLE_HOME: Record<UserRole, string> = {
   citizen: "/",
   agency_admin: "/opd",

@@ -97,7 +97,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
     if (!condition) return setMessage("Pilih kondisi proyek yang kamu lihat.");
     if (!location)
       return setMessage(
-        "Ambil lokasi GPS atau pakai simulasi lokasi terlebih dulu.",
+        "Ambil lokasi GPS atau pilih titik uji lokasi terlebih dulu.",
       );
     if (!photo) return setMessage("Unggah foto lapangan sebagai bukti.");
     if (comment.trim().length < 5)
@@ -191,7 +191,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
           >
             <div className="flex flex-col gap-[3px]">
               <span className="text-sm font-medium text-teks-redup">
-                {location?.simulated ? "Lokasi simulasi" : "GPS perangkat"}
+                {location?.simulated ? "Titik uji lokasi" : "GPS perangkat"}
               </span>
               <span
                 className={cn(
@@ -205,7 +205,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
                   ? `${formatCoordinates(location.latitude, location.longitude)}. Jarak ${location.distanceMeters} m, ${
                       location.isWithinRadius ? "dalam" : "di luar"
                     } radius proyek`
-                  : "Belum ada lokasi. Ambil GPS atau pakai simulasi untuk demo."}
+                  : "Belum ada lokasi. Ambil GPS atau pilih titik uji lokasi."}
               </span>
             </div>
             {gpsDenied && (
@@ -231,7 +231,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
                     applyLocation(program.latitude, program.longitude, true);
                   }}
                 >
-                  Pakai simulasi lokasi
+                  Gunakan titik uji lokasi
                 </Button>
               </DeviceIssue>
             )}
@@ -250,7 +250,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
                 }
                 className="px-4 py-2 text-sm"
               >
-                Simulasi: di lokasi proyek
+                Uji di lokasi proyek
               </Button>
               <Button
                 variant="outline"
@@ -263,7 +263,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
                 }
                 className="px-4 py-2 text-sm"
               >
-                Simulasi: di luar radius
+                Uji di luar radius
               </Button>
             </div>
           </div>

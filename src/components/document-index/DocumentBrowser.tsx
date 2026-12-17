@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/StateMessage";
 import { Pager } from "@/components/ui/Pager";
 import { cn } from "@/lib/cn";
 import {
+  cleanDisplayName,
   formatRupiahShort,
   VERIFICATION_STATUS_SHORT_LABELS,
 } from "@/lib/format";
@@ -38,13 +39,13 @@ const SCORE_LEGEND = [
     tone: "bg-biru-utama text-white",
   },
   {
-    range: "30-59",
+    range: "30-64",
     name: "Perlu cek",
     note: "Ada selisih sedang",
     tone: "bg-kunyit text-biru-tua",
   },
   {
-    range: "60+",
+    range: "65+",
     name: "Anomali",
     note: "Wajib klarifikasi",
     tone: "bg-bata text-white",
@@ -139,7 +140,7 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "rounded-full border-[1.5px] px-3.5 py-2 text-sm font-semibold",
+        "min-h-11 rounded-full border-[1.5px] px-4 py-2 text-sm font-semibold",
         active
           ? "border-biru-utama bg-biru-utama text-white"
           : "border-garis-tegas bg-white text-biru-tua",
@@ -167,9 +168,11 @@ function MobileDocumentCard({ program }: { program: ProgramSummaryDto }) {
         </span>
       </div>
       <h3 className="font-serif text-xl leading-tight font-bold text-biru-tua">
-        {program.title}
+        {cleanDisplayName(program.title)}
       </h3>
-      <p className="text-[15px] text-teks-redup">{program.agency.name}</p>
+      <p className="text-[15px] text-teks-redup">
+        {cleanDisplayName(program.agency.name)}
+      </p>
       <Button
         href={`/programs/${program.id}/dokumen`}
         variant="outline"
@@ -184,14 +187,14 @@ function MobileDocumentCard({ program }: { program: ProgramSummaryDto }) {
 function DocumentRow({ program }: { program: ProgramSummaryDto }) {
   const gap = getProgramGap(program);
   return (
-    <li className="lift hidden flex-row items-center gap-4 rounded-3xl border-[1.5px] border-garis bg-white p-4 lg:flex">
+    <li className="group lift hidden flex-row items-center gap-4 rounded-3xl border-[1.5px] border-garis bg-white p-4 hover:border-biru-utama/40 lg:flex">
       <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-2xl sm:w-[130px]">
         <Image
           src={getProgramPhotoUrl(program)}
           alt=""
           fill
           sizes="130px"
-          className="object-cover"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -199,10 +202,12 @@ function DocumentRow({ program }: { program: ProgramSummaryDto }) {
           <span className="rounded-full bg-biru-tua px-2.5 py-1 font-bold text-white">
             {program.code}
           </span>
-          <span className="text-teks-redup">{program.agency.name}</span>
+          <span className="text-teks-redup">
+            {cleanDisplayName(program.agency.name)}
+          </span>
         </p>
         <h3 className="font-serif text-xl leading-tight font-bold text-biru-tua">
-          {program.title}
+          {cleanDisplayName(program.title)}
         </h3>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
           <span className="text-base font-bold text-teks">
@@ -331,8 +336,7 @@ export function DocumentBrowser({
   return (
     <>
       <section className="page-x flex flex-col gap-3 bg-biru-muda py-7 lg:hidden">
-        <p className="flex items-center gap-2 text-sm font-semibold text-biru-utama">
-          <span className="size-2.5 rounded-full bg-kunyit" />
+        <p className="text-sm font-bold tracking-[0.04em] text-biru-utama uppercase">
           Dokumen program
         </p>
         <h1 className="font-serif text-[30px] leading-[1.12] font-bold text-biru-tua">
@@ -340,7 +344,7 @@ export function DocumentBrowser({
         </h1>
         <p className="text-base leading-normal text-teks-redup">
           Setiap program punya satu lembar dokumen A4: ringkasan, rincian
-          termin, dan jejak laporan warga. Dataset Simulasi.
+          termin, dan jejak laporan warga.
         </p>
       </section>
 
@@ -404,7 +408,7 @@ export function DocumentBrowser({
                         active={draft.agency === name}
                         onClick={() => setDraft({ ...draft, agency: name })}
                       >
-                        {name}
+                        {cleanDisplayName(name)}
                       </Chip>
                     ))}
                   </div>
@@ -506,7 +510,10 @@ export function DocumentBrowser({
             dan skor celahnya. Cari, saring, lalu buka atau cetak.
           </p>
         </div>
-        <div className="flex w-full max-w-[460px] flex-col gap-3 rounded-tl-[28px] rounded-tr-[90px] rounded-b-[28px] bg-white p-6">
+        <div
+          style={{ animationDelay: "100ms" }}
+          className="animate-pop flex w-full max-w-[460px] flex-col gap-3 rounded-tl-[28px] rounded-tr-[90px] rounded-b-[28px] bg-white p-6"
+        >
           <h2 className="font-serif text-xl font-bold text-biru-tua">
             Cari dokumen
           </h2>
@@ -594,7 +601,7 @@ export function DocumentBrowser({
                     onChange={() => change(setAgencies, toggle(agencies, name))}
                     className="size-4 accent-biru-utama"
                   />
-                  <span className="flex-1">{name}</span>
+                  <span className="flex-1">{cleanDisplayName(name)}</span>
                   <span className="text-xs text-teks-redup">{count}</span>
                 </label>
               ))}
@@ -655,7 +662,8 @@ export function DocumentBrowser({
             </p>
             <Button
               href="/panduan"
-              className="self-start bg-biru-tua px-5 py-2.5 hover:bg-biru-indigo"
+              variant="dark"
+              className="self-start px-5 py-2.5"
             >
               Buka panduan
             </Button>

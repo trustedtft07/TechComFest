@@ -43,7 +43,9 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
 
 export async function verifySessionToken(token: string): Promise<SessionUser | null> {
   try {
-    const { payload } = await jwtVerify(token, getJwtSecretBytes());
+    const { payload } = await jwtVerify(token, getJwtSecretBytes(), {
+      algorithms: ["HS256"],
+    });
     if (
       typeof payload.sub !== "string" ||
       typeof payload.name !== "string" ||
@@ -89,7 +91,13 @@ export async function setSessionCookie(user: SessionUser): Promise<void> {
 
 export async function clearSessionCookie(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
 }
 
 export function hasRole(user: SessionUser | null, allowed: UserRole[]): boolean {

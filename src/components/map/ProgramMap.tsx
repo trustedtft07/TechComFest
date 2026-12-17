@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import { cn } from "@/lib/cn";
+import { cleanDisplayName } from "@/lib/format";
 import type { ProgramSummaryDto } from "@/types";
 
 const INDONESIA_CENTER: L.LatLngTuple = [-2.5, 118];
@@ -78,7 +79,7 @@ export function ProgramMap({ programs, selectedId, onSelect, className }: Progra
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[32px] bg-linear-to-br from-biru-muda from-0% to-biru-langit to-70%",
+        "relative z-0 isolate overflow-hidden rounded-[32px] bg-linear-to-br from-biru-muda from-0% to-biru-langit to-70%",
         className
       )}
     >
@@ -91,15 +92,15 @@ export function ProgramMap({ programs, selectedId, onSelect, className }: Progra
         className="size-full"
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         />
         {programs.map((program) => (
           <Marker
             key={program.id}
             position={[program.latitude, program.longitude]}
             icon={createPinIcon(program, program.id === selectedId)}
-            title={program.title}
+            title={cleanDisplayName(program.title)}
             eventHandlers={{ click: () => onSelect(program.id) }}
           />
         ))}

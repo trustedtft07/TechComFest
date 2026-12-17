@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, FIELD_CONTROL } from "@/components/ui/Field";
 import { PhotoDropzone } from "@/components/ui/PhotoDropzone";
 import { requestJson, uploadProofPhoto } from "@/lib/api-client";
+import { cleanDisplayName } from "@/lib/format";
 import type { ClarificationQueueItemDto, ProgramSummaryDto } from "@/types";
 import { useToast } from "@/components/ui/Toast";
 
@@ -173,7 +174,7 @@ export function ClarificationForm({
               >
                 {programs.map(({ id, code, title }) => (
                   <option key={id} value={id}>
-                    {code}, {title}
+                    {code}, {cleanDisplayName(title)}
                   </option>
                 ))}
               </select>

@@ -63,7 +63,10 @@ async function run() {
   assert.equal(health.headers.get("x-frame-options"), "DENY");
   assert.equal(health.headers.get("x-content-type-options"), "nosniff");
   assert.equal(health.headers.get("x-powered-by"), null);
-  pass("GET /api/health + security headers (X-Frame-Options, nosniff, no X-Powered-By)");
+  assert.ok((health.headers.get("content-security-policy") || "").includes("frame-ancestors 'none'"));
+  assert.equal(health.headers.get("cross-origin-opener-policy"), "same-origin");
+  assert.equal(health.headers.get("cross-origin-resource-policy"), "same-origin");
+  pass("GET /api/health + security headers (CSP, COOP, CORP, X-Frame-Options, nosniff)");
 
   const agenciesRes = await api("/api/agencies");
   assert.equal(agenciesRes.status, 200);
@@ -93,7 +96,12 @@ async function run() {
   assert.equal(detailRes.body.program.code, "INF-2026-002");
   assert.ok(detailRes.body.program.officialUpdates.length >= 2);
   assert.ok(detailRes.body.program.gapAlerts.length >= 2);
-  pass("GET /api/programs/[id] (multi-stage timeline, alerts, clarifications)");
+  assert.ok(
+    detailRes.body.program.citizenVerifications.every(
+      (v) => v.reporterName === "Warga setempat (anonim)"
+    )
+  );
+  pass("GET /api/programs/[id] (timeline, alerts, clarifications, anonymized citizen reports)");
 
   const scorecardRes = await api("/api/scorecard");
   assert.equal(scorecardRes.status, 200);
@@ -137,6 +145,7 @@ async function run() {
   assert.equal(meRes.status, 200);
   assert.equal(meRes.body.user.email, "warga@saksidana.simulasi");
   assert.equal(typeof meRes.body.googleAuthEnabled, "boolean");
+  assert.ok((meRes.headers.get("cache-control") || "").includes("no-store"));
 
   // Security check: Google OAuth forged callback must never set session cookie, and init never open-redirects.
   const forgedCallback = await fetch(

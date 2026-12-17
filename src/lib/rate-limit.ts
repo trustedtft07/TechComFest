@@ -1,8 +1,10 @@
 export type RateLimitBucket =
   | "authLogin"
+  | "authLoginAccount"
   | "googleAuth"
   | "demoSwitch"
   | "upload"
+  | "aidLookup"
   | "aidClaim"
   | "writeMutation";
 
@@ -13,9 +15,11 @@ interface BucketRule {
 
 const BUCKET_RULES: Record<RateLimitBucket, BucketRule> = {
   authLogin: { limit: 10, windowMs: 15 * 60 * 1000 },
+  authLoginAccount: { limit: 10, windowMs: 15 * 60 * 1000 },
   googleAuth: { limit: 20, windowMs: 10 * 60 * 1000 },
   demoSwitch: { limit: 40, windowMs: 60 * 1000 },
   upload: { limit: 25, windowMs: 10 * 60 * 1000 },
+  aidLookup: { limit: 60, windowMs: 10 * 60 * 1000 },
   aidClaim: { limit: 20, windowMs: 10 * 60 * 1000 },
   writeMutation: { limit: 45, windowMs: 10 * 60 * 1000 },
 };

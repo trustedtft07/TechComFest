@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import { AgencyRecapTable } from "@/components/scorecard/AgencyRecapTable";
 import { ContractorRecapSection } from "@/components/scorecard/ContractorRecapSection";
 import { ScorecardComparison } from "@/components/scorecard/ScorecardComparison";
 import { ScorecardHero } from "@/components/scorecard/ScorecardHero";
 import { ScorecardMethod } from "@/components/scorecard/ScorecardMethod";
+import { Reveal } from "@/components/ui/Reveal";
 import { fetchApi } from "@/lib/api";
 import { buildContractorScorecard, rankAgencies } from "@/lib/scorecard";
 import type { ProgramListResponse, ScorecardResponse } from "@/types";
 
-export const metadata: Metadata = { title: "Rapor Instansi" };
 export const dynamic = "force-dynamic";
 
 export default async function ScorecardPage() {
@@ -29,10 +28,18 @@ export default async function ScorecardPage() {
   return (
     <>
       <ScorecardHero agencies={agencies} totals={totals} />
-      <ScorecardComparison agencies={agencies} averagePct={averagePct} />
-      <AgencyRecapTable agencies={agencies} />
-      <ContractorRecapSection contractors={contractors} />
-      <ScorecardMethod />
+      <Reveal>
+        <ScorecardComparison agencies={agencies} averagePct={averagePct} />
+      </Reveal>
+      <Reveal>
+        <AgencyRecapTable agencies={agencies} />
+      </Reveal>
+      <Reveal>
+        <ContractorRecapSection contractors={contractors} />
+      </Reveal>
+      <Reveal>
+        <ScorecardMethod />
+      </Reveal>
     </>
   );
 }

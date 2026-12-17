@@ -9,6 +9,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RingChart } from "@/components/ui/RingChart";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { cn } from "@/lib/cn";
+import { cleanDisplayName } from "@/lib/format";
 import { MATCH_TARGET_PCT, type RankedAgency } from "@/lib/scorecard";
 import type { ProgramType } from "@/types";
 
@@ -33,10 +34,11 @@ function answeredShare({
 function AgencyCard({ agency }: { agency: RankedAgency }) {
   const onTarget = agency.matchPct >= MATCH_TARGET_PCT;
   const decay = agency.postHandoverDecayCount;
+  const displayName = cleanDisplayName(agency.agencyName);
 
   return (
-    <li className="flex flex-col gap-3.5 rounded-[22px] border-[1.5px] border-garis-tegas bg-white p-[18px]">
-      <div className="flex items-center gap-3.5">
+    <li className="flex min-w-0 flex-col gap-3.5 rounded-[22px] border-[1.5px] border-garis-tegas bg-white p-[18px]">
+      <div className="flex items-start gap-3">
         <RingChart
           value={agency.matchPct}
           label={`${Math.round(agency.matchPct)} persen program sesuai`}
@@ -45,27 +47,29 @@ function AgencyCard({ agency }: { agency: RankedAgency }) {
         >
           <span
             className={cn(
-              "text-base font-extrabold",
+              "text-base font-extrabold tabular-nums",
               onTarget ? "text-biru-utama" : "text-bata",
             )}
           >
             {Math.round(agency.matchPct)}%
           </span>
         </RingChart>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="font-serif text-base font-bold text-kunyit">
-            #{agency.rank}
-          </span>
-          <span className="text-lg leading-tight font-bold text-biru-tua">
-            {agency.agencyName}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-serif text-base font-bold text-kunyit-tua">
+              #{agency.rank}
+            </span>
+            <Pill
+              tone={decay > 0 ? "bata" : "outline"}
+              className="shrink-0 px-3 py-1 text-[13px]"
+            >
+              {decay} kasus
+            </Pill>
+          </div>
+          <span className="text-lg leading-snug font-bold text-biru-tua">
+            {displayName}
           </span>
         </div>
-        <Pill
-          tone={decay > 0 ? "bata" : "outline"}
-          className="px-3 py-1 text-[13px]"
-        >
-          {decay} kasus
-        </Pill>
       </div>
       <p className="text-[15px] font-medium text-teks">
         {agency.clarificationResolvedCount} dari {agency.clarificationTotal}{" "}
@@ -73,7 +77,7 @@ function AgencyCard({ agency }: { agency: RankedAgency }) {
       </p>
       <ProgressBar
         value={answeredShare(agency)}
-        label={`Klarifikasi dijawab ${agency.agencyName}`}
+        label={`Klarifikasi dijawab ${displayName}`}
         trackClass="bg-biru-muda"
       />
       <Link
@@ -152,10 +156,10 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
                   setDesktopPage(1);
                 }}
                 className={cn(
-                  "rounded-xl border-[1.5px] px-5 py-[11px] text-base font-semibold",
+                  "rounded-xl border-[1.5px] px-5 py-[11px] text-base font-semibold transition-colors duration-150",
                   filter === value
                     ? "border-kunyit bg-kunyit text-biru-tua"
-                    : "border-garis-tegas bg-white text-biru-tua lg:border-white/50 lg:bg-transparent lg:text-white",
+                    : "border-garis-tegas bg-white text-biru-tua hover:border-biru-utama lg:border-white/50 lg:bg-transparent lg:text-white lg:hover:border-white lg:hover:bg-white/10",
                 )}
               >
                 {label}
@@ -216,7 +220,7 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
                 <div
                   key={agency.agencyId}
                   role="row"
-                  className={cn(ROW_GRID, "border-t border-garis py-3.5")}
+                  className={cn(ROW_GRID, "border-t border-garis py-3.5 transition-colors duration-150 hover:bg-latar/70")}
                 >
                   <span
                     role="cell"
@@ -234,7 +238,7 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
                       />
                     </span>
                     <span className="text-lg font-bold text-teks">
-                      {agency.agencyName}
+                      {cleanDisplayName(agency.agencyName)}
                     </span>
                   </span>
                   <span role="cell" className="flex items-center gap-3">
@@ -281,7 +285,7 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
                   <span role="cell" className="flex justify-end">
                     <Link
                       href={`/jelajah?agencyId=${agency.agencyId}`}
-                      className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-biru-utama px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-biru-utama hover:bg-biru-muda"
+                      className="group inline-flex items-center gap-2 rounded-xl border-[1.5px] border-biru-utama px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-biru-utama transition-colors duration-150 hover:bg-biru-muda"
                     >
                       Lihat program
                       <Image
@@ -289,6 +293,7 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
                         alt=""
                         width={16}
                         height={16}
+                        className="transition-transform duration-150 group-hover:translate-x-0.5"
                       />
                     </Link>
                   </span>

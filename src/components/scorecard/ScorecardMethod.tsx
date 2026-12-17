@@ -39,7 +39,7 @@ export function ScorecardMethod() {
             <li
               key={title}
               className={cn(
-                "relative flex flex-col gap-2 border-[1.5px] border-garis-tegas bg-white p-5 lg:gap-4 lg:p-8",
+                "lift relative flex flex-col gap-2 border-[1.5px] border-garis-tegas bg-white p-5 hover:border-biru-utama/50 lg:gap-4 lg:p-8",
                 radius,
               )}
             >

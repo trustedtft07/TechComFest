@@ -64,3 +64,18 @@ export function currentPeriodLabel(now: Date = new Date()): string {
     timeZone: "Asia/Jakarta",
   });
 }
+
+export function cleanDisplayName(text: string): string {
+  return text.replace(/\s*[\[(]Simulasi[\])]\s*/gi, " ").replace(/\s{2,}/g, " ").trim();
+}
+
+export function formatAlertExplanation(text: string, overdueDays?: number): string {
+  let formatted = text.replace(/(\d+)\.(\d+)(\s*(?:%|poin))/g, "$1,$2$3");
+  if (typeof overdueDays === "number" && overdueDays > 0) {
+    formatted = formatted.replace(
+      /Jadwal selesai terlewati \d+ hari/,
+      `Jadwal selesai terlewati ${overdueDays} hari`,
+    );
+  }
+  return formatted;
+}

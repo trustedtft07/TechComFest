@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
+  enforceRateLimit,
   guardMutationRequest,
   jsonError,
   jsonOk,
@@ -20,8 +21,16 @@ export async function POST(request: Request) {
   const parsed = await parseJsonBody(request, loginSchema);
   if (!parsed.ok) return parsed.response;
 
+  const normalizedEmail = parsed.data.email.toLowerCase();
+  const accountBlocked = enforceRateLimit(
+    request,
+    "authLoginAccount",
+    normalizedEmail
+  );
+  if (accountBlocked) return accountBlocked;
+
   const userRecord = await prisma.user.findUnique({
-    where: { email: parsed.data.email.toLowerCase() },
+    where: { email: normalizedEmail },
     include: { agency: { select: { name: true } } },
   });
 

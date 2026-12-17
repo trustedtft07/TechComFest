@@ -79,16 +79,36 @@ export async function POST(request: Request) {
     rows = parsed.data.rows;
   }
 
-  let importedCount = 0;
-  let updatedCount = 0;
-  const affectedIds: string[] = [];
+  const validatedRows: Array<{ row: ValidImportRow; startDate: Date; endDate: Date }> = [];
+  const rowErrors: string[] = [];
 
   for (const row of rows) {
     const startDate = new Date(row.startDate);
     const endDate = new Date(row.endDate);
     if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
-      return jsonError(`Format tanggal tidak valid pada kode ${row.code}.`, 400);
+      rowErrors.push(`${row.code}: format tanggal mulai atau selesai tidak valid.`);
+      continue;
     }
+    if (endDate < startDate) {
+      rowErrors.push(`${row.code}: tanggal selesai tidak boleh lebih awal dari tanggal mulai.`);
+      continue;
+    }
+    if (row.budgetDisbursed > row.budgetAllocated) {
+      rowErrors.push(`${row.code}: dana cair tidak boleh melebihi pagu anggaran.`);
+      continue;
+    }
+    validatedRows.push({ row, startDate, endDate });
+  }
+
+  if (rowErrors.length > 0) {
+    return jsonError("Validasi data impor gagal.", 400, rowErrors);
+  }
+
+  let importedCount = 0;
+  let updatedCount = 0;
+  const affectedIds: string[] = [];
+
+  for (const { row, startDate, endDate } of validatedRows) {
 
     let agency = await prisma.agency.findFirst({
       where: { name: { equals: row.agencyName, mode: "insensitive" } },

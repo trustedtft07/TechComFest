@@ -2,6 +2,7 @@ import { canManageAgencyProgram } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
   guardMutationRequest,
+  isSafeEntityId,
   jsonError,
   jsonOk,
   parseJsonBody,
@@ -22,6 +23,9 @@ interface RouteContext {
 
 export async function GET(_request: Request, context: RouteContext) {
   const { id } = await context.params;
+  if (!isSafeEntityId(id)) {
+    return jsonError("ID program tidak valid.", 400);
+  }
   const program = await getProgramDetailById(id);
 
   if (!program) {
@@ -39,6 +43,9 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
+  if (!isSafeEntityId(id)) {
+    return jsonError("ID program tidak valid.", 400);
+  }
   const existing = await prisma.program.findUnique({ where: { id } });
   if (!existing) {
     return jsonError("Program tidak ditemukan.", 404);

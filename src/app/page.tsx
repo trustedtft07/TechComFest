@@ -7,6 +7,7 @@ import { QuickMenu } from "@/components/home/QuickMenu";
 import { Stats } from "@/components/home/Stats";
 import { TopPrograms } from "@/components/home/TopPrograms";
 import { TwoTracks } from "@/components/home/TwoTracks";
+import { Reveal } from "@/components/ui/Reveal";
 import { fetchApi } from "@/lib/api";
 import { getProgramGap, getProgramPhotoUrl } from "@/lib/program-view";
 import type { ProgramListResponse, ScorecardResponse } from "@/types";
@@ -46,14 +47,30 @@ export default async function HomePage() {
   return (
     <>
       <Hero totalPrograms={overview.totalPrograms} />
-      <QuickMenu />
-      <TwoTracks infrastructureCount={overview.infrastructureCount} aidCount={overview.aidCount} />
-      <Anomalies programs={biggestGaps} />
-      <Stats overview={overview} answeredCount={answeredCount} />
-      <TopPrograms totalPrograms={overview.totalPrograms} items={topItems} />
-      <Method />
-      <AgencyReport agencies={bestAgencies} />
-      <CtaBanner />
+      <Reveal>
+        <QuickMenu />
+      </Reveal>
+      <Reveal>
+        <TwoTracks infrastructureCount={overview.infrastructureCount} aidCount={overview.aidCount} />
+      </Reveal>
+      <Reveal>
+        <Anomalies programs={biggestGaps} />
+      </Reveal>
+      <Reveal>
+        <Stats overview={overview} answeredCount={answeredCount} />
+      </Reveal>
+      <Reveal>
+        <TopPrograms totalPrograms={overview.totalPrograms} items={topItems} />
+      </Reveal>
+      <Reveal>
+        <Method />
+      </Reveal>
+      <Reveal>
+        <AgencyReport agencies={bestAgencies} />
+      </Reveal>
+      <Reveal>
+        <CtaBanner />
+      </Reveal>
     </>
   );
 }

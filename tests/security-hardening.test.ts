@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canManageAgencyProgram } from "@/lib/auth";
-import { assertSameOrigin, parseJsonBody } from "@/lib/http";
+import { assertSameOrigin, isSafeEntityId, parseJsonBody } from "@/lib/http";
 import { checkRateLimit, resetRateLimitStore } from "@/lib/rate-limit";
 import { evaluateRealityGap } from "@/lib/reality-gap";
 import {
@@ -68,6 +68,32 @@ describe("security validators (URL, XSS, CSV formula injection)", () => {
       endDate: "2026-12-20",
     });
     expect(badCreate.success).toBe(false);
+
+    const nullByteCreate = createProgramSchema.safeParse({
+      code: "INF-001",
+      agencyId: "agency-pu-nusantara",
+      title: "Judul\u0000Berbahaya",
+      programType: "infrastructure",
+      category: "Jalan",
+      description: "Deskripsi cukup panjang untuk uji",
+      targetSpec: "Aspal 100 m",
+      targetVolume: 100,
+      unitLabel: "meter",
+      unitCostBenchmark: 1_000_000,
+      budgetAllocated: 100_000_000,
+      budgetDisbursed: 50_000_000,
+      contractorOrDistributor: "CV Uji",
+      regionName: "Desa Uji",
+      latitude: -7.05,
+      longitude: 110.43,
+      startDate: "2026-09-01",
+      endDate: "2026-12-20",
+    });
+    expect(nullByteCreate.success).toBe(false);
+
+    expect(isSafeEntityId("prog-infra-stalled-02")).toBe(true);
+    expect(isSafeEntityId("../etc/passwd")).toBe(false);
+    expect(isSafeEntityId("abc; DROP TABLE")).toBe(false);
   });
 });
 
@@ -108,6 +134,30 @@ describe("CSRF Origin guard & rate limiter", () => {
       },
     });
     expect(assertSameOrigin(crossSiteFetchReq)?.status).toBe(403);
+
+    const evilRefererReq = new Request("https://saksidana.example.com/api/programs", {
+      method: "POST",
+      headers: {
+        host: "saksidana.example.com",
+        referer: "https://attacker.example/csrf.html",
+      },
+    });
+    expect(assertSameOrigin(evilRefererReq)?.status).toBe(403);
+
+    const prevEnv = process.env.NODE_ENV;
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+    try {
+      const prodLocalhostReq = new Request("https://saksidana.example.com/api/programs", {
+        method: "POST",
+        headers: {
+          host: "saksidana.example.com",
+          origin: "http://localhost:3000",
+        },
+      });
+      expect(assertSameOrigin(prodLocalhostReq)?.status).toBe(403);
+    } finally {
+      (process.env as Record<string, string | undefined>).NODE_ENV = prevEnv;
+    }
   });
 
   it("menolak payload JSON di atas 1 MB walau tanpa header content-length dan menerapkan fail-closed RBAC OPD", async () => {

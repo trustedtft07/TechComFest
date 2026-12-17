@@ -1,10 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="Placeholder foto paket bantuan fisik">
-  <rect width="800" height="450" fill="#e0f2fe" />
-  <rect x="24" y="24" width="752" height="402" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="2" stroke-dasharray="8 6" />
-  <text x="400" y="210" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="600" fill="#0c4a6e">
-    [PLACEHOLDER FOTO SIMULASI: PAKET BANTUAN MASYARAKAT]
-  </text>
-  <text x="400" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#0369a1">
-    Ganti dengan foto paket bantuan bebas hak cipta oleh Anggota 2
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="Dokumentasi paket bantuan">
+  <rect width="800" height="450" fill="#e6eff1" />
+  <path d="M400 155l64 34v72l-64 34-64-34v-72z" fill="none" stroke="#173f40" stroke-width="6" stroke-linejoin="round" />
+  <path d="M336 189l64 34 64-34M400 223v72" fill="none" stroke="#173f40" stroke-width="6" stroke-linejoin="round" />
 </svg>

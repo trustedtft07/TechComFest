@@ -30,7 +30,10 @@ export async function GET(request: Request) {
   if (decisionParam && VALID_DECISIONS.has(decisionParam as AuditorDecision)) {
     where.auditorDecision = decisionParam as AuditorDecision;
   }
-  if (auth.user.role === "agency_admin" && auth.user.agencyId) {
+  if (auth.user.role === "agency_admin") {
+    if (!auth.user.agencyId) {
+      return jsonError("Akun Admin OPD belum terhubung ke instansi.", 403);
+    }
     where.agencyId = auth.user.agencyId;
   }
 
@@ -83,6 +86,14 @@ export async function POST(request: Request) {
       "Admin OPD hanya dapat mengajukan klarifikasi untuk program instansinya.",
       403
     );
+  }
+
+  const submitter = await prisma.user.findUnique({
+    where: { id: auth.user.id },
+    select: { id: true },
+  });
+  if (!submitter) {
+    return jsonError("Sesi akun tidak lagi valid. Silakan masuk ulang.", 401);
   }
 
   const clarification = await prisma.clarification.create({

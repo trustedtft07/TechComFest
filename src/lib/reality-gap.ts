@@ -58,6 +58,10 @@ const POST_HANDOVER_WINDOW_DAYS = 180;
 const UNIT_COST_HIGH_RATIO = 1.5;
 const UNIT_COST_WARN_RATIO = 1.25;
 
+function fmtPct(value: number): string {
+  return value.toFixed(1).replace(".", ",");
+}
+
 export function deriveVerificationStatus(score: number): VerificationStatus {
   if (score >= 65) return "anomaly";
   if (score >= 30) return "needs_review";
@@ -78,14 +82,14 @@ export function evaluateRealityGap(input: RealityGapInput): RealityGapEvaluation
       ruleCode: "BUDGET_PHYSICAL_GAP",
       severity: "high",
       scoreWeight: 45,
-      explanation: `Dana sudah cair ${disbursementPct.toFixed(1)}%, sementara progres fisik resmi baru ${input.officialProgressPct.toFixed(1)}%.`,
+      explanation: `Dana sudah cair ${fmtPct(disbursementPct)}%, sementara progres fisik resmi baru ${fmtPct(input.officialProgressPct)}%.`,
     });
   } else if (disbursementPct >= 60 && disbursementPct - input.officialProgressPct >= 40) {
     alerts.push({
       ruleCode: "BUDGET_PHYSICAL_GAP",
       severity: "medium",
       scoreWeight: 30,
-      explanation: `Selisih antara pencairan dana (${disbursementPct.toFixed(1)}%) dan progres fisik (${input.officialProgressPct.toFixed(1)}%) mencapai ${(disbursementPct - input.officialProgressPct).toFixed(1)} poin.`,
+      explanation: `Selisih antara pencairan dana (${fmtPct(disbursementPct)}%) dan progres fisik (${fmtPct(input.officialProgressPct)}%) mencapai ${fmtPct(disbursementPct - input.officialProgressPct)} poin.`,
     });
   }
 
@@ -106,7 +110,7 @@ export function evaluateRealityGap(input: RealityGapInput): RealityGapEvaluation
         ruleCode: "SCHEDULE_OVERRUN",
         severity: "high",
         scoreWeight: 30,
-        explanation: `Jadwal selesai terlewati ${overdueDays} hari saat progres resmi masih ${input.officialProgressPct.toFixed(1)}%.`,
+        explanation: `Jadwal selesai terlewati ${overdueDays} hari saat progres resmi masih ${fmtPct(input.officialProgressPct)}%.`,
       });
     } else if (overdueDays > 0) {
       alerts.push({
@@ -203,21 +207,21 @@ export function evaluateRealityGap(input: RealityGapInput): RealityGapEvaluation
         ruleCode: "AID_DEFICIT_OR_TAMPERING",
         severity: "high",
         scoreWeight: 70,
-        explanation: `Dana cair ${disbursementPct.toFixed(1)}%, tetapi penerimaan terkonfirmasi baru ${confirmedPct.toFixed(1)}% dan ${tamperedRatePct.toFixed(1)}% laporan menyebut isi tidak utuh atau belum diterima.`,
+        explanation: `Dana cair ${fmtPct(disbursementPct)}%, tetapi penerimaan terkonfirmasi baru ${fmtPct(confirmedPct)}% dan ${fmtPct(tamperedRatePct)}% laporan menyebut isi tidak utuh atau belum diterima.`,
       });
     } else if (deficitTriggered) {
       alerts.push({
         ruleCode: "AID_DEFICIT_OR_TAMPERING",
         severity: "medium",
         scoreWeight: 40,
-        explanation: `Dana bantuan cair ${disbursementPct.toFixed(1)}%, namun baru ${confirmedPct.toFixed(1)}% paket yang terkonfirmasi diterima warga.`,
+        explanation: `Dana bantuan cair ${fmtPct(disbursementPct)}%, namun baru ${fmtPct(confirmedPct)}% paket yang terkonfirmasi diterima warga.`,
       });
     } else if (tamperingTriggered) {
       alerts.push({
         ruleCode: "AID_DEFICIT_OR_TAMPERING",
         severity: "high",
         scoreWeight: 45,
-        explanation: `${tamperedRatePct.toFixed(1)}% (${tamperedCount} dari ${respondedCount}) konfirmasi bantuan melaporkan isi dipotong atau barang belum diterima.`,
+        explanation: `${fmtPct(tamperedRatePct)}% (${tamperedCount} dari ${respondedCount}) konfirmasi bantuan melaporkan isi dipotong atau barang belum diterima.`,
       });
     }
   }

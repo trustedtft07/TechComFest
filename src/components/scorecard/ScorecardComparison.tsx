@@ -1,5 +1,6 @@
 import { ScorecardChart } from "@/components/scorecard/ScorecardChart";
 import { RingChart } from "@/components/ui/RingChart";
+import { cleanDisplayName } from "@/lib/format";
 import { MATCH_TARGET_PCT, type RankedAgency } from "@/lib/scorecard";
 
 type ScorecardComparisonProps = {
@@ -54,7 +55,9 @@ function AverageCard({ agencies, averagePct }: ScorecardComparisonProps) {
                 key={agency.agencyId}
                 className="flex items-center justify-between gap-3 rounded-[14px] bg-biru-indigo px-4 py-3.5"
               >
-                <span className="text-base font-bold">{agency.agencyName}</span>
+                <span className="text-base font-bold">
+                  {cleanDisplayName(agency.agencyName)}
+                </span>
                 <span className="shrink-0 rounded-xl bg-bata px-3 py-[5px] text-[13px] font-bold tabular-nums">
                   {agency.postHandoverDecayCount} kasus
                 </span>
@@ -72,7 +75,7 @@ export function ScorecardComparison({
   averagePct,
 }: ScorecardComparisonProps) {
   return (
-    <section className="page-x flex flex-col gap-6 bg-latar pt-10 pb-12 lg:flex-row lg:gap-8 lg:pt-14 lg:pb-24">
+    <section className="page-x flex flex-col gap-6 overflow-x-clip bg-latar pt-10 pb-12 lg:flex-row lg:gap-8 lg:pt-14 lg:pb-24">
       <div className="flex min-w-0 flex-1 flex-col gap-5 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-5 sm:p-9">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex max-w-[520px] flex-col gap-1">
@@ -98,7 +101,7 @@ export function ScorecardComparison({
         <ul className="sr-only">
           {agencies.map((agency) => (
             <li key={agency.agencyId}>
-              {agency.agencyName}: {Math.round(agency.matchPct)}% sesuai (
+              {cleanDisplayName(agency.agencyName)}: {Math.round(agency.matchPct)}% sesuai (
               {agency.verifiedCount} dari {agency.totalPrograms} program,{" "}
               {agency.postHandoverDecayCount} rusak dini)
             </li>

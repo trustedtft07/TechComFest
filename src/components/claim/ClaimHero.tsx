@@ -1,7 +1,9 @@
 import Image from "next/image";
+import { ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/Button";
+import { CountUp } from "@/components/ui/CountUp";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { formatRupiah } from "@/lib/format";
+import { cleanDisplayName, formatRupiah } from "@/lib/format";
 
 type SampleCoupon = {
   programTitle: string;
@@ -17,7 +19,9 @@ type ClaimHeroProps = {
 };
 
 export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
-  const couponTitle = sampleCoupon?.programTitle ?? "Paket Bantuan Pangan";
+  const couponTitle = sampleCoupon?.programTitle
+    ? cleanDisplayName(sampleCoupon.programTitle)
+    : "Paket Bantuan Pangan";
   const couponCode = sampleCoupon?.claimCode ?? "SKD-CONTOH";
   const couponRows = [
     ["Penerima", sampleCoupon?.recipientMasked ?? "Penerima terdaftar"],
@@ -41,7 +45,7 @@ export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
         priority
       />
       <div className="page-x relative flex flex-col xl:min-h-[690px] xl:justify-center">
-        <div className="flex max-w-[560px] flex-col items-start gap-[18px] py-10 xl:gap-[22px] xl:py-0">
+        <div className="animate-fade-up flex max-w-[560px] flex-col items-start gap-[18px] py-10 xl:gap-[22px] xl:py-0">
           <SectionLabel>Klaim bantuan</SectionLabel>
           <h1 className="font-serif text-[30px] leading-[1.16] font-bold text-biru-tua sm:text-[54px]">
             Paket sudah di tanganmu? Cocokkan dengan kuponnya.
@@ -71,8 +75,13 @@ export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
               Ketik kode manual
             </Button>
           </div>
-          <p className="flex items-center gap-2.5 pt-2 text-base font-medium text-teks">
-            <span className="size-2.5 shrink-0 rounded-full bg-kunyit" />
+          <p className="flex items-center gap-2 pt-2 text-base font-medium text-teks">
+            <ShieldCheck
+              size={20}
+              weight="bold"
+              className="shrink-0 text-biru-utama"
+              aria-hidden="true"
+            />
             NIK dan alamat rumah tidak pernah ditampilkan ke publik.
           </p>
         </div>
@@ -80,7 +89,7 @@ export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
 
       <div
         aria-hidden
-        className="absolute top-0 right-0 hidden h-full w-[700px] rounded-tl-[280px] bg-biru-tua xl:block"
+        className="absolute top-0 right-0 hidden h-full w-[max(680px,calc(50vw-1rem))] rounded-tl-[240px] bg-biru-tua xl:block"
       >
         <Image
           src="/images/klaim/lingkaran-besar.svg"
@@ -99,7 +108,10 @@ export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
         <span className="absolute top-[96px] left-[556px] size-2.5 rounded-full bg-kunyit" />
         <span className="absolute top-[560px] left-[590px] size-3.5 rounded-full bg-kunyit" />
 
-        <div className="absolute top-[64px] left-[91px] h-[560px] w-[420px] rotate-3">
+        <div
+          style={{ animationDelay: "100ms" }}
+          className="animate-pop absolute top-[64px] left-[84px] h-[560px] w-[420px] rotate-3"
+        >
           <Image
             src="/images/klaim/badan-kupon.svg"
             alt=""
@@ -116,7 +128,7 @@ export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
                 Belum diklaim
               </span>
             </div>
-            <p className="truncate font-serif text-[26px] leading-[1.15] font-bold text-biru-tua">
+            <p className="line-clamp-2 font-serif text-[22px] leading-[1.2] font-bold text-biru-tua">
               {couponTitle}
             </p>
             <div className="flex flex-col gap-1.5">
@@ -165,9 +177,12 @@ export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
           </div>
         </div>
 
-        <div className="absolute top-[330px] left-[510px] flex size-[136px] flex-col items-center justify-center rounded-full bg-kunyit text-biru-tua">
+        <div
+          style={{ animationDelay: "220ms" }}
+          className="animate-pop absolute top-[330px] left-[510px] flex size-[136px] flex-col items-center justify-center rounded-full bg-kunyit text-biru-tua"
+        >
           <span className="text-[46px] leading-normal font-extrabold tabular-nums">
-            {monitoredPackages}
+            <CountUp value={monitoredPackages} />
           </span>
           <span className="text-sm font-semibold">paket dipantau</span>
         </div>

@@ -41,7 +41,7 @@ export function Stats({ overview, answeredCount }: StatsProps) {
   ];
 
   return (
-    <section className="page-x relative flex flex-col items-start gap-8 overflow-hidden py-14 text-left sm:items-center sm:gap-11 sm:py-[88px] sm:text-center">
+    <section className="page-x relative flex flex-col items-start gap-10 overflow-hidden py-20 text-left sm:items-center sm:gap-14 sm:text-center lg:py-28">
       <Image
         src="/images/hero.jpg"
         alt=""
@@ -55,7 +55,7 @@ export function Stats({ overview, answeredCount }: StatsProps) {
           SaksiDana dalam angka
         </h2>
         <p className="leading-[1.4] text-biru-muda">
-          Dataset Simulasi, diperbarui untuk keperluan demonstrasi
+          Ringkasan anggaran, temuan lapangan, dan tindak lanjut instansi
         </p>
       </div>
       <dl className="grid w-full grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">

@@ -1,7 +1,7 @@
 import { SegmentBar } from "@/components/claim/SegmentBar";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/format";
+import { cleanDisplayName, formatDate } from "@/lib/format";
 import { AID_CLAIM_LABELS, CLAIMER_ROLE_LABELS } from "@/lib/labels";
 import type { AidDistributionPublicDto, ProgramDetailDto } from "@/types";
 
@@ -66,11 +66,11 @@ export function DistributionMonitor({
       <div className="flex flex-col gap-2.5">
         <SectionLabel>Pantauan penyaluran</SectionLabel>
         <h2 className="font-serif text-[30px] font-bold text-biru-tua sm:text-[40px]">
-          {program.title}: siapa yang sudah menerima?
+          {cleanDisplayName(program.title)}: siapa yang sudah menerima?
         </h2>
         <p className="text-[17px] text-teks-redup">
-          Setiap konfirmasi warga ikut menghitung skor celah program. Dataset
-          Simulasi, {summary.totalPackages} paket.
+          Setiap konfirmasi warga ikut menghitung skor celah program dari total{" "}
+          {summary.totalPackages} paket terpantau.
         </p>
       </div>
 
@@ -103,7 +103,7 @@ export function DistributionMonitor({
         </div>
       </div>
 
-      <div className="flex flex-col gap-8 xl:flex-row">
+      <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
         <div className="flex flex-1 flex-col gap-1.5 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-8">
           <h3 className="font-serif text-[26px] font-bold text-biru-tua">
             Per wilayah
@@ -136,7 +136,7 @@ export function DistributionMonitor({
         </div>
 
         {incomplete > 0 && (
-          <div className="flex flex-col gap-4 self-stretch rounded-tl-[28px] rounded-tr-[100px] rounded-b-[28px] border-[1.5px] border-bata bg-anomali-latar p-8 xl:w-[420px] xl:shrink-0">
+          <div className="flex flex-col gap-4 self-start rounded-tl-[28px] rounded-tr-[100px] rounded-b-[28px] border-[1.5px] border-bata bg-anomali-latar p-8 xl:w-[420px] xl:shrink-0">
             <div className="flex items-center gap-3">
               <span className="flex size-8 items-center justify-center rounded-full bg-bata text-[19px] font-extrabold text-white">
                 !

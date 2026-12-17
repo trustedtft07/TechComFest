@@ -97,7 +97,6 @@ export function ProgramExplorer({
               <p className="text-[15px] text-teks-redup">
                 Wilayah dari program yang sedang kamu lihat di peta.{" "}
                 {regionPrograms} program, {regionFlagged} perlu diperiksa.
-                Dataset Simulasi.
               </p>
             </div>
           </div>

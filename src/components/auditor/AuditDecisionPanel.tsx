@@ -6,8 +6,9 @@ import { Field, FIELD_CONTROL } from "@/components/ui/Field";
 import type { QueueItem } from "@/components/auditor/AuditQueue";
 import { requestJson } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/format";
+import { formatAlertExplanation, formatDate } from "@/lib/format";
 import { AUDITOR_DECISION_HINTS, AUDITOR_DECISION_LABELS } from "@/lib/labels";
+import { daysSince, resolveProgramPhoto } from "@/lib/program-view";
 import type { AuditorDecision } from "@/types";
 import { useToast } from "@/components/ui/Toast";
 
@@ -82,7 +83,7 @@ function DecisionForm({
             <p className="leading-[1.45] text-teks">{latest.responseNote}</p>
             {latest.evidencePhotoUrl && (
               <a
-                href={latest.evidencePhotoUrl}
+                href={resolveProgramPhoto(latest.evidencePhotoUrl, item.program)}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-biru-utama underline"
@@ -147,7 +148,13 @@ function DecisionForm({
 
       {topAlert && (
         <p className="rounded-[14px] bg-anomali-latar px-4 py-3.5 text-[15px] leading-[1.45] font-medium text-bata">
-          {topAlert.explanation}
+          {formatAlertExplanation(
+            topAlert.explanation,
+            topAlert.ruleCode === "SCHEDULE_OVERRUN" &&
+              item.program.officialProgressPct < 100
+              ? Math.max(0, daysSince(item.program.endDate))
+              : undefined,
+          )}
         </p>
       )}
 
@@ -197,9 +204,9 @@ export function AuditDecisionPanel({
   onSaved: () => void;
 }) {
   return (
-    <aside className="flex flex-col gap-5 rounded-tl-[28px] rounded-tr-[100px] rounded-br-[28px] rounded-bl-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-[34px] lg:w-[470px] lg:shrink-0">
+    <aside className="flex flex-col gap-5 rounded-tl-[28px] rounded-tr-[100px] rounded-br-[28px] rounded-bl-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-[34px] lg:sticky lg:top-28 lg:w-[470px] lg:shrink-0 lg:self-start">
       {item ? (
-        <>
+        <div key={item.program.id} className="animate-fade-in flex flex-col gap-5">
           <div className="flex items-center gap-3">
             <span className="font-serif text-4xl font-bold text-biru-utama">
               #{item.rank}
@@ -208,8 +215,8 @@ export function AuditDecisionPanel({
               Keputusan audit {item.program.code}
             </h2>
           </div>
-          <DecisionForm key={item.program.id} item={item} onSaved={onSaved} />
-        </>
+          <DecisionForm item={item} onSaved={onSaved} />
+        </div>
       ) : (
         <p className="text-[17px] leading-normal text-teks-redup">
           Pilih kasus dari antrean untuk menetapkan keputusan audit.

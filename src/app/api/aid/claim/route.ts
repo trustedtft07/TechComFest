@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import {
+  enforceRateLimit,
   guardMutationRequest,
   jsonError,
   jsonOk,
@@ -12,6 +13,9 @@ import {
 import { aidClaimSchema, CLAIM_CODE_PATTERN } from "@/lib/validators";
 
 export async function GET(request: Request) {
+  const blocked = enforceRateLimit(request, "aidLookup");
+  if (blocked) return blocked;
+
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code")?.trim().toUpperCase();
 

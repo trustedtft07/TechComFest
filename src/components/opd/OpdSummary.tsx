@@ -1,8 +1,10 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
+import { CountUp } from "@/components/ui/CountUp";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RingChart } from "@/components/ui/RingChart";
+import { cleanDisplayName } from "@/lib/format";
 import type { ProgramSummaryDto } from "@/types";
 
 type OpdSummaryProps = {
@@ -59,10 +61,10 @@ export function OpdSummary({
     <>
       <section className="relative bg-biru-muda">
         <div className="page-x flex flex-col items-start gap-10 pt-14 pb-10 lg:min-h-[556px] lg:flex-row lg:items-start lg:justify-between lg:gap-12 lg:pt-24 lg:pb-[140px]">
-          <div className="flex max-w-[640px] flex-col items-start gap-5">
+          <div className="animate-fade-up flex max-w-[640px] flex-col items-start gap-5">
             <SectionLabel>Panel OPD</SectionLabel>
             <h1 className="font-serif text-[40px] leading-[1.16] font-bold text-biru-tua sm:text-[52px]">
-              {agencyName}
+              {cleanDisplayName(agencyName)}
             </h1>
             <p className="text-[19px] leading-normal text-[#3d5a60]">
               Perbarui progres fisik, jawab klarifikasi, dan buat kartu QR
@@ -78,14 +80,17 @@ export function OpdSummary({
                 </span>
               )}
               <span className="rounded-[20px] border-[1.5px] border-biru-tua px-4 py-2 text-[15px] font-semibold text-biru-tua">
-                Admin OPD (Simulasi)
+                Admin OPD
               </span>
             </div>
             <Button href="/opd/program/baru" className="gap-2 px-6 py-3.5">
               + Tambah program baru
             </Button>
           </div>
-          <div className="relative hidden h-[260px] w-full overflow-hidden lg:block rounded-tl-[120px] rounded-tr-[36px] rounded-br-[36px] rounded-bl-[36px] lg:h-[360px] lg:w-[500px] lg:shrink-0 lg:rounded-tl-[180px]">
+          <div
+            style={{ animationDelay: "100ms" }}
+            className="animate-pop relative hidden h-[260px] w-full overflow-hidden lg:block rounded-tl-[120px] rounded-tr-[36px] rounded-br-[36px] rounded-bl-[36px] lg:h-[360px] lg:w-[500px] lg:shrink-0 lg:rounded-tl-[180px]"
+          >
             <Image
               src="/images/jembatan.jpg"
               alt=""
@@ -96,7 +101,10 @@ export function OpdSummary({
             />
           </div>
         </div>
-        <div className="page-x lg:absolute lg:inset-x-0 lg:bottom-[22px]">
+        <div
+          style={{ animationDelay: "120ms" }}
+          className="page-x animate-fade-up lg:absolute lg:inset-x-0 lg:bottom-[22px]"
+        >
           <div className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-biru-tua px-7 py-5 text-white lg:flex-row lg:items-center">
             <div className="flex items-center gap-4">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-bata text-2xl font-extrabold">
@@ -104,11 +112,11 @@ export function OpdSummary({
               </span>
               <div className="flex flex-col gap-0.5">
                 <p className="font-serif text-2xl font-bold">
-                  {pendingPrograms.length} program menunggu klarifikasi
+                  {pendingPrograms.length} program menunggu jawaban OPD
                 </p>
                 <p className="text-base text-white/85">
                   {pendingPrograms.length > 0
-                    ? `Skor celah ${joinScores(pendingPrograms.map(({ realityGapScore }) => Math.round(realityGapScore)))} menunggu jawaban resmi.`
+                    ? `Skor celah ${joinScores(pendingPrograms.map(({ realityGapScore }) => Math.round(realityGapScore)))} menunggu klarifikasi resmi.`
                     : "Semua temuan sudah dijawab resmi. Tidak ada klarifikasi yang tertunda."}
                 </p>
               </div>
@@ -116,7 +124,8 @@ export function OpdSummary({
             {pendingPrograms.length > 0 && (
               <Button
                 href="#klarifikasi"
-                className="bg-kunyit px-6 py-3.5 font-bold text-biru-tua hover:bg-kunyit/85"
+                variant="accent"
+                className="px-6 py-3.5 font-bold"
               >
                 Jawab klarifikasi
               </Button>
@@ -132,8 +141,8 @@ export function OpdSummary({
             label={`Rata-rata progres fisik ${Math.round(activeProgressPct)} persen`}
             size={92}
           >
-            <span className="text-[26px] font-extrabold text-biru-tua">
-              {Math.round(activeProgressPct)}%
+            <span className="text-[26px] font-extrabold tabular-nums text-biru-tua">
+              <CountUp value={Math.round(activeProgressPct)} />%
             </span>
           </RingChart>
           <div className="flex min-w-0 flex-col gap-1">
@@ -141,27 +150,29 @@ export function OpdSummary({
               Rata-rata progres fisik
             </p>
             <p className="text-[15px] text-teks-redup">
-              dari {activePrograms.length} program aktif
+              {activePrograms.length} berjalan dari {programs.length} program
             </p>
           </div>
         </div>
         <div className="flex items-center gap-[22px] rounded-[26px] border-[1.5px] border-garis-tegas p-7">
           <RingChart
             value={answeredPct}
-            label={`${answeredCount} dari ${clarificationTotal} klarifikasi terjawab`}
+            label={`${answeredCount} dari ${clarificationTotal} klarifikasi disetujui auditor`}
             size={92}
             tone="kunyit"
           >
-            <span className="text-[26px] font-extrabold text-biru-tua">
+            <span className="text-[26px] font-extrabold tabular-nums text-biru-tua">
               {answeredCount}/{clarificationTotal}
             </span>
           </RingChart>
           <div className="flex min-w-0 flex-col gap-1">
             <p className="font-serif text-[19px] font-bold text-biru-tua">
-              Klarifikasi terjawab
+              Klarifikasi disetujui
             </p>
             <p className="text-[15px] font-semibold text-bata">
-              {waitingCount} masih menunggu
+              {waitingCount > 0
+                ? `${waitingCount} menunggu putusan auditor`
+                : "Semua sudah diputus auditor"}
             </p>
           </div>
         </div>

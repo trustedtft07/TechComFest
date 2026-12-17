@@ -2,6 +2,7 @@ import { canManageAgencyProgram } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
   guardMutationRequest,
+  isSafeEntityId,
   jsonError,
   jsonOk,
   parseJsonBody,
@@ -25,7 +26,16 @@ export async function POST(request: Request, context: RouteContext) {
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const program = await prisma.program.findUnique({ where: { id } });
+  if (!isSafeEntityId(id)) {
+    return jsonError("ID program tidak valid.", 400);
+  }
+  const [program, actor] = await Promise.all([
+    prisma.program.findUnique({ where: { id } }),
+    prisma.user.findUnique({ where: { id: auth.user.id }, select: { id: true } }),
+  ]);
+  if (!actor) {
+    return jsonError("Sesi akun tidak lagi valid. Silakan masuk ulang.", 401);
+  }
   if (!program) {
     return jsonError("Program tidak ditemukan.", 404);
   }

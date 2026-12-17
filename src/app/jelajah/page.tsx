@@ -1,11 +1,9 @@
-import type { Metadata } from "next";
 import { ExploreHeader } from "@/components/explore/ExploreHeader";
 import { FilterPanel, type ExploreFilters } from "@/components/explore/FilterPanel";
 import { ProgramExplorer } from "@/components/explore/ProgramExplorer";
 import { fetchApi } from "@/lib/api";
 import type { ProgramListResponse } from "@/types";
 
-export const metadata: Metadata = { title: "Jelajah dan Peta Program" };
 export const dynamic = "force-dynamic";
 
 const FILTER_KEYS = ["search", "region", "type", "category", "status", "sort", "agencyId"] as const;

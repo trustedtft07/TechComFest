@@ -8,6 +8,7 @@ import {
   Gavel,
   User,
 } from "@phosphor-icons/react";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { requestJson } from "@/lib/api-client";
@@ -29,22 +30,28 @@ const ROLE_NOTES: Record<UserRole, string> = {
 };
 
 function useRoleSwitch() {
-  const { user } = useSession();
+  const pathname = usePathname();
+  const { user } = useSession(pathname);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
 
   const activeRole: UserRole = user?.role ?? "citizen";
-  const activeLabel = ROLES.find(({ role }) => role === activeRole)?.label;
+  const activeOption = ROLES.find(({ role }) => role === activeRole) ?? ROLES[0];
 
   async function switchTo(role: UserRole) {
-    if (busy || (user && role === user.role)) return;
+    if (busy) return;
+    const target = ROLE_HOME[role];
+    if (user && role === user.role) {
+      if (pathname !== target) window.location.assign(target);
+      return;
+    }
     setBusy(true);
     try {
       await requestJson("/api/auth/demo-switch", {
         method: "POST",
         json: { role },
       });
-      window.location.assign(ROLE_HOME[role]);
+      window.location.assign(target);
     } catch (error) {
       setBusy(false);
       toast({
@@ -55,7 +62,14 @@ function useRoleSwitch() {
     }
   }
 
-  return { ready: user !== undefined, activeRole, activeLabel, busy, switchTo };
+  return {
+    ready: user !== undefined,
+    activeRole,
+    activeLabel: activeOption.label,
+    ActiveIcon: activeOption.Icon,
+    busy,
+    switchTo,
+  };
 }
 
 export function RoleBand() {
@@ -75,7 +89,7 @@ export function RoleBand() {
           if (next) setDraft(activeRole);
         }}
       >
-        <Dialog.Trigger className="flex min-h-10 items-center gap-2 rounded-full border-[1.5px] border-garis-tegas bg-white px-4 font-bold text-biru-tua">
+        <Dialog.Trigger className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-garis-tegas bg-white px-4 font-bold text-biru-tua">
           {activeLabel}
           <CaretDown size={14} weight="bold" aria-hidden="true" />
         </Dialog.Trigger>
@@ -136,7 +150,10 @@ export function RoleBand() {
             <button
               type="button"
               disabled={busy}
-              onClick={() => void switchTo(draft)}
+              onClick={() => {
+                setOpen(false);
+                void switchTo(draft);
+              }}
               className="min-h-12 rounded-2xl bg-biru-utama font-bold text-white disabled:opacity-60"
             >
               {busy ? "Mengganti..." : "Terapkan peran"}
@@ -149,8 +166,9 @@ export function RoleBand() {
 }
 
 export function RoleSwitcher() {
-  const { ready, activeRole, activeLabel, busy, switchTo } = useRoleSwitch();
-  const [open, setOpen] = useState(true);
+  const { ready, activeRole, activeLabel, ActiveIcon, busy, switchTo } =
+    useRoleSwitch();
+  const [open, setOpen] = useState(false);
 
   if (!ready) return null;
 
@@ -159,10 +177,10 @@ export function RoleSwitcher() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="animate-fade-up fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-biru-tua py-1.5 pr-4 pl-1.5 lg:flex text-sm font-bold text-white shadow-[0_10px_28px_#0f295c40] print:hidden"
+        className="fixed right-6 bottom-5 z-[1150] hidden items-center gap-2 rounded-full bg-biru-tua py-1.5 pr-4 pl-1.5 text-sm font-bold text-white shadow-[0_10px_28px_#0f295c40] transition-transform duration-150 hover:-translate-y-0.5 lg:flex print:hidden"
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-kunyit text-biru-tua">
-          <User size={16} weight="bold" aria-hidden="true" />
+          <ActiveIcon size={16} weight="bold" aria-hidden="true" />
         </span>
         Peran: {activeLabel}
         <CaretUp size={14} weight="bold" aria-hidden="true" />
@@ -174,11 +192,10 @@ export function RoleSwitcher() {
     <div
       role="group"
       aria-label="Mode demo: ganti peran"
-      className="animate-fade-up fixed bottom-5 left-1/2 z-50 hidden max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full bg-biru-tua p-1.5 lg:flex shadow-[0_10px_28px_#0f295c40] print:hidden"
+      className="fixed right-6 bottom-5 z-[1150] hidden max-w-[calc(100vw-3rem)] items-center gap-1 overflow-x-auto rounded-full bg-biru-tua p-1.5 shadow-[0_10px_28px_#0f295c40] lg:flex print:hidden"
     >
-      <span className="hidden items-center gap-2 px-3 text-[11px] font-bold tracking-[1.2px] whitespace-nowrap text-kunyit uppercase sm:flex">
-        <span className="size-2 rounded-full bg-kunyit" />
-        Mode demo
+      <span className="hidden items-center px-3 text-[11px] font-bold tracking-[1.2px] whitespace-nowrap text-kunyit uppercase sm:flex">
+        Ganti peran
       </span>
       {ROLES.map(({ role, label, Icon }) => {
         const active = role === activeRole;

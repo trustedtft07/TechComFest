@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { RingChart } from "@/components/ui/RingChart";
+import { cleanDisplayName } from "@/lib/format";
 import { getAgencyMatchPct } from "@/lib/scorecard";
 import type { AgencyScorecardDto } from "@/types";
 
@@ -11,7 +12,7 @@ const CARD_RADII = [
 
 export function AgencyReport({ agencies }: { agencies: AgencyScorecardDto[] }) {
   return (
-    <section className="page-x flex flex-col gap-10 py-16">
+    <section className="page-x flex flex-col gap-12 py-20 lg:py-28">
       <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-2.5">
           <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
@@ -35,7 +36,7 @@ export function AgencyReport({ agencies }: { agencies: AgencyScorecardDto[] }) {
           return (
             <li
               key={agency.agencyId}
-              className={`flex items-center gap-3.5 rounded-[20px] border border-garis bg-white px-4 py-3.5 sm:flex-col sm:gap-3.5 sm:border-0 sm:px-7 sm:py-8 ${CARD_RADII[index % CARD_RADII.length]}`}
+              className={`lift flex items-center gap-3.5 rounded-[20px] border border-garis bg-white px-4 py-3.5 sm:flex-col sm:gap-3.5 sm:border-0 sm:px-7 sm:py-8 ${CARD_RADII[index % CARD_RADII.length]}`}
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-biru-muda font-serif text-xl font-bold text-biru-utama sm:hidden">
                 {index + 1}
@@ -48,7 +49,7 @@ export function AgencyReport({ agencies }: { agencies: AgencyScorecardDto[] }) {
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-none sm:items-center">
                 <h3 className="text-lg leading-[1.3] font-bold text-teks sm:text-center sm:text-[22px] sm:leading-[1.4]">
-                  {agency.agencyName}
+                  {cleanDisplayName(agency.agencyName)}
                 </h3>
                 <p className="text-sm leading-[1.4] text-teks-redup sm:text-[15px]">
                   {agency.verifiedCount} dari {agency.totalPrograms} program

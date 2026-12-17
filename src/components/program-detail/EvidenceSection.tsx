@@ -14,8 +14,7 @@ export function EvidenceSection({ program }: { program: ProgramDetailDto }) {
         </h2>
         <p className="text-base text-teks-redup">
           Setiap pembaruan dinas harus disertai bukti. Kalau tidak sesuai, warga
-          bisa melapor dan isi laporannya terbuka untuk dibaca. Dataset
-          Simulasi.
+          bisa melapor dan isi laporannya terbuka untuk dibaca.
         </p>
       </div>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -33,7 +32,7 @@ export function EvidenceSection({ program }: { program: ProgramDetailDto }) {
               : "Belum ada laporan warga untuk program ini. Kamu bisa jadi yang pertama lewat form verifikasi di bawah."}
           </p>
           {reports.length > 0 ? (
-            <CitizenReportList reports={reports} />
+            <CitizenReportList reports={reports} program={program} />
           ) : (
             <Button href="#verifikasi" className="mt-5 self-start">
               Kirim laporan pertama

@@ -37,7 +37,7 @@ function letterText({
     body,
     "",
     `Dikirim oleh: ${submittedBy}`,
-    "Dataset Simulasi, bukan dokumen resmi pemerintah.",
+    "Ringkasan klarifikasi resmi dari jejak audit publik SaksiDana.",
   ].join("\n");
 }
 

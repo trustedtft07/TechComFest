@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { checkProjectRadius } from "@/lib/geo";
 import {
   guardMutationRequest,
+  isSafeEntityId,
   jsonError,
   jsonOk,
   parseJsonBody,
@@ -25,7 +26,16 @@ export async function POST(request: Request, context: RouteContext) {
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const program = await prisma.program.findUnique({ where: { id } });
+  if (!isSafeEntityId(id)) {
+    return jsonError("ID program tidak valid.", 400);
+  }
+  const [program, reporter] = await Promise.all([
+    prisma.program.findUnique({ where: { id } }),
+    prisma.user.findUnique({ where: { id: auth.user.id }, select: { id: true } }),
+  ]);
+  if (!reporter) {
+    return jsonError("Sesi akun tidak lagi valid. Silakan masuk ulang.", 401);
+  }
   if (!program) {
     return jsonError("Program tidak ditemukan.", 404);
   }
@@ -63,9 +73,6 @@ export async function POST(request: Request, context: RouteContext) {
       isWithinRadius,
       isSimulatedLocation: data.isSimulatedLocation,
     },
-    include: {
-      user: { select: { name: true } },
-    },
   });
 
   const evaluation = await recomputeProgramRealityGap(id);
@@ -82,7 +89,7 @@ export async function POST(request: Request, context: RouteContext) {
         distanceMeters: verification.distanceMeters,
         isWithinRadius: verification.isWithinRadius,
         isSimulatedLocation: verification.isSimulatedLocation,
-        reporterName: verification.user.name,
+        reporterName: "Warga setempat (anonim)",
         createdAt: verification.createdAt.toISOString(),
       },
       evaluation,

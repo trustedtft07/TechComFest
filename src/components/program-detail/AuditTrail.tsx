@@ -5,10 +5,12 @@ import {
   type ResponseLetterData,
 } from "@/components/program-detail/ResponseLetter";
 import { cn } from "@/lib/cn";
+import { cleanDisplayName } from "@/lib/format";
 import {
   AUDITOR_DECISION_LABELS,
   PROGRAM_STATUS_BY_DECISION,
 } from "@/lib/labels";
+import { resolveProgramPhoto } from "@/lib/program-view";
 import type { ClarificationDto, ProgramDetailDto } from "@/types";
 
 type TrailEntry = {
@@ -25,22 +27,25 @@ type TrailEntry = {
 function buildTrail(program: ProgramDetailDto): TrailEntry[] {
   const entries = program.clarifications.flatMap(
     (item: ClarificationDto): TrailEntry[] => {
+      const resolvedEvidence = item.evidencePhotoUrl
+        ? resolveProgramPhoto(item.evidencePhotoUrl, program)
+        : null;
       const response: TrailEntry = {
         key: `${item.id}-dinas`,
         at: item.createdAt,
-        actor: program.agency.name,
+        actor: cleanDisplayName(program.agency.name),
         actorTone: "dinas",
         heading: "Tanggapan resmi dinas",
         body: item.responseNote,
-        evidenceUrl: item.evidencePhotoUrl,
+        evidenceUrl: resolvedEvidence,
         letter: {
-          agencyName: program.agency.name,
+          agencyName: cleanDisplayName(program.agency.name),
           programCode: program.code,
-          programTitle: program.title,
+          programTitle: cleanDisplayName(program.title),
           sentAt: item.createdAt,
           body: item.responseNote,
-          submittedBy: item.submittedByName,
-          evidenceUrl: item.evidencePhotoUrl,
+          submittedBy: cleanDisplayName(item.submittedByName),
+          evidenceUrl: resolvedEvidence,
         },
       };
       if (!item.reviewedAt) return [response];
@@ -49,7 +54,7 @@ function buildTrail(program: ProgramDetailDto): TrailEntry[] {
         {
           key: `${item.id}-auditor`,
           at: item.reviewedAt,
-          actor: item.reviewedByName ?? "Auditor",
+          actor: cleanDisplayName(item.reviewedByName ?? "Auditor"),
           actorTone: "auditor",
           heading: AUDITOR_DECISION_LABELS[item.auditorDecision],
           body: item.auditorNote ?? "Auditor belum menambahkan catatan.",
@@ -129,7 +134,7 @@ export function AuditTrail({ program }: { program: ProgramDetailDto }) {
           </h2>
           <p className="text-[17px] text-biru-langit">
             Semua tanggapan resmi dicatat lengkap dengan tanggal dan keputusan
-            auditor. Dataset Simulasi.
+            auditor.
           </p>
         </div>
         <div className="flex flex-col gap-0.5 self-start rounded-[18px] bg-kunyit px-[22px] py-3.5 text-biru-tua">
@@ -163,7 +168,7 @@ export function AuditTrail({ program }: { program: ProgramDetailDto }) {
         </ol>
       ) : (
         <p className="relative rounded-3xl bg-white px-8 py-7 text-[17px] text-teks">
-          Belum ada tanggapan resmi dari {program.agency.name}. Tanggapan akan
+          Belum ada tanggapan resmi dari {cleanDisplayName(program.agency.name)}. Tanggapan akan
           muncul di sini lengkap dengan tanggal dan keputusan auditor.
         </p>
       )}

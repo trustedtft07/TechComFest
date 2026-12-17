@@ -1,8 +1,12 @@
 import { RingChart } from "@/components/ui/RingChart";
 import { cn } from "@/lib/cn";
-import { formatRupiah, formatRupiahShort } from "@/lib/format";
+import {
+  formatAlertExplanation,
+  formatRupiah,
+  formatRupiahShort,
+} from "@/lib/format";
 import { GAP_RULE_LABELS } from "@/lib/labels";
-import { getProgramGap } from "@/lib/program-view";
+import { daysSince, getProgramGap } from "@/lib/program-view";
 import type { ProgramDetailDto, VerificationStatus } from "@/types";
 
 const SCORE_STATUS: Record<
@@ -84,6 +88,11 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
   const flaggedGap = program.verificationStatus !== "verified" || diffPoints > 10;
   const physicalLabel =
     program.programType === "aid" ? "Paket diterima" : "Progres fisik";
+  const overdueDays =
+    program.officialProgressPct < 100 ? Math.max(0, daysSince(program.endDate)) : 0;
+  const rawWeightSum = Math.round(
+    program.gapAlerts.reduce((sum, item) => sum + item.scoreWeight, 0),
+  );
 
   return (
     <section className="page-x flex flex-col gap-5 pt-10 pb-6 lg:gap-7 lg:pt-16">
@@ -93,7 +102,6 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
         </h2>
         <p className="text-base text-teks-redup">
           Hasil membandingkan dana yang sudah cair dengan wujud di lapangan.
-          Dataset Simulasi.
         </p>
       </div>
 
@@ -208,10 +216,18 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
                     </span>
                   </div>
                   <p className="text-sm leading-[1.45] text-teks-redup">
-                    {alert.explanation}
+                    {formatAlertExplanation(
+                      alert.explanation,
+                      alert.ruleCode === "SCHEDULE_OVERRUN" ? overdueDays : undefined,
+                    )}
                   </p>
                 </li>
               ))}
+              {rawWeightSum > 100 && (
+                <li className="border-t border-garis pt-2.5 text-xs text-teks-redup tabular-nums">
+                  Total bobot indikator +{rawWeightSum} poin, dibatasi maksimal 100.
+                </li>
+              )}
             </ul>
           ) : (
             <p className="w-full border-t border-garis pt-3 text-base text-teks-redup">

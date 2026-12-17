@@ -36,15 +36,15 @@ export function QuickMenu() {
   return (
     <section
       aria-label="Menu cepat"
-      className="page-x grid grid-cols-2 gap-4 pt-5 pb-9 sm:gap-6 lg:grid-cols-4"
+      className="page-x grid grid-cols-2 gap-4 py-14 sm:gap-7 lg:grid-cols-4 lg:py-20"
     >
       {QUICK_LINKS.map(({ href, icon, title, note, cta }) => (
         <Link
           key={href}
           href={href}
-          className="group lift flex flex-col items-center gap-3.5 rounded-3xl border-[1.5px] border-garis-tegas bg-white px-4 pt-6 pb-5 text-center hover:border-biru-utama sm:px-5"
+          className="group lift flex flex-col items-center gap-4 rounded-3xl border-[1.5px] border-garis-tegas bg-white px-4 py-7 text-center hover:border-biru-utama sm:px-6 sm:py-8"
         >
-          <span className="flex size-[64px] items-center justify-center rounded-full bg-biru-muda sm:size-[72px]">
+          <span className="flex size-[64px] items-center justify-center rounded-full bg-biru-muda transition-transform duration-200 ease-out group-hover:scale-105 sm:size-[72px]">
             <Image src={`/icons/${icon}.svg`} alt="" width={32} height={32} />
           </span>
           <span className="flex flex-col gap-1 leading-[1.4]">

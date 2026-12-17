@@ -1,7 +1,7 @@
 "use client";
 
 import { Html5Qrcode } from "html5-qrcode";
-import { VideoCameraSlash } from "@phosphor-icons/react";
+import { Camera, VideoCameraSlash } from "@phosphor-icons/react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { DeviceIssue } from "@/components/ui/DeviceIssue";
@@ -14,10 +14,18 @@ const SCAN_BOX_PX = 240;
 
 export function QrScanner({ onScan }: QrScannerProps) {
   const regionId = useId().replace(/:/g, "");
-  const [error, setError] = useState(false);
+  const [phase, setPhase] = useState<"starting" | "ready" | "error">(() =>
+    typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia)
+      ? "starting"
+      : "error",
+  );
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      return;
+    }
+
     const scanner = new Html5Qrcode(regionId);
     let active = true;
     let running = false;
@@ -35,9 +43,10 @@ export function QrScanner({ onScan }: QrScannerProps) {
       )
       .then(() => {
         running = true;
+        if (active) setPhase("ready");
       })
       .catch(() => {
-        if (active) setError(true);
+        if (active) setPhase("error");
       });
 
     return () => {
@@ -56,29 +65,41 @@ export function QrScanner({ onScan }: QrScannerProps) {
   }, [regionId, onScan, attempt]);
 
   return (
-    <div className="flex flex-col gap-2">
-      <div
-        id={regionId}
-        className="w-full max-w-[420px] overflow-hidden rounded-2xl bg-biru-tua"
-      />
-      {error && (
+    <div className="flex flex-col gap-3">
+      {phase !== "error" && (
+        <div className="relative min-h-[240px] w-full max-w-[420px] overflow-hidden rounded-2xl border-[1.5px] border-garis-tegas bg-biru-tua">
+          <div id={regionId} className="size-full" />
+          {phase === "starting" && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center text-white">
+              <Camera size={28} weight="bold" aria-hidden="true" />
+              <p className="text-base font-semibold">
+                Menyiapkan kamera pemindai...
+              </p>
+              <p className="text-sm text-white/80">
+                Izinkan akses kamera pada browser untuk memindai kupon QR.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+      {phase === "error" && (
         <DeviceIssue
           icon={<VideoCameraSlash size={24} weight="bold" aria-hidden="true" />}
           title="Kamera tidak bisa dibuka"
           text="Kamera dipakai hanya untuk memindai kode QR. Gambar tidak disimpan."
           steps={[
-            "Buka Pengaturan perangkat, pilih Izin aplikasi.",
-            'Ketuk Kamera, lalu pilih "Izinkan saat dipakai".',
-            "Kembali ke SaksiDana dan pindai ulang.",
+            "Pastikan perangkat memiliki kamera dan izin browser aktif.",
+            'Buka pengaturan situs, pilih Kamera lalu "Izinkan".',
+            "Atau ketik kode kupon secara manual pada kolom di bawah.",
           ]}
         >
           <Button
             onClick={() => {
-              setError(false);
-              setAttempt(attempt + 1);
+              setPhase("starting");
+              setAttempt((count) => count + 1);
             }}
           >
-            Izinkan kamera
+            Coba buka kamera lagi
           </Button>
           <Button href="#kode-manual" variant="outline">
             Ketik kode manual

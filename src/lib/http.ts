@@ -5,6 +5,11 @@ import { checkRateLimit, getClientIp, type RateLimitBucket } from "@/lib/rate-li
 import type { ApiErrorResponse, SessionUser, UserRole } from "@/types";
 
 const MAX_JSON_BYTES = 1024 * 1024;
+const SAFE_ENTITY_ID_PATTERN = /^[a-z0-9_-]{1,80}$/i;
+
+export function isSafeEntityId(id: string): boolean {
+  return SAFE_ENTITY_ID_PATTERN.test(id);
+}
 
 export function jsonOk<T>(data: T, status = 200): NextResponse<T> {
   return NextResponse.json(data, { status });
@@ -24,12 +29,12 @@ export function assertSameOrigin(request: Request): NextResponse<ApiErrorRespons
     return jsonError("Permintaan lintas situs ditolak.", 403);
   }
 
-  const origin = request.headers.get("origin");
-  if (!origin) return null;
+  const sourceHeader = request.headers.get("origin") ?? request.headers.get("referer");
+  if (!sourceHeader) return null;
 
-  let originHost: string;
+  let sourceHost: string;
   try {
-    originHost = new URL(origin).host.toLowerCase();
+    sourceHost = new URL(sourceHeader).host.toLowerCase();
   } catch {
     return jsonError("Header Origin tidak valid.", 403);
   }
@@ -49,24 +54,26 @@ export function assertSameOrigin(request: Request): NextResponse<ApiErrorRespons
   }
 
   if (
-    originHost.startsWith("localhost:") ||
-    originHost.startsWith("127.0.0.1:") ||
-    originHost === "localhost" ||
-    originHost === "127.0.0.1"
+    process.env.NODE_ENV !== "production" &&
+    (sourceHost.startsWith("localhost:") ||
+      sourceHost.startsWith("127.0.0.1:") ||
+      sourceHost === "localhost" ||
+      sourceHost === "127.0.0.1")
   ) {
     return null;
   }
 
-  if (allowedHosts.has(originHost)) return null;
+  if (allowedHosts.has(sourceHost)) return null;
   return jsonError("Permintaan lintas origin ditolak.", 403);
 }
 
 export function enforceRateLimit(
   request: Request,
-  bucket: RateLimitBucket
+  bucket: RateLimitBucket,
+  customKey?: string
 ): NextResponse<ApiErrorResponse> | null {
-  const ip = getClientIp(request);
-  const verdict = checkRateLimit(ip, bucket);
+  const key = customKey ?? getClientIp(request);
+  const verdict = checkRateLimit(key, bucket);
   if (verdict.allowed) return null;
 
   return NextResponse.json(

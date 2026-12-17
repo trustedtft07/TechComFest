@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { GapBar } from "@/components/programs/GapBar";
 import { Button } from "@/components/ui/Button";
+import { cleanDisplayName } from "@/lib/format";
 import { getProgramGap } from "@/lib/program-view";
 import type { ProgramSummaryDto } from "@/types";
 
 export function Anomalies({ programs }: { programs: ProgramSummaryDto[] }) {
   return (
-    <section className="page-x flex flex-col gap-12 bg-latar py-16 lg:flex-row">
+    <section className="page-x flex flex-col gap-12 bg-latar py-20 lg:flex-row lg:gap-16 lg:py-28">
       <div className="flex flex-col gap-5 lg:w-[360px] lg:shrink-0">
         <h2 className="text-[30px] sm:text-[38px] leading-[1.12] font-extrabold tracking-[-0.76px] text-biru-indigo">
           Ada yang janggal di sekitarmu?
@@ -40,11 +41,11 @@ export function Anomalies({ programs }: { programs: ProgramSummaryDto[] }) {
             <li key={program.id}>
               <Link
                 href={`/programs/${program.id}`}
-                className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-3 rounded-[22px] bg-white px-5 py-[18px] sm:flex sm:flex-row sm:items-center sm:gap-7 sm:px-7 sm:py-[22px]"
+                className="lift grid grid-cols-[1fr_auto] gap-x-3 gap-y-3 rounded-[22px] border border-transparent bg-white px-5 py-[18px] hover:border-biru-utama/35 sm:flex sm:flex-row sm:items-center sm:gap-7 sm:px-7 sm:py-[22px]"
               >
                 <div className="col-start-1 row-start-1 flex flex-col gap-0.5 sm:w-[250px] sm:shrink-0">
                   <span className="text-[19px] leading-tight font-bold text-biru-indigo">
-                    {program.title}
+                    {cleanDisplayName(program.title)}
                   </span>
                   <span className="text-[15px] leading-[1.45] text-teks-redup">
                     {program.regionName}

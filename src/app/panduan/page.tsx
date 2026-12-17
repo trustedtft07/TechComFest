@@ -12,14 +12,12 @@ import {
   QrCode,
   WarningCircle,
 } from "@phosphor-icons/react/dist/ssr";
-import type { Metadata } from "next";
 import Image from "next/image";
 import QRCode from "qrcode";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
-
-export const metadata: Metadata = { title: "Panduan" };
 
 const TILE_BASE = "lift flex min-h-[196px] flex-col justify-end gap-1 p-6";
 
@@ -135,14 +133,14 @@ const STATUSES = [
   },
   {
     name: "Perlu cek",
-    range: "Skor 30 sampai 59",
+    range: "Skor 30 sampai 64",
     text: "Ada selisih sedang atau laporan warga. Instansi diminta menjelaskan.",
     tone: "bg-kunyit text-biru-tua",
     Icon: WarningCircle,
   },
   {
     name: "Anomali",
-    range: "Skor 60 sampai 100",
+    range: "Skor 65 sampai 100",
     text: "Selisih besar. Wajib klarifikasi dan masuk antrean pemeriksaan auditor.",
     tone: "bg-bata text-white",
     Icon: WarningCircle,
@@ -157,13 +155,13 @@ const MOBILE_SCORES = [
     "bg-biru-utama text-white",
   ],
   [
-    "30-59",
+    "30-64",
     "Perlu dicek",
-    "Ada selisih; instansi belum wajib menjawab.",
+    "Ada selisih sedang yang perlu dipantau lebih lanjut.",
     "bg-kunyit text-biru-tua",
   ],
   [
-    "60-100",
+    "65-100",
     "Wajib klarifikasi",
     "Instansi harus menjawab sebelum tenggat.",
     "bg-bata text-white",
@@ -190,8 +188,8 @@ const MOBILE_ROLES = [
 
 const MOBILE_FAQ = [
   [
-    "Apakah ini data resmi pemerintah?",
-    "Bukan. Semua angka dan foto adalah Dataset Simulasi untuk Techcomfest 2027.",
+    "Dari mana data program di SaksiDana berasal?",
+    "Data pagu, pencairan, dan progres fisik berasal dari pelaporan instansi pelaksana, lalu disandingkan dengan laporan warga dan verifikasi auditor.",
   ],
   [
     "Apakah nama saya ditampilkan?",
@@ -211,7 +209,7 @@ const SCORE_MARK = 65;
 const SCALE_LABELS = [
   ["0", "0%"],
   ["30", "30%"],
-  ["60", "60%"],
+  ["65", "65%"],
   ["100", "100%"],
 ] as const;
 const FORM_CONDITIONS = [
@@ -239,8 +237,8 @@ const FAQ = [
     "Admin instansi pelaksana menjawab klarifikasi, lalu Auditor Inspektorat memutuskan hasil pemeriksaan.",
   ],
   [
-    "Apakah ini data resmi pemerintah?",
-    "Bukan. Seluruh data dan foto adalah Dataset Simulasi untuk Techcomfest 2027.",
+    "Dari mana data program di SaksiDana berasal?",
+    "Data anggaran dan tahapan proyek berasal dari catatan instansi pelaksana, kemudian diverifikasi silang dengan bukti lapangan warga dan keputusan Auditor Inspektorat.",
   ],
 ] as const;
 
@@ -384,9 +382,9 @@ function MapIllustration() {
 }
 
 async function CouponIllustration() {
-  const qrSvg = await QRCode.toString("SKD-P04-14", {
-    type: "svg",
+  const qrDataUrl = await QRCode.toDataURL("SKD-P04-14", {
     margin: 0,
+    width: 240,
     color: { dark: "#173f40", light: "#ffffff" },
   });
 
@@ -408,12 +406,14 @@ async function CouponIllustration() {
             Berlaku sekali. Simpan sampai isi paket dicek.
           </p>
         </div>
-        <div
-          role="img"
-          aria-label="Kode QR kupon contoh"
-          className="size-[150px] shrink-0 rounded-3xl bg-white p-[14px] [&>svg]:size-full"
-          dangerouslySetInnerHTML={{ __html: qrSvg }}
-        />
+        <div className="size-[150px] shrink-0 rounded-3xl bg-white p-[14px]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- data URL hasil QRCode.toDataURL di server */}
+          <img
+            src={qrDataUrl}
+            alt="Kode QR kupon contoh"
+            className="size-full"
+          />
+        </div>
       </div>
       <span className="flex items-center gap-2 rounded-full bg-kunyit px-3.5 py-2 text-xs font-bold text-biru-tua">
         <Camera size={16} weight="bold" aria-hidden="true" />
@@ -713,104 +713,109 @@ export default function GuidePage() {
         </section>
 
         {GUIDES.map(({ id, number, label, title, steps }, index) => (
-          <GuideSection
-            key={id}
-            id={id}
-            number={number}
-            label={label}
-            title={title}
-            tint={index === 1}
-          >
-            <div
-              className={cn(
-                "flex flex-col items-center justify-between gap-10 lg:gap-16",
-                index === 1 ? "lg:flex-row-reverse" : "lg:flex-row",
-              )}
+          <Reveal key={id}>
+            <GuideSection
+              id={id}
+              number={number}
+              label={label}
+              title={title}
+              tint={index === 1}
             >
-              <StepList steps={steps} />
-              {index === 0 && <MapIllustration />}
-              {index === 1 && <CouponIllustration />}
-              {index === 2 && <VerificationIllustration />}
-            </div>
-          </GuideSection>
+              <div
+                className={cn(
+                  "flex flex-col items-center justify-between gap-10 lg:gap-16",
+                  index === 1 ? "lg:flex-row-reverse" : "lg:flex-row",
+                )}
+              >
+                <StepList steps={steps} />
+                {index === 0 && <MapIllustration />}
+                {index === 1 && <CouponIllustration />}
+                {index === 2 && <VerificationIllustration />}
+              </div>
+            </GuideSection>
+          </Reveal>
         ))}
 
-        <GuideSection
-          id="skor"
-          number="04"
-          label="Arti skor celah"
-          title="Tiga status, satu angka"
-          dark
-        >
-          <ScoreScale />
-          <ul className="grid gap-5 pt-8 md:grid-cols-3">
-            {STATUSES.map(({ name, range, text, tone, Icon }) => (
-              <li
-                key={name}
-                className={cn("lift flex flex-col gap-4 rounded-3xl p-7", tone)}
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="flex size-10 items-center justify-center rounded-full bg-white/25">
-                    <Icon size={20} weight="bold" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-serif text-[26px] leading-tight font-bold">
-                      {name}
-                    </p>
-                    <p className="text-sm font-semibold opacity-90">{range}</p>
+        <Reveal>
+          <GuideSection
+            id="skor"
+            number="04"
+            label="Arti skor celah"
+            title="Tiga status, satu angka"
+            dark
+          >
+            <ScoreScale />
+            <ul className="grid gap-5 pt-8 md:grid-cols-3">
+              {STATUSES.map(({ name, range, text, tone, Icon }) => (
+                <li
+                  key={name}
+                  className={cn("lift flex flex-col gap-4 rounded-3xl p-7", tone)}
+                >
+                  <div className="flex items-center gap-3.5">
+                    <span className="flex size-10 items-center justify-center rounded-full bg-white/25">
+                      <Icon size={20} weight="bold" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="font-serif text-[26px] leading-tight font-bold">
+                        {name}
+                      </p>
+                      <p className="text-sm font-semibold opacity-90">{range}</p>
+                    </div>
                   </div>
-                </div>
-                <p className="text-base leading-normal">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </GuideSection>
+                  <p className="text-base leading-normal">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </GuideSection>
+        </Reveal>
 
-        <section className="page-x grid gap-10 bg-latar py-16 lg:grid-cols-[320px_1fr] lg:py-20">
-          <div className="flex flex-col gap-3">
-            <p className="text-xs font-bold tracking-[1.4px] text-biru-utama uppercase">
-              Pertanyaan
-            </p>
-            <h2 className="font-serif text-[32px] leading-tight font-bold text-biru-tua">
-              Yang sering ditanyakan
-            </h2>
-            <p className="text-base text-teks-redup">
-              Tidak ketemu jawabannya? Tanya lewat kolom bantuan di pojok kanan
-              bawah.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3">
-            {FAQ.map(([question, answer], index) => (
-              <details
-                key={question}
-                open={index === 0}
-                className="group rounded-2xl border-[1.5px] border-garis bg-white p-5 open:border-biru-utama"
-              >
-                <summary className="flex list-none items-center justify-between gap-4 font-serif text-lg font-bold text-biru-tua [&::-webkit-details-marker]:hidden">
-                  {question}
-                  <span
-                    aria-hidden
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-biru-muda text-biru-utama group-open:bg-biru-utama group-open:text-white"
-                  >
-                    <Plus
-                      size={16}
-                      weight="bold"
-                      className="group-open:hidden"
-                    />
-                    <CaretUp
-                      size={16}
-                      weight="bold"
-                      className="hidden group-open:block"
-                    />
-                  </span>
-                </summary>
-                <p className="pt-3 text-base leading-normal text-teks-redup">
-                  {answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <Reveal>
+          <section className="page-x grid gap-10 bg-latar py-16 lg:grid-cols-[320px_1fr] lg:py-20">
+            <div className="flex flex-col gap-3">
+              <p className="text-xs font-bold tracking-[1.4px] text-biru-utama uppercase">
+                Pertanyaan
+              </p>
+              <h2 className="font-serif text-[32px] leading-tight font-bold text-biru-tua">
+                Yang sering ditanyakan
+              </h2>
+              <p className="text-base text-teks-redup">
+                Masih ada pertanyaan? Coba jelajahi langsung peta proyek atau uji
+                alur tiap peran lewat halaman Masuk.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              {FAQ.map(([question, answer], index) => (
+                <details
+                  key={question}
+                  open={index === 0}
+                  className="group rounded-2xl border-[1.5px] border-garis bg-white p-5 transition-colors duration-150 hover:border-biru-utama/50 open:border-biru-utama"
+                >
+                  <summary className="flex list-none items-center justify-between gap-4 font-serif text-lg font-bold text-biru-tua [&::-webkit-details-marker]:hidden">
+                    {question}
+                    <span
+                      aria-hidden
+                      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-biru-muda text-biru-utama transition-colors duration-150 group-open:bg-biru-utama group-open:text-white"
+                    >
+                      <Plus
+                        size={16}
+                        weight="bold"
+                        className="group-open:hidden"
+                      />
+                      <CaretUp
+                        size={16}
+                        weight="bold"
+                        className="hidden group-open:block"
+                      />
+                    </span>
+                  </summary>
+                  <p className="animate-fade-in pt-3 text-base leading-normal text-teks-redup">
+                    {answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </Reveal>
 
         <section className="page-x flex flex-col items-start justify-between gap-6 bg-biru-utama py-12 text-white lg:flex-row lg:items-center">
           <div className="flex max-w-[560px] flex-col gap-2">
@@ -823,10 +828,7 @@ export default function GuidePage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button
-              href="/masuk"
-              className="bg-kunyit text-biru-tua hover:bg-kunyit/85"
-            >
+            <Button href="/masuk" variant="accent">
               Buka mode demo
             </Button>
             <Button href="/jelajah" variant="outline-light" className="gap-2">

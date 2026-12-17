@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AuditDecisionPanel } from "@/components/auditor/AuditDecisionPanel";
 import {
   AuditQueue,
+  QUEUE_PAGE_SIZE,
   type QueueFilter,
   type QueueItem,
 } from "@/components/auditor/AuditQueue";
@@ -12,6 +13,7 @@ import { BulkImport } from "@/components/auditor/BulkImport";
 import { RoleGate } from "@/components/panel/RoleGate";
 import { latestClarificationByProgram } from "@/lib/clarification";
 import { ErrorState, SkeletonRows } from "@/components/ui/StateMessage";
+import { paginate } from "@/components/ui/Pager";
 import { useApiData } from "@/lib/use-api-data";
 import { useProgramDetails } from "@/lib/use-program-details";
 import type {
@@ -20,14 +22,13 @@ import type {
   SessionUser,
 } from "@/types";
 
-const QUEUE_LIMIT = 10;
-
 function AuditorWorkspace({ user }: { user: SessionUser }) {
   const programsQuery = useApiData<ProgramListResponse>("/api/programs");
   const clarificationsQuery = useApiData<ClarificationListResponse>(
     "/api/clarifications",
   );
   const [filter, setFilter] = useState<QueueFilter>("all");
+  const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const programs = programsQuery.data?.programs ?? [];
@@ -36,9 +37,25 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
   );
   const flagged = programs
     .filter(({ verificationStatus }) => verificationStatus !== "verified")
-    .sort((a, b) => b.realityGapScore - a.realityGapScore)
-    .slice(0, QUEUE_LIMIT);
-  const details = useProgramDetails(flagged.map(({ id }) => id));
+    .sort((a, b) => b.realityGapScore - a.realityGapScore);
+  const filteredPrograms = flagged.filter(
+    (program) =>
+      filter === "all" ||
+      (filter === "anomaly" && program.verificationStatus === "anomaly") ||
+      (filter === "needs_review" && program.verificationStatus === "needs_review"),
+  );
+  const currentSlice = paginate(filteredPrograms, page, QUEUE_PAGE_SIZE);
+  const activeSelectedId =
+    selectedId && filteredPrograms.some(({ id }) => id === selectedId)
+      ? selectedId
+      : (currentSlice.items[0]?.id ?? null);
+  const detailIds = Array.from(
+    new Set([
+      ...currentSlice.items.map(({ id }) => id),
+      ...(activeSelectedId ? [activeSelectedId] : []),
+    ]),
+  );
+  const details = useProgramDetails(detailIds);
 
   const error = programsQuery.error ?? clarificationsQuery.error;
   if (error)
@@ -61,20 +78,23 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
       </div>
     );
 
-  const queue: QueueItem[] = flagged.map((program, index) => ({
-    rank: index + 1,
+  const rankById = new Map(flagged.map((program, index) => [program.id, index + 1]));
+  const visiblePageItems: QueueItem[] = currentSlice.items.map((program) => ({
+    rank: rankById.get(program.id) ?? 1,
     program,
     alerts: details[program.id]?.gapAlerts ?? [],
     latest: latestByProgram.get(program.id),
   }));
-  const visible = queue.filter(
-    ({ program }) =>
-      filter === "all" || program.verificationStatus === "anomaly",
-  );
-  const selected =
-    queue.find(({ program }) => program.id === selectedId) ??
-    visible[0] ??
-    null;
+  const selectedProgram =
+    filteredPrograms.find(({ id }) => id === activeSelectedId) ?? null;
+  const selected: QueueItem | null = selectedProgram
+    ? {
+        rank: rankById.get(selectedProgram.id) ?? 1,
+        program: selectedProgram,
+        alerts: details[selectedProgram.id]?.gapAlerts ?? [],
+        latest: latestByProgram.get(selectedProgram.id),
+      }
+    : null;
 
   const cases = [...latestByProgram.values()];
   const decided = cases.filter(
@@ -103,12 +123,18 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
           queueSize: overview.anomalyCount + overview.needsReviewCount,
         }}
       />
-      <section className="page-x flex flex-col gap-9 pt-20 pb-24 lg:flex-row">
+      <section className="page-x flex flex-col gap-9 pt-4 pb-20 lg:flex-row lg:items-start lg:pt-10 lg:pb-24">
         <AuditQueue
-          items={visible}
+          items={visiblePageItems}
+          total={filteredPrograms.length}
+          page={currentSlice.page}
           filter={filter}
           selectedId={selected?.program.id ?? null}
-          onFilter={setFilter}
+          onFilter={(nextFilter) => {
+            setFilter(nextFilter);
+            setPage(1);
+          }}
+          onPageChange={setPage}
           onSelect={setSelectedId}
         />
         <AuditDecisionPanel item={selected} onSaved={reload} />

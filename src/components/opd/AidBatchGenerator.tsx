@@ -7,6 +7,7 @@ import { Field, FIELD_CONTROL } from "@/components/ui/Field";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { QrGalleryDialog } from "@/components/opd/QrGalleryDialog";
 import { requestJson } from "@/lib/api-client";
+import { cleanDisplayName } from "@/lib/format";
 import {
   renderQrCardsFromDistributions,
   resolveClaimOrigin,
@@ -175,7 +176,7 @@ export function AidBatchGenerator({
               Kode klaim unik tanpa mengekspos NIK atau data pribadi penerima.
             </p>
           </div>
-          <div className="flex flex-col gap-8 lg:flex-row">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
             <form
               onSubmit={submit}
               className="flex flex-col gap-[18px] rounded-tl-[90px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-white p-[34px] lg:w-[460px] lg:shrink-0"
@@ -194,7 +195,7 @@ export function AidBatchGenerator({
                     >
                       {aidPrograms.map(({ id, code, title }) => (
                         <option key={id} value={id}>
-                          {code}, {title}
+                          {code}, {cleanDisplayName(title)}
                         </option>
                       ))}
                     </select>

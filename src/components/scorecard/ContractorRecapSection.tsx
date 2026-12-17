@@ -5,7 +5,11 @@ import { useState } from "react";
 import { Pager, paginate } from "@/components/ui/Pager";
 import { Pill } from "@/components/ui/Pill";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { formatRupiahShort, VERIFICATION_STATUS_SHORT_LABELS } from "@/lib/format";
+import {
+  cleanDisplayName,
+  formatRupiahShort,
+  VERIFICATION_STATUS_SHORT_LABELS,
+} from "@/lib/format";
 import type { ContractorScorecardRow } from "@/lib/scorecard";
 
 const PAGE_SIZE = 6;
@@ -56,7 +60,7 @@ export function ContractorRecapSection({
   return (
     <section
       id="pelaksana"
-      className="page-x flex scroll-mt-6 flex-col gap-6 bg-latar py-12 lg:gap-8 lg:py-20"
+      className="page-x flex scroll-mt-6 flex-col gap-6 overflow-x-clip bg-latar py-12 lg:gap-8 lg:py-20"
     >
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="flex max-w-[640px] flex-col gap-2">
@@ -93,15 +97,15 @@ export function ContractorRecapSection({
           {current.items.map((row) => (
             <li
               key={row.contractorName}
-              className="flex flex-col gap-4 rounded-3xl border-[1.5px] border-garis-tegas bg-white p-6"
+              className="lift flex flex-col gap-4 rounded-3xl border-[1.5px] border-garis-tegas bg-white p-6 hover:border-biru-utama/50"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <h3 className="font-serif text-xl leading-[1.25] font-bold text-biru-tua">
-                    {row.contractorName}
+                    {cleanDisplayName(row.contractorName)}
                   </h3>
                   <p className="truncate text-sm text-teks-redup">
-                    {row.agencies.join(", ")}
+                    {row.agencies.map(cleanDisplayName).join(", ")}
                   </p>
                 </div>
               </div>

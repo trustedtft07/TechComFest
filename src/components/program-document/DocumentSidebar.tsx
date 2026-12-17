@@ -4,8 +4,9 @@ import { useState } from "react";
 import { RingChart } from "@/components/ui/RingChart";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { formatDate, formatRupiahShort } from "@/lib/format";
+import { cleanDisplayName, formatDate, formatRupiahShort } from "@/lib/format";
 import { MILESTONE_LABELS } from "@/lib/labels";
+import { resolveProgramPhoto } from "@/lib/program-view";
 import type { ProgramDetailDto } from "@/types";
 
 const COPIED_RESET_MS = 2000;
@@ -39,7 +40,8 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
   return (
     <aside
       data-print-hidden
-      className="flex w-full flex-col gap-5 xl:w-[380px] xl:shrink-0"
+      style={{ animationDelay: "80ms" }}
+      className="animate-fade-up flex w-full flex-col gap-5 xl:w-[380px] xl:shrink-0"
     >
       <div className="flex items-center gap-[18px] rounded-[26px] rounded-tr-[70px] border-[1.5px] border-garis-tegas bg-white p-6">
         <RingChart
@@ -78,10 +80,10 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
           Simpan sebagai PDF untuk mengunduhnya.
         </p>
         <Button
-          variant="light"
+          variant="accent"
           disabled={pdfPhase === "preparing"}
           onClick={saveAsPdf}
-          className="w-full rounded-[14px] bg-kunyit px-5 py-[15px] text-[17px] font-bold text-biru-tua hover:bg-kunyit/90"
+          className="w-full rounded-[14px] px-5 py-[15px] text-[17px] font-bold"
         >
           {pdfPhase === "preparing"
             ? "Menyiapkan lembar..."
@@ -121,12 +123,11 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
             {program.officialUpdates.map(({ id, milestoneStage, photoUrl }) => (
               <li key={id}>
                 <a
-                  href={photoUrl}
+                  href={resolveProgramPhoto(photoUrl, program)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-11 items-center gap-2.5 rounded-xl bg-latar px-3.5 py-3 text-[15px] font-medium text-teks"
+                  className="flex min-h-11 items-center gap-2.5 rounded-xl bg-latar px-3.5 py-3 text-[15px] font-medium text-teks hover:bg-biru-muda"
                 >
-                  <span className="size-2 shrink-0 rounded-full bg-kunyit" />
                   Foto {MILESTONE_LABELS[milestoneStage].toLowerCase()}
                 </a>
               </li>
@@ -194,9 +195,9 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
           Instansi pelaksana
         </p>
         <div className="flex flex-col gap-1 text-[15px] text-teks">
-          <p className="font-bold">{program.agency.name}</p>
+          <p className="font-bold">{cleanDisplayName(program.agency.name)}</p>
           <p className="text-teks-redup">
-            Pelaksana: {program.contractorOrDistributor}
+            Pelaksana: {cleanDisplayName(program.contractorOrDistributor)}
           </p>
         </div>
         <Button

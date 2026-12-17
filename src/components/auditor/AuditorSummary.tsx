@@ -1,6 +1,8 @@
 import { PanelHero } from "@/components/panel/PanelHero";
+import { CountUp } from "@/components/ui/CountUp";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { cn } from "@/lib/cn";
+import { cleanDisplayName } from "@/lib/format";
 
 export type AuditorStats = {
   anomalyCount: number;
@@ -30,7 +32,7 @@ export function AuditorSummary({
     <>
       <PanelHero
         label="Panel Auditor"
-        title={title}
+        title={cleanDisplayName(title)}
         description="Antrean pemeriksaan otomatis, diurutkan dari skor celah realisasi tertinggi. Putuskan, lalu keputusanmu tercatat di jejak audit publik."
         aside={
           <dl className="grid w-full grid-cols-3 gap-2 font-bold text-white sm:flex sm:w-auto sm:gap-0">
@@ -60,7 +62,7 @@ export function AuditorSummary({
                     accent && "text-kunyit",
                   )}
                 >
-                  {value}
+                  <CountUp value={value} />
                 </dd>
                 <dt className="text-sm font-semibold sm:text-[17px]">{label}</dt>
               </div>
@@ -76,15 +78,15 @@ export function AuditorSummary({
               {stats.decidedCount}/{stats.caseCount}
             </dd>
             <dt className="font-serif text-base font-bold text-biru-tua lg:text-lg">
-              Antrean sudah diputuskan
+              Klarifikasi sudah diputuskan
             </dt>
             <p className="text-[15px] font-semibold text-bata">
-              {stats.pendingCount} kasus menunggu
+              {stats.pendingCount} klarifikasi menunggu
             </p>
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-garis-tegas bg-white p-4 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-garis lg:p-8 lg:first:border-l-0">
             <dd className="font-serif text-[32px] leading-none tabular-nums lg:text-[52px] font-bold text-bata">
-              {stats.anomalyCount}
+              <CountUp value={stats.anomalyCount} />
             </dd>
             <dt className="font-serif text-base font-bold text-biru-tua lg:text-lg">
               Anomali aktif

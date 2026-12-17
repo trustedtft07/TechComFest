@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import type { ReactNode } from "react";
-import { DatasetBar, DatasetStrip } from "@/components/layout/DatasetBar";
 import { RoleBand, RoleSwitcher } from "@/components/layout/RoleSwitcher";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -24,10 +23,7 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "SaksiDana | Transparansi Anggaran dan Verifikasi Wujud Nyata",
-    template: "%s | SaksiDana",
-  },
+  title: "SaksiDana",
   description:
     "Platform pemantauan kesesuaian anggaran pemerintah terhadap infrastruktur dan bantuan fisik masyarakat.",
 };
@@ -40,9 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="min-h-screen antialiased">
         <ToastProvider>
-          <DatasetBar />
           <SiteHeader />
-          <DatasetStrip />
           <RoleBand />
           <main>{children}</main>
           <SiteFooter />

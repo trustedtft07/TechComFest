@@ -44,9 +44,6 @@ export const PROGRAM_DETAIL_INCLUDE = {
     orderBy: { createdAt: "desc" },
   },
   citizenVerifications: {
-    include: {
-      user: { select: { name: true } },
-    },
     orderBy: { createdAt: "desc" },
   },
   aidDistributions: {
@@ -246,7 +243,7 @@ export function mapProgramToDetail(row: ProgramDetailRow): ProgramDetailDto {
       distanceMeters: v.distanceMeters,
       isWithinRadius: v.isWithinRadius,
       isSimulatedLocation: v.isSimulatedLocation,
-      reporterName: v.user.name,
+      reporterName: "Warga setempat (anonim)",
       createdAt: v.createdAt.toISOString(),
     })),
     aidDistributions: row.aidDistributions.map((a) => ({

@@ -5,7 +5,7 @@ import { Pager, paginate } from "@/components/ui/Pager";
 import { Pill } from "@/components/ui/Pill";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { cn } from "@/lib/cn";
-import { formatRupiahShort } from "@/lib/format";
+import { cleanDisplayName, formatRupiahShort } from "@/lib/format";
 import type { ProgramSummaryDto } from "@/types";
 
 const PAGE_SIZE = 5;
@@ -30,12 +30,28 @@ type OpdProgramTableProps = {
   onClarify: (programId: string) => void;
 };
 
-function StatusPill({ program }: { program: ProgramSummaryDto }) {
+function StatusPill({
+  program,
+  needsAnswer,
+}: {
+  program: ProgramSummaryDto;
+  needsAnswer: boolean;
+}) {
   const score = Math.round(program.realityGapScore);
-  if (program.verificationStatus === "anomaly")
-    return <Pill tone="bata">Skor {score}, wajib klarifikasi</Pill>;
-  if (program.verificationStatus === "needs_review")
-    return <Pill tone="kunyit">Skor {score}, perlu dicek</Pill>;
+  if (program.verificationStatus === "anomaly") {
+    return (
+      <Pill tone="bata">
+        Skor {score}, {needsAnswer ? "wajib klarifikasi" : "menunggu auditor"}
+      </Pill>
+    );
+  }
+  if (program.verificationStatus === "needs_review") {
+    return (
+      <Pill tone="kunyit">
+        Skor {score}, {needsAnswer ? "perlu klarifikasi" : "menunggu auditor"}
+      </Pill>
+    );
+  }
   return <Pill tone="outline">Skor {score}, sesuai target</Pill>;
 }
 
@@ -64,7 +80,7 @@ export function OpdProgramTable({
             Program yang kamu kelola
           </h2>
           <p className="text-[17px] text-teks-redup">
-            Urut dari skor celah tertinggi. Dataset Simulasi.
+            Urut dari skor celah tertinggi.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -78,10 +94,10 @@ export function OpdProgramTable({
                 setPage(1);
               }}
               className={cn(
-                "rounded-xl border-[1.5px] px-5 py-[11px] text-base font-semibold",
+                "rounded-xl border-[1.5px] px-5 py-[11px] text-base font-semibold transition-colors duration-150",
                 filter === value
                   ? "border-biru-utama bg-biru-utama text-white"
-                  : "border-garis-tegas bg-white text-biru-tua",
+                  : "border-garis-tegas bg-white text-biru-tua hover:border-biru-utama",
               )}
             >
               {label}
@@ -122,11 +138,11 @@ export function OpdProgramTable({
               <div
                 key={program.id}
                 role="row"
-                className={cn(ROW_GRID, "border-t border-garis py-[18px]")}
+                className={cn(ROW_GRID, "border-t border-garis py-[18px] transition-colors duration-150 hover:bg-latar/70")}
               >
                 <span role="cell" className="flex flex-col gap-1 pr-4">
                   <span className="text-[19px] leading-[1.3] font-bold text-teks">
-                    {program.title}
+                    {cleanDisplayName(program.title)}
                   </span>
                   <span className="text-[15px] font-medium text-teks-redup">
                     {program.code}
@@ -146,13 +162,13 @@ export function OpdProgramTable({
                   </span>
                   <ProgressBar
                     value={program.officialProgressPct}
-                    label={`Progres fisik ${program.title}`}
+                    label={`Progres fisik ${cleanDisplayName(program.title)}`}
                     trackClass="bg-biru-muda"
                     className="w-[110px]"
                   />
                 </span>
                 <span role="cell">
-                  <StatusPill program={program} />
+                  <StatusPill program={program} needsAnswer={needsAnswer} />
                 </span>
                 <span
                   role="cell"

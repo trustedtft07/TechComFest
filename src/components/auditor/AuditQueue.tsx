@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Pager, paginate } from "@/components/ui/Pager";
+import { Pager } from "@/components/ui/Pager";
 import { Pill } from "@/components/ui/Pill";
 import { cn } from "@/lib/cn";
-import { formatDate, formatRupiahShort } from "@/lib/format";
+import { cleanDisplayName, formatDate, formatRupiahShort } from "@/lib/format";
 import { AUDITOR_DECISION_LABELS, GAP_RULE_SHORT_LABELS } from "@/lib/labels";
 import type {
   ClarificationQueueItemDto,
@@ -13,13 +12,14 @@ import type {
   ProgramSummaryDto,
 } from "@/types";
 
-const PAGE_SIZE = 5;
+export const QUEUE_PAGE_SIZE = 5;
 
-export type QueueFilter = "all" | "anomaly";
+export type QueueFilter = "all" | "anomaly" | "needs_review";
 
 const FILTERS: { value: QueueFilter; label: string }[] = [
   { value: "all", label: "Semua" },
   { value: "anomaly", label: "Anomali" },
+  { value: "needs_review", label: "Perlu cek" },
 ];
 
 export type QueueItem = {
@@ -31,9 +31,12 @@ export type QueueItem = {
 
 type AuditQueueProps = {
   items: QueueItem[];
+  total: number;
+  page: number;
   filter: QueueFilter;
   selectedId: string | null;
   onFilter: (filter: QueueFilter) => void;
+  onPageChange: (page: number) => void;
   onSelect: (programId: string) => void;
 };
 
@@ -61,19 +64,19 @@ function QueueCard({
   return (
     <li
       className={cn(
-        "flex flex-col gap-[18px] rounded-3xl bg-white p-7",
+        "flex flex-col gap-[18px] rounded-3xl bg-white p-5 transition-[border-color,box-shadow] duration-200 sm:p-7",
         selected
-          ? "border-[2.5px] border-biru-utama"
-          : "border-[1.5px] border-garis-tegas",
+          ? "border-[2.5px] border-biru-utama shadow-[0_8px_22px_#0f295c12]"
+          : "border-[1.5px] border-garis-tegas hover:border-biru-utama/50",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-serif text-[30px] font-bold text-biru-utama">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="font-serif text-[28px] font-bold tabular-nums text-biru-utama sm:text-[30px]">
             #{rank}
           </span>
           <span className="text-[15px] font-medium text-teks-redup">
-            {program.code} {program.agency.name}
+            {program.code} {cleanDisplayName(program.agency.name)}
           </span>
         </div>
         {program.verificationStatus === "anomaly" ? (
@@ -86,13 +89,13 @@ function QueueCard({
           </Pill>
         )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h3 className="min-w-0 flex-1 font-serif text-[22px] leading-[1.25] font-bold text-biru-tua">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <h3 className="min-w-0 flex-1 font-serif text-[21px] leading-[1.25] font-bold text-biru-tua sm:text-[22px]">
           <Link href={`/programs/${program.id}`} className="hover:text-biru-utama hover:underline">
-            {program.title}
+            {cleanDisplayName(program.title)}
           </Link>
         </h3>
-        <span className="shrink-0 text-[22px] font-extrabold tabular-nums text-biru-utama">
+        <span className="shrink-0 text-[20px] font-extrabold tabular-nums text-biru-utama sm:text-[22px]">
           {formatRupiahShort(program.budgetAllocated)}
         </span>
       </div>
@@ -141,35 +144,32 @@ function QueueCard({
 
 export function AuditQueue({
   items,
+  total,
+  page,
   filter,
   selectedId,
   onFilter,
+  onPageChange,
   onSelect,
 }: AuditQueueProps) {
-  const [page, setPage] = useState(1);
-  const current = paginate(items, page, PAGE_SIZE);
-
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-serif text-[32px] font-bold text-biru-tua">
+        <h2 className="font-serif text-[28px] font-bold text-biru-tua sm:text-[32px]">
           Antrean pemeriksaan
         </h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {FILTERS.map(({ value, label }) => (
             <button
               key={value}
               type="button"
               aria-pressed={filter === value}
-              onClick={() => {
-                onFilter(value);
-                setPage(1);
-              }}
+              onClick={() => onFilter(value)}
               className={cn(
-                "min-h-11 rounded-xl border-[1.5px] px-[18px] py-2 text-[15px] font-semibold",
+                "min-h-11 rounded-xl border-[1.5px] px-4 py-2 text-[15px] font-semibold transition-colors duration-150 sm:px-[18px]",
                 filter === value
                   ? "border-biru-utama bg-biru-utama text-white"
-                  : "border-garis-tegas bg-white text-biru-tua",
+                  : "border-garis-tegas bg-white text-biru-tua hover:border-biru-utama",
               )}
             >
               {label}
@@ -183,7 +183,7 @@ export function AuditQueue({
         </p>
       ) : (
         <ul className="flex flex-col gap-5">
-          {current.items.map((item) => (
+          {items.map((item) => (
             <QueueCard
               key={item.program.id}
               item={item}
@@ -194,11 +194,11 @@ export function AuditQueue({
         </ul>
       )}
       <Pager
-        page={current.page}
-        pageSize={PAGE_SIZE}
-        total={items.length}
+        page={page}
+        pageSize={QUEUE_PAGE_SIZE}
+        total={total}
         noun="kasus"
-        onChange={setPage}
+        onChange={onPageChange}
       />
     </div>
   );

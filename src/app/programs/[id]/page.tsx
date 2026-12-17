@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuditTrail } from "@/components/program-detail/AuditTrail";
 import { EvidenceSection } from "@/components/program-detail/EvidenceSection";
 import { ProgramHero } from "@/components/program-detail/ProgramHero";
 import { ReviewSummary } from "@/components/program-detail/ReviewSummary";
 import { VerificationForm } from "@/components/program-detail/VerificationForm";
+import { Reveal } from "@/components/ui/Reveal";
 import { ApiError, fetchApi } from "@/lib/api";
 import type { ProgramDetailResponse } from "@/types";
 
@@ -21,12 +21,6 @@ async function loadProgram(id: string) {
   }
 }
 
-export async function generateMetadata({ params }: ProgramPageProps): Promise<Metadata> {
-  const { id } = await params;
-  const program = await loadProgram(id);
-  return { title: program.title };
-}
-
 export default async function ProgramPage({ params }: ProgramPageProps) {
   const { id } = await params;
   const program = await loadProgram(id);
@@ -34,12 +28,18 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   return (
     <>
       <ProgramHero program={program} />
-      <ReviewSummary program={program} />
-      <EvidenceSection program={program} />
-      <VerificationForm program={program} />
-      <div className="mt-10">
+      <Reveal>
+        <ReviewSummary program={program} />
+      </Reveal>
+      <Reveal>
+        <EvidenceSection program={program} />
+      </Reveal>
+      <Reveal>
+        <VerificationForm program={program} />
+      </Reveal>
+      <Reveal className="mt-10">
         <AuditTrail program={program} />
-      </div>
+      </Reveal>
     </>
   );
 }

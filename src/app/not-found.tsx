@@ -1,9 +1,6 @@
 import { FileText, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
-import type { Metadata } from "next";
 import { Button } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-
-export const metadata: Metadata = { title: "Halaman tidak ditemukan" };
 
 export default function NotFoundPage() {
   return (

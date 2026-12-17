@@ -6,9 +6,14 @@ const SAFE_PHOTO_PATH_PATTERN =
 export const CLAIM_CODE_PATTERN = /^[A-Z0-9-]{4,64}$/;
 
 const CSV_FORMULA_PREFIX = /^[=+@\t\r]/;
+const DISALLOWED_CONTROL_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
 function noFormulaInjection(value: string): boolean {
   return !CSV_FORMULA_PREFIX.test(value);
+}
+
+function noControlChars(value: string): boolean {
+  return !DISALLOWED_CONTROL_CHARS.test(value);
 }
 
 export const safePhotoUrlSchema = z
@@ -25,6 +30,7 @@ function safeString(min: number, max: number) {
     .trim()
     .min(min)
     .max(max)
+    .refine(noControlChars, "Teks mengandung karakter kontrol yang tidak diizinkan.")
     .refine(noFormulaInjection, "Teks tidak boleh diawali karakter formula (=, +, @).");
 }
 
@@ -157,7 +163,7 @@ export const csvImportRowSchema = z.object({
   title: safeString(5, 160),
   programType: z.enum(["infrastructure", "aid"]),
   category: safeString(2, 60),
-  description: safeString(5, 2000).default("Program impor dataset simulasi"),
+  description: safeString(5, 2000).default("Program hasil impor data"),
   targetSpec: safeString(3, 300),
   targetVolume: z.coerce.number().positive(),
   unitLabel: safeString(1, 30),
