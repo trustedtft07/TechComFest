@@ -2,6 +2,9 @@
 
 Platform pemantauan publik untuk menguji kesesuaian pencairan anggaran daerah terhadap wujud fisik proyek dan penyaluran bantuan sosial di lapangan. Dikembangkan untuk Techcomfest 2027 dengan fokus **SDG 16 (Smart Governance & Public Service)**.
 
+- **Aplikasi Live:** https://saksidana.ahmadandhikaharirie.my.id
+- **Dokumentasi RPL (SRS, UML, ERD, Arsitektur API, Test Plan):** [`docs/README.md`](docs/README.md)
+
 > **Catatan Dataset Simulasi:** Seluruh angka anggaran, foto bukti, nama instansi, kontraktor, dan kode kupon bantuan di aplikasi ini adalah data simulasi untuk demonstrasi, bukan data resmi pemerintah.
 
 ## Masalah dan Pendekatan
@@ -19,7 +22,7 @@ Seluruh instansi juga dirangkum secara terbuka di **Rapor Instansi (`/scorecard`
 - **Framework:** Next.js 16 (App Router, TypeScript) dan React 19
 - **Styling & Aksesibilitas:** Tailwind CSS v4, Radix UI (`Dialog`, `Select`, `Tabs`), Phosphor Icons
 - **Database & ORM:** PostgreSQL + Prisma 6
-- **Peta, Grafik, & Utilitas:** Leaflet + `react-leaflet` (OpenStreetMap), Recharts, `html5-qrcode`, `qrcode`, `papaparse`, Zod
+- **Peta, Grafik, & Utilitas:** Leaflet + `react-leaflet` (CartoDB Positron / OpenStreetMap), Recharts, `html5-qrcode`, `qrcode`, `papaparse`, Zod
 - **Autentikasi & Keamanan:** Session cookie HttpOnly bertanda tangan JWT (`jose`), hashing kata sandi `bcryptjs`, Google OAuth 2.0 PKCE khusus peran warga, rate limiting in-memory per IP, anti-duplikasi foto berbasis SHA-256 file mentah, validasi path upload, serta proteksi CSV Formula Injection saat impor dan ekspor.
 - **Pengujian:** Vitest (`tests/`), ESLint, TypeScript `tsc --noEmit`, dan skrip uji API live (`scripts/verify-live-api.mjs`).
 
@@ -90,6 +93,18 @@ Jika ingin masuk manual melalui form surel dan kata sandi di `/masuk`, gunakan a
 | Auditor (`auditor`) | `auditor@saksidana.simulasi` | Panel Auditor (`/auditor`), antrean prioritas, keputusan klarifikasi, impor massal CSV/JSON |
 
 Contoh berkas impor siap uji tersedia di [`public/samples/program-impor-demo.csv`](public/samples/program-impor-demo.csv) dan [`public/samples/apbd-sirup-pemda-2026.csv`](public/samples/apbd-sirup-pemda-2026.csv).
+
+## Dokumentasi Teknis (RPL)
+
+Dokumentasi perancangan perangkat lunak tersedia di direktori [`docs/`](docs/README.md):
+- [`docs/01-analisis-kebutuhan-srs.md`](docs/01-analisis-kebutuhan-srs.md) — Spesifikasi kebutuhan (SRS), aktor RBAC, dan aturan bisnis
+- [`docs/02-diagram-uml-dan-alur.md`](docs/02-diagram-uml-dan-alur.md) — Use Case, Activity, Sequence, State Diagram, dan Flowchart
+- [`docs/03-perancangan-basis-data-erd.md`](docs/03-perancangan-basis-data-erd.md) — ERD 8 entitas, daftar enum, dan kamus data PostgreSQL
+- [`docs/04-arsitektur-sistem-dan-api.md`](docs/04-arsitektur-sistem-dan-api.md) — Arsitektur sistem, deployment, kontrak REST API, dan keamanan
+- [`docs/05-perancangan-antarmuka-dan-sitemap.md`](docs/05-perancangan-antarmuka-dan-sitemap.md) — Sitemap 12 halaman, wireflow, design tokens, dan aksesibilitas
+- [`docs/06-rencana-pengujian-dan-kualitas.md`](docs/06-rencana-pengujian-dan-kualitas.md) — Strategi uji, 24 kasus uji *Black-Box*, dan mitigasi risiko
+- [`docs/07-manajemen-proyek-dan-sdm.md`](docs/07-manajemen-proyek-dan-sdm.md) — WBS sprint, pembagian tim, dan alur Git
+- [`docs/API-CONTRACT.md`](docs/API-CONTRACT.md) — Ringkasan kontrak payload endpoint REST API
 
 ## Perintah Verifikasi
 
