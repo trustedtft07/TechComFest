@@ -191,8 +191,8 @@
   filter: saturate(0.45) contrast(0.95) brightness(1.04);
 }
 
-.leaflet-container .leaflet-control-attribution {
-  margin: 0 22px 8px 22px;
+.leaflet-container .leaflet-bottom.leaflet-right .leaflet-control-attribution {
+  margin: 0 22px 8px 12px;
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.92);
   padding: 2px 10px;

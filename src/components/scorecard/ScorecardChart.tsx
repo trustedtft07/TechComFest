@@ -72,7 +72,7 @@ function AgencyAxisTick({ x = 0, y = 0, payload, compact }: AxisTickProps) {
   return (
     <g transform={`translate(${Number(x)},${Number(y)})`}>
       <text
-        x={-6}
+        x={0}
         y={0}
         textAnchor="end"
         fill="#173f40"
@@ -80,7 +80,7 @@ function AgencyAxisTick({ x = 0, y = 0, payload, compact }: AxisTickProps) {
         fontWeight={700}
       >
         {lines.map((line, index) => (
-          <tspan key={`${raw}-${index}`} x={-6} dy={index === 0 ? startDy : "1.18em"}>
+          <tspan key={`${raw}-${index}`} x={0} dy={index === 0 ? startDy : "1.18em"}>
             {line}
           </tspan>
         ))}
@@ -153,7 +153,7 @@ export function ScorecardChart({ agencies }: { agencies: RankedAgency[] }) {
           <YAxis
             type="category"
             dataKey="shortName"
-            width={compact ? 118 : 148}
+            width={compact ? 126 : 148}
             interval={0}
             tick={(props) => (
               <AgencyAxisTick
