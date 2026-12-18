@@ -362,6 +362,20 @@ async function run() {
   pass("POST /api/programs/[id]/verifications (Haversine radius)");
 
   await api("/api/auth/demo-switch", { method: "POST", json: { role: "auditor" } });
+  const auditorVerifyForbidden = await api(`/api/programs/${newProgId}/verifications`, {
+    method: "POST",
+    json: {
+      conditionStatus: "poor_quality",
+      comment: "Auditor tidak boleh mengirim laporan atas nama warga.",
+      photoUrl: upload2.body.photoUrl,
+      photoHash: upload2.body.photoHash,
+      latitude: -7.0553,
+      longitude: 110.4352,
+      isSimulatedLocation: true,
+    },
+  });
+  assert.equal(auditorVerifyForbidden.status, 403);
+
   const clarifQueue = await api("/api/clarifications?decision=pending");
   assert.equal(clarifQueue.status, 200);
   assert.ok(clarifQueue.body.clarifications.some((c) => c.id === clarifId));

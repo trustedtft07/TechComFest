@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ClaimStep } from "@/components/claim/ClaimStep";
 import { ClaimHelp, ClaimSummary } from "@/components/claim/ClaimSummary";
+import { DistributionMonitor } from "@/components/claim/DistributionMonitor";
 import { Button } from "@/components/ui/Button";
+import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -17,17 +19,21 @@ import {
   parsePackageItems,
   type ItemMark,
 } from "@/lib/aid-claim";
-import { readApiError, uploadProofPhoto } from "@/lib/api-client";
+import { readApiError, requestJson, uploadProofPhoto } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import {
   cleanDisplayName,
   VERIFICATION_STATUS_SHORT_LABELS,
 } from "@/lib/format";
 import { AID_CLAIM_LABELS, CLAIMER_ROLE_LABELS } from "@/lib/labels";
+import { canActAsCitizen, ROLE_LABELS, ROLE_PANEL_LINK } from "@/lib/navigation";
+import { useSession } from "@/lib/use-session";
 import type {
   AidClaimLookupDto,
   AidClaimStatus,
   AidClaimerRole,
+  ProgramDetailDto,
+  ProgramDetailResponse,
   SampleClaimCodeDto,
   VerificationStatus,
 } from "@/types";
@@ -51,6 +57,7 @@ type ClaimEvaluation = {
 
 type ClaimFlowProps = {
   initialCode?: string;
+  initialProgram?: ProgramDetailDto | null;
 };
 
 const MARK_STYLES: Record<ItemMark, string> = {
@@ -83,8 +90,14 @@ function QrTargetGraphic() {
   );
 }
 
-export function ClaimFlow({ initialCode }: ClaimFlowProps) {
+export function ClaimFlow({ initialCode, initialProgram = null }: ClaimFlowProps) {
   const router = useRouter();
+  const { user, demoModeEnabled } = useSession();
+  const citizenCanSubmit = canActAsCitizen(user);
+  const staffPanel = user && !citizenCanSubmit ? ROLE_PANEL_LINK[user.role] : undefined;
+  const [monitoredProgram, setMonitoredProgram] = useState<ProgramDetailDto | null>(
+    initialProgram,
+  );
   const [codeInput, setCodeInput] = useState(initialCode ?? "");
   const [samples, setSamples] = useState<SampleClaimCodeDto[]>([]);
   const [cameraLoaded, setCameraLoaded] = useState(false);
@@ -144,6 +157,18 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
     }, 350);
   }, []);
 
+  const refreshMonitoredProgram = useCallback(async (programId: string) => {
+    try {
+      const { program } = await requestJson<ProgramDetailResponse>(
+        `/api/programs/${encodeURIComponent(programId)}`,
+        { cache: "no-store" },
+      );
+      setMonitoredProgram(program);
+    } catch {
+      // Pertahankan pantauan terakhir bila sinkronisasi ulang gagal.
+    }
+  }, []);
+
   const lookup = useCallback(
     async (rawCode: string, scrollOnSuccess = false) => {
       const code = extractClaimCode(rawCode);
@@ -155,6 +180,7 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
       try {
         const response = await fetch(
           `/api/aid/claim?code=${encodeURIComponent(code)}`,
+          { cache: "no-store" },
         );
         if (!response.ok) throw new Error(await readApiError(response));
         const { distribution: found } = (await response.json()) as {
@@ -165,6 +191,7 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
         setMarks(
           parsePackageItems(found.expectedPackageSpec).map(() => "intact"),
         );
+        void refreshMonitoredProgram(found.program.id);
         if (found.claimStatus !== "unclaimed") {
           setMessage("Kupon ini sudah pernah dikonfirmasi.");
         }
@@ -180,7 +207,7 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
         setBusy(null);
       }
     },
-    [scrollToChecklist],
+    [refreshMonitoredProgram, scrollToChecklist],
   );
 
   useEffect(() => {
@@ -209,7 +236,7 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!distribution) return;
+    if (!distribution || !citizenCanSubmit) return;
 
     setBusy("submit");
     setMessage(null);
@@ -246,6 +273,7 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
       setEvaluation(nextEval);
       setSubmittedStatus(claimStatus);
       loadSamples();
+      await refreshMonitoredProgram(distribution.program.id);
       const statusLabel = AID_CLAIM_LABELS[claimStatus];
       const cappedNote =
         nextEval &&
@@ -438,7 +466,7 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
                 {message}
               </p>
             )}
-            {samples.length > 0 && (
+            {demoModeEnabled && samples.length > 0 && (
               <div className="flex flex-col gap-2">
                 <p className="text-sm text-teks-redup sm:text-[15px]">
                   Kode contoh untuk demo:
@@ -602,7 +630,21 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
               </ClaimStep>
 
               <ClaimStep number={3} title="Kirim konfirmasi" tone="upcoming" last>
-                {reviewable && (
+                {reviewable && !citizenCanSubmit && user && (
+                  <div className="flex flex-col items-start gap-3 rounded-2xl border border-garis-tegas bg-latar p-5">
+                    <p className="text-base leading-normal text-teks">
+                      Kamu sedang masuk sebagai{" "}
+                      <strong className="font-bold">{ROLE_LABELS[user.role]}</strong>.
+                      Konfirmasi penerimaan bantuan hanya dapat dikirim oleh penerima atau warga.
+                    </p>
+                    {staffPanel && (
+                      <Button href={staffPanel.href} variant="outline" className="bg-white">
+                        Kembali ke {staffPanel.label}
+                      </Button>
+                    )}
+                  </div>
+                )}
+                {reviewable && citizenCanSubmit && (
                   <>
                     <fieldset className="flex flex-col gap-2.5">
                       <legend className="mb-2.5 text-base font-bold text-teks">
@@ -721,6 +763,11 @@ export function ClaimFlow({ initialCode }: ClaimFlowProps) {
         </div>
         <ClaimHelp />
       </section>
+      {monitoredProgram && (
+        <Reveal>
+          <DistributionMonitor program={monitoredProgram} />
+        </Reveal>
+      )}
     </>
   );
 }

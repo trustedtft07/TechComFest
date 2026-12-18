@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuditDecisionPanel } from "@/components/auditor/AuditDecisionPanel";
 import {
@@ -23,6 +24,7 @@ import type {
 } from "@/types";
 
 function AuditorWorkspace({ user }: { user: SessionUser }) {
+  const router = useRouter();
   const programsQuery = useApiData<ProgramListResponse>("/api/programs");
   const clarificationsQuery = useApiData<ClarificationListResponse>(
     "/api/clarifications",
@@ -30,6 +32,7 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
   const [filter, setFilter] = useState<QueueFilter>("all");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detailTick, setDetailTick] = useState(0);
 
   const programs = programsQuery.data?.programs ?? [];
   const latestByProgram = latestClarificationByProgram(
@@ -61,7 +64,7 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
       ...(activeSelectedId ? [activeSelectedId] : []),
     ]),
   );
-  const details = useProgramDetails(detailIds);
+  const details = useProgramDetails(detailIds, detailTick);
 
   const error = programsQuery.error ?? clarificationsQuery.error;
   if (error)
@@ -111,6 +114,8 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
   function reload() {
     programsQuery.reload();
     clarificationsQuery.reload();
+    setDetailTick((value) => value + 1);
+    router.refresh();
   }
 
   return (

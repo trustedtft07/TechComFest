@@ -102,7 +102,7 @@ Seluruh endpoint mengembalikan respons berformat JSON (kecuali `GET /api/uploads
 ### 3.2 Autentikasi dan Sesi
 | Method & Path | Akses | Rate Limit | Fungsi & Respons Utama |
 | :--- | :--- | :--- | :--- |
-| `GET /api/auth/me` | Publik | - | Mengembalikan data sesi pengguna aktif (`user`) serta flag `googleAuthEnabled`. |
+| `GET /api/auth/me` | Publik | - | Mengembalikan data sesi pengguna aktif (`user`), `googleAuthEnabled`, serta `demoModeEnabled`. |
 | `POST /api/auth/login` | Publik | `authLogin` (10/15m per IP) & `authLoginAccount` (10/15m per email) | Memverifikasi `email` & `password`, menetapkan cookie JWT `HttpOnly`, mengembalikan `user`. Error: `401`, `429`. |
 | `POST /api/auth/logout` | Publik | - | Menghapus cookie `saksidana_session` (`maxAge: 0`). |
 | `GET /api/auth/google` | Publik | `googleAuth` (20/10m) | Memulai alur Google OAuth 2.0 PKCE (`S256`), menyimpan cookie `state` + `verifier`, redirect ke Google. |
@@ -117,13 +117,13 @@ Seluruh endpoint mengembalikan respons berformat JSON (kecuali `GET /api/uploads
 | `GET /api/programs/[id]` | Publik | - | Mengambil detail lengkap program: `officialUpdates`, `citizenVerifications`, `aidDistributions` (tersamar), `gapAlerts`, `clarifications`, dan `actualUnitCost`. |
 | `PATCH /api/programs/[id]` | `agency_admin` (milik sendiri), `auditor` | `writeMutation` (45/10m) | Memperbarui data anggaran/progres/jadwal program dan menghitung ulang skor *Reality Gap*. |
 | `POST /api/programs/[id]/updates` | `agency_admin` (milik sendiri), `auditor` | `writeMutation` (45/10m) | Menambahkan dokumentasi progres resmi bertahap (`OfficialUpdate`), memperbarui pencairan & progres program, serta mengevaluasi ulang skor (`201`). |
-| `POST /api/programs/[id]/verifications` | Terautentikasi (semua peran) | `writeMutation` (45/10m) | Menyimpan laporan lapangan warga, menghitung jarak Haversine & `isWithinRadius`, mengecek duplikasi `photoHash` (`409`), lalu mengevaluasi ulang skor (`201`). |
+| `POST /api/programs/[id]/verifications` | `citizen` | `writeMutation` (45/10m) | Menyimpan laporan lapangan warga, menghitung jarak Haversine & `isWithinRadius`, mengecek duplikasi `photoHash` (`409`), lalu mengevaluasi ulang skor (`201`). |
 
 ### 3.4 Bantuan Fisik (QR & Klaim)
 | Method & Path | Akses | Rate Limit | Fungsi & Respons Utama |
 | :--- | :--- | :--- | :--- |
 | `GET /api/aid/claim` | Publik | `aidLookup` (60/10m) | Tanpa `?code`: mengembalikan daftar kode contoh demo & statistik. Dengan `?code=...`: mencari paket bantuan tersamar (`200` / `404`). |
-| `POST /api/aid/claim` | Publik (dengan kode valid) | `aidClaim` (20/10m) | Mencatat konfirmasi penerimaan (`received_intact`, `received_incomplete`, `not_received`), menolak klaim ulang (`409`), dan mengembalikan skor *Reality Gap* terbaru. |
+| `POST /api/aid/claim` | Tamu (kode valid) atau `citizen` | `aidClaim` (20/10m) | Mencatat konfirmasi penerimaan (`received_intact`, `received_incomplete`, `not_received`), menolak klaim ulang (`409`), dan mengembalikan skor *Reality Gap* terbaru. |
 | `POST /api/aid/batch` | `agency_admin` (milik sendiri), `auditor` | `writeMutation` (45/10m) | Membuat batch kode/QR bantuan unik untuk program bertipe `aid` (`201`). |
 
 ### 3.5 Klarifikasi, Impor Massal, dan Unggahan Foto

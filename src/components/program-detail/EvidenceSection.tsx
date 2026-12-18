@@ -1,6 +1,6 @@
+import { CitizenReportPrompt } from "@/components/program-detail/CitizenActionSlot";
 import { CitizenReportList } from "@/components/program-detail/CitizenReportList";
 import { EvidenceTimeline } from "@/components/program-detail/EvidenceTimeline";
-import { Button } from "@/components/ui/Button";
 import type { ProgramDetailDto } from "@/types";
 
 export function EvidenceSection({ program }: { program: ProgramDetailDto }) {
@@ -26,17 +26,9 @@ export function EvidenceSection({ program }: { program: ProgramDetailDto }) {
           <h3 className="font-serif text-[22px] font-bold text-biru-tua">
             Laporan warga di lokasi
           </h3>
-          <p className="text-[15px] text-teks-redup">
-            {reports.length > 0
-              ? `${reports.length} laporan dari warga sekitar, terverifikasi GPS. Mau melapor sendiri? Pakai form verifikasi di bawah.`
-              : "Belum ada laporan warga untuk program ini. Kamu bisa jadi yang pertama lewat form verifikasi di bawah."}
-          </p>
-          {reports.length > 0 ? (
+          <CitizenReportPrompt count={reports.length} />
+          {reports.length > 0 && (
             <CitizenReportList reports={reports} program={program} />
-          ) : (
-            <Button href="#verifikasi" className="mt-5 self-start">
-              Kirim laporan pertama
-            </Button>
           )}
         </div>
       </div>

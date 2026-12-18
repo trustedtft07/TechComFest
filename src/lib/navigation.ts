@@ -1,4 +1,4 @@
-import type { UserRole } from "@/types";
+import type { SessionUser, UserRole } from "@/types";
 
 export const NAV_ITEMS = [
   { href: "/", label: "Beranda" },
@@ -13,7 +13,7 @@ export const DRAWER_ITEMS = [
   { href: "/panduan", label: "Panduan" },
 ] as const;
 
-export const PANEL_ITEMS = [
+const PANEL_ITEMS = [
   { href: "/opd", label: "Panel OPD" },
   { href: "/auditor", label: "Panel Auditor" },
 ] as const;
@@ -23,6 +23,12 @@ export const FOOTER_EXTRA_ITEMS = [
   { href: "/panduan", label: "Panduan" },
   ...PANEL_ITEMS,
 ] as const;
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  citizen: "Warga",
+  agency_admin: "Admin OPD",
+  auditor: "Auditor",
+};
 
 export const ROLE_PANEL_LINK: Partial<
   Record<UserRole, { href: string; label: string }>
@@ -36,6 +42,10 @@ export const ROLE_HOME: Record<UserRole, string> = {
   agency_admin: "/opd",
   auditor: "/auditor",
 };
+
+export function canActAsCitizen(user: SessionUser | null | undefined): boolean {
+  return !user || user.role === "citizen";
+}
 
 export function sanitizeNextPath(next: string | undefined): string | null {
   if (!next) return null;

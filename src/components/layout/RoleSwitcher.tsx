@@ -13,14 +13,14 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { requestJson } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
-import { ROLE_HOME } from "@/lib/navigation";
+import { ROLE_HOME, ROLE_LABELS } from "@/lib/navigation";
 import { useSession } from "@/lib/use-session";
 import type { UserRole } from "@/types";
 
 const ROLES = [
-  { role: "citizen", label: "Warga", Icon: User },
-  { role: "agency_admin", label: "Admin OPD", Icon: Buildings },
-  { role: "auditor", label: "Auditor", Icon: Gavel },
+  { role: "citizen", label: ROLE_LABELS.citizen, Icon: User },
+  { role: "agency_admin", label: ROLE_LABELS.agency_admin, Icon: Buildings },
+  { role: "auditor", label: ROLE_LABELS.auditor, Icon: Gavel },
 ] as const;
 
 const ROLE_NOTES: Record<UserRole, string> = {
@@ -31,12 +31,12 @@ const ROLE_NOTES: Record<UserRole, string> = {
 
 function useRoleSwitch() {
   const pathname = usePathname();
-  const { user } = useSession(pathname);
+  const { user, demoModeEnabled } = useSession(pathname);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
 
-  const activeRole: UserRole = user?.role ?? "citizen";
-  const activeOption = ROLES.find(({ role }) => role === activeRole) ?? ROLES[0];
+  const activeRole: UserRole | null = user?.role ?? null;
+  const activeOption = ROLES.find(({ role }) => role === activeRole);
 
   async function switchTo(role: UserRole) {
     if (busy) return;
@@ -63,19 +63,21 @@ function useRoleSwitch() {
   }
 
   return {
-    ready: user !== undefined,
+    visible: user !== undefined && demoModeEnabled,
     activeRole,
-    activeLabel: activeOption.label,
-    ActiveIcon: activeOption.Icon,
+    activeLabel: activeOption?.label ?? "Tamu",
+    ActiveIcon: activeOption?.Icon ?? User,
     busy,
     switchTo,
   };
 }
 
 export function RoleBand() {
-  const { activeRole, activeLabel, busy, switchTo } = useRoleSwitch();
+  const { visible, activeRole, activeLabel, busy, switchTo } = useRoleSwitch();
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<UserRole>(activeRole);
+  const [draft, setDraft] = useState<UserRole>(activeRole ?? "citizen");
+
+  if (!visible) return null;
 
   return (
     <div className="page-x flex items-center justify-between gap-3 bg-biru-muda py-2.5 text-sm text-teks-redup lg:hidden print:hidden">
@@ -84,7 +86,7 @@ export function RoleBand() {
         open={open}
         onOpenChange={(next) => {
           setOpen(next);
-          if (next) setDraft(activeRole);
+          if (next) setDraft(activeRole ?? "citizen");
         }}
       >
         <Dialog.Trigger className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-garis-tegas bg-white px-4 font-bold text-biru-tua">
@@ -164,11 +166,11 @@ export function RoleBand() {
 }
 
 export function RoleSwitcher() {
-  const { ready, activeRole, activeLabel, ActiveIcon, busy, switchTo } =
+  const { visible, activeRole, activeLabel, ActiveIcon, busy, switchTo } =
     useRoleSwitch();
   const [open, setOpen] = useState(false);
 
-  if (!ready) return null;
+  if (!visible) return null;
 
   if (!open) {
     return (

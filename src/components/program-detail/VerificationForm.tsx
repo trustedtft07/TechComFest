@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { formatCoordinates } from "@/lib/format";
+import { formatCoordinates, VERIFICATION_STATUS_SHORT_LABELS } from "@/lib/format";
 import { checkProjectRadius } from "@/lib/geo";
 import { requestJson, uploadProofPhoto } from "@/lib/api-client";
+import { canActAsCitizen } from "@/lib/navigation";
 import { useSession } from "@/lib/use-session";
 import { CONDITION_LABELS } from "@/lib/labels";
-import type { ConditionStatus, ProgramDetailDto } from "@/types";
+import type { ConditionStatus, ProgramDetailDto, VerificationStatus } from "@/types";
 import { useToast } from "@/components/ui/Toast";
 import { MapPinSimple } from "@phosphor-icons/react";
 import { DeviceIssue } from "@/components/ui/DeviceIssue";
@@ -27,13 +28,14 @@ const CONDITIONS = Object.keys(CONDITION_LABELS) as ConditionStatus[];
 
 export function VerificationForm({ program }: { program: ProgramDetailDto }) {
   const router = useRouter();
-  const { user } = useSession();
+  const { user, demoModeEnabled } = useSession();
   const [condition, setCondition] = useState<ConditionStatus | null>(null);
   const [location, setLocation] = useState<Location | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [comment, setComment] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [evaluation, setEvaluation] = useState<{ score: number; status: VerificationStatus } | null>(null);
   const [gpsDenied, setGpsDenied] = useState(false);
   const [message, setMessageState] = useState<string | null>(null);
   const toast = useToast();
@@ -97,7 +99,9 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
     if (!condition) return setMessage("Pilih kondisi proyek yang kamu lihat.");
     if (!location)
       return setMessage(
-        "Ambil lokasi GPS atau pilih titik uji lokasi terlebih dulu.",
+        demoModeEnabled
+          ? "Ambil lokasi GPS atau pilih titik uji lokasi terlebih dulu."
+          : "Ambil lokasi GPS terlebih dulu.",
       );
     if (!photo) return setMessage("Unggah foto lapangan sebagai bukti.");
     if (comment.trim().length < 5)
@@ -110,7 +114,9 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
         photo,
         `${new Date().toLocaleString("id-ID")} | ${formatCoordinates(location.latitude, location.longitude)} | ${program.code}`,
       );
-      await requestJson(`/api/programs/${program.id}/verifications`, {
+      const payload = await requestJson<{
+        evaluation?: { score: number; status: VerificationStatus };
+      }>(`/api/programs/${program.id}/verifications`, {
         method: "POST",
         json: {
           conditionStatus: condition,
@@ -123,11 +129,15 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
         },
       });
 
+      const nextEval = payload.evaluation ?? null;
+      setEvaluation(nextEval);
       setStatus("done");
       toast({
         tone: "success",
         title: "Verifikasi terkirim",
-        text: "Laporanmu masuk dan ikut dihitung ke skor celah.",
+        text: nextEval
+          ? `Laporanmu tercatat. Skor celah kini ${Math.round(nextEval.score)}/100 (${VERIFICATION_STATUS_SHORT_LABELS[nextEval.status]}).`
+          : "Laporanmu masuk dan ikut dihitung ke skor celah.",
         actionLabel: "Lihat laporan",
         href: "#laporan-warga",
       });
@@ -141,6 +151,8 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
       );
     }
   }
+
+  if (!canActAsCitizen(user)) return null;
 
   return (
     <section id="verifikasi" className="page-x scroll-mt-28 border-t border-garis pt-14 pb-16 lg:pt-24 lg:pb-28">
@@ -205,7 +217,9 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
                   ? `${formatCoordinates(location.latitude, location.longitude)}. Jarak ${location.distanceMeters} m, ${
                       location.isWithinRadius ? "dalam" : "di luar"
                     } radius proyek`
-                  : "Belum ada lokasi. Ambil GPS atau pilih titik uji lokasi."}
+                  : demoModeEnabled
+                    ? "Belum ada lokasi. Ambil GPS atau pilih titik uji lokasi."
+                    : "Belum ada lokasi. Ambil lokasi GPS perangkat."}
               </span>
             </div>
             {gpsDenied && (
@@ -224,15 +238,17 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
                 <Button onClick={readDeviceLocation} className="gap-2">
                   Coba lagi
                 </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setGpsDenied(false);
-                    applyLocation(program.latitude, program.longitude, true);
-                  }}
-                >
-                  Gunakan titik uji lokasi
-                </Button>
+                {demoModeEnabled && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setGpsDenied(false);
+                      applyLocation(program.latitude, program.longitude, true);
+                    }}
+                  >
+                    Gunakan titik uji lokasi
+                  </Button>
+                )}
               </DeviceIssue>
             )}
             <div className="flex flex-wrap gap-2">
@@ -243,28 +259,32 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
               >
                 Ambil lokasi GPS
               </Button>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  applyLocation(program.latitude, program.longitude, true)
-                }
-                className="px-4 py-2 text-sm"
-              >
-                Uji di lokasi proyek
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  applyLocation(
-                    program.latitude + outsideRadiusOffsetDeg,
-                    program.longitude,
-                    true,
-                  )
-                }
-                className="px-4 py-2 text-sm"
-              >
-                Uji di luar radius
-              </Button>
+              {demoModeEnabled && (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      applyLocation(program.latitude, program.longitude, true)
+                    }
+                    className="px-4 py-2 text-sm"
+                  >
+                    Uji di lokasi proyek
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      applyLocation(
+                        program.latitude + outsideRadiusOffsetDeg,
+                        program.longitude,
+                        true,
+                      )
+                    }
+                    className="px-4 py-2 text-sm"
+                  >
+                    Uji di luar radius
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -332,13 +352,15 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
               role="status"
               className="rounded-xl bg-white px-4 py-3.5 text-[15px] font-semibold text-biru-utama"
             >
-              Terima kasih. Verifikasimu sudah tercatat dan skor program
-              diperbarui.
+              Terima kasih. Verifikasimu sudah tercatat
+              {evaluation
+                ? ` dan skor celah kini ${Math.round(evaluation.score)} / 100 (${VERIFICATION_STATUS_SHORT_LABELS[evaluation.status]}).`
+                : " dan skor program diperbarui."}
             </p>
           ) : (
             <Button
               type="submit"
-              disabled={status === "sending" || user === null}
+              disabled={status === "sending" || !user}
               className="w-full text-base"
             >
               {status === "sending" ? "Mengirim..." : "Kirim verifikasi"}

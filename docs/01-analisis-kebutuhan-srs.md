@@ -51,8 +51,8 @@ SaksiDana dirancang untuk:
 | :--- | :---: | :---: | :---: | :---: |
 | Lihat Beranda, Jelajah Peta, Detail Program, Dokumen, Rapor, Panduan | Ya | Ya | Ya | Ya |
 | Cek status kode bantuan (`GET /api/aid/claim`) | Ya | Ya | Ya | Ya |
-| Klaim / konfirmasi penerimaan paket bantuan (`POST /api/aid/claim`) | Ya (dengan kode unik) | Ya | Ya | Ya |
-| Kirim verifikasi lapangan GPS + foto (`POST /api/programs/:id/verifications`) | Tidak | Ya | Ya | Ya |
+| Klaim / konfirmasi penerimaan paket bantuan (`POST /api/aid/claim`) | Ya (dengan kode unik) | Ya | Tidak | Tidak |
+| Kirim verifikasi lapangan GPS + foto (`POST /api/programs/:id/verifications`) | Tidak | Ya | Tidak | Tidak |
 | Unggah file foto bukti (`POST /api/uploads`) | Tidak (kecuali lewat alur klaim ber-token/kode) | Ya | Ya | Ya |
 | Tambah program baru (`POST /api/programs`) | Tidak | Tidak | Ya (instansi sendiri) | Ya (semua instansi) |
 | Ubah data program / unggah progres resmi (`PATCH /api/programs/:id`, `POST /api/programs/:id/updates`) | Tidak | Tidak | Ya (instansi sendiri) | Ya |

@@ -19,7 +19,7 @@ flowchart TD
         Score["/scorecard — Rapor Instansi\nPodium #1-#3, grafik Recharts, tabel rekam jejak OPD"]
         Docs["/dokumen — Direktori Dokumen Program\nDaftar arsip ringkas seluruh program"]
         Guide["/panduan — Panduan Penggunaan\nPenjelasan 6 aturan deteksi & alur verifikasi"]
-        Login["/masuk — Autentikasi\nGoogle OAuth warga, form OPD/Auditor, Mode Demo"]
+        Login["/masuk — Autentikasi\nTab Warga (Google OAuth) & Instansi/Auditor, Mode Demo"]
     end
 
     subgraph PanelOPD["Area Instansi (Role: agency_admin / auditor)"]
@@ -54,7 +54,7 @@ flowchart TD
   - Saat belum login atau login sebagai `citizen`: menampilkan 4 tautan utama (`Beranda`, `Jelajah & Peta`, `Klaim Bantuan`, `Rapor Instansi`) dan tombol `Masuk` / status akun agar navigasi publik tetap bersih.
   - Saat login sebagai `agency_admin` atau `auditor`: secara dinamis menampilkan tautan `Panel OPD` atau `Panel Auditor` di baris header yang sama (tetap satu baris di lebar `1024px` hingga `1440px`).
 - **Navigasi Mobile (`< 1024px`):**
-  - Menggunakan tombol menu yang membuka *side drawer* parsial (tidak menutup penuh layar dengan lapisan berat), dapat ditutup lewat klik luar atau tombol `Escape`, dan otomatis menutup saat tautan navigasi diklik.
+  - Menggunakan tombol menu yang membuka *side drawer* parsial (tidak menutup penuh layar dengan lapisan berat), menampilkan tautan panel hanya sesuai peran yang aktif (`Panel OPD` untuk `agency_admin`, `Panel Auditor` untuk `auditor`), dapat ditutup lewat klik luar atau tombol `Escape`, dan otomatis menutup saat tautan navigasi diklik.
 - **Footer:**
   - Memuat kolom `Halaman` (tautan publik) dan kolom `Panel & Lainnya` (`Dokumen Program`, `Panduan`, `Panel OPD`, `Panel Auditor`). Jika pengguna belum memiliki peran yang sesuai saat membuka `/opd` atau `/auditor`, komponen `RoleGate` mengarahkan dengan aman ke `/masuk`.
 

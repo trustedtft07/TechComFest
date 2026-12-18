@@ -14,21 +14,41 @@ export function notifySessionChanged() {
 type SessionState = {
   user: SessionUser | null | undefined;
   googleAuthEnabled: boolean;
+  demoModeEnabled: boolean;
 };
 
 export function useSession(refreshKey?: string): SessionState & { refresh: () => void } {
-  const [state, setState] = useState<SessionState>({ user: undefined, googleAuthEnabled: false });
+  const [state, setState] = useState<SessionState>({
+    user: undefined,
+    googleAuthEnabled: false,
+    demoModeEnabled: false,
+  });
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let active = true;
     fetch("/api/auth/me", { cache: "no-store" })
-      .then((response) => response.json() as Promise<{ user: SessionUser | null; googleAuthEnabled: boolean }>)
-      .then(({ user, googleAuthEnabled }) => {
-        if (active) setState({ user, googleAuthEnabled });
+      .then(
+        (response) =>
+          response.json() as Promise<{
+            user: SessionUser | null;
+            googleAuthEnabled: boolean;
+            demoModeEnabled?: boolean;
+          }>
+      )
+      .then(({ user, googleAuthEnabled, demoModeEnabled }) => {
+        if (active) {
+          setState({
+            user,
+            googleAuthEnabled,
+            demoModeEnabled: demoModeEnabled ?? true,
+          });
+        }
       })
       .catch(() => {
-        if (active) setState({ user: null, googleAuthEnabled: false });
+        if (active) {
+          setState({ user: null, googleAuthEnabled: false, demoModeEnabled: false });
+        }
       });
 
     return () => {

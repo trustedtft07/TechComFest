@@ -25,7 +25,7 @@ Panduan cepat 19 endpoint backend untuk Anggota 2 (Portal Publik, Peta, Aksi War
 | Method | Endpoint | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Publik | Cek status server & koneksi PostgreSQL (`{ ok, service, database, timestamp }`). |
-| `GET` | `/api/auth/me` | Publik | Mengembalikan `{ user: SessionUser \| null, googleAuthEnabled: boolean }` dari cookie JWT HttpOnly. |
+| `GET` | `/api/auth/me` | Publik | Mengembalikan `{ user: SessionUser \| null, googleAuthEnabled: boolean, demoModeEnabled: boolean }` dari cookie JWT HttpOnly. |
 | `GET` | `/api/auth/google` | Publik | Mulai login Google OAuth 2.0 **khusus peran `citizen`** (opsional `?next=/path` lokal). Jika gagal/ditolak, redirect kembali dengan `?authError=...`. |
 | `GET` | `/api/auth/google/callback` | Callback Google | Redirect URI OAuth dari Google (didaftarkan di Google Cloud Console). |
 | `POST` | `/api/auth/demo-switch` | Publik | 1-klik pindah peran demo untuk juri. Body: `{ "role": "citizen" \| "agency_admin" \| "auditor" }`. |
@@ -47,9 +47,9 @@ Catatan tombol Login Google di UI: tampilkan tombol `<a href="/api/auth/google?n
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/uploads` | Login atau `claimCode` valid | `multipart/form-data` dengan field `file` (JPG/PNG/WebP maks 3 MB, cek magic bytes + tolak duplikat `SHA-256`), plus opsional `claimCode` bila penerima belum login. Mengembalikan `{ photoUrl, photoHash, sizeBytes }`. |
 | `GET` | `/api/uploads/[filename]` | Publik | Menyajikan foto bukti yang tersimpan di volume server. |
-| `POST` | `/api/programs/[id]/verifications` | Login | Kirim verifikasi lapangan warga (`conditionStatus`, `comment`, `photoUrl`, `photoHash`, `latitude`, `longitude`, `isSimulatedLocation`). Menghitung jarak Haversine & memperbarui skor *Reality Gap*. |
+| `POST` | `/api/programs/[id]/verifications` | `citizen` | Kirim verifikasi lapangan warga (`conditionStatus`, `comment`, `photoUrl`, `photoHash`, `latitude`, `longitude`, `isSimulatedLocation`). Menghitung jarak Haversine & memperbarui skor *Reality Gap*. |
 | `GET` | `/api/aid/claim` | Publik | Tanpa query: mengembalikan 5 sampel `claimCode` demo yang belum diklaim. Dengan `?code=SKD-...`: mengembalikan info paket dan status klaimnya. |
-| `POST` | `/api/aid/claim` | Publik (dengan kode unik) | Konfirmasi penerimaan bantuan (`claimCode`, `claimStatus`, `qualityNote?`, `proofPhotoUrl?`, `proofPhotoHash?`, `claimedByRole`). Menolak klaim ganda (`409`) dan memperbarui skor *Reality Gap*. |
+| `POST` | `/api/aid/claim` | Tamu (kode unik) atau `citizen` | Konfirmasi penerimaan bantuan (`claimCode`, `claimStatus`, `qualityNote?`, `proofPhotoUrl?`, `proofPhotoHash?`, `claimedByRole`). Menolak klaim ganda (`409`) dan memperbarui skor *Reality Gap*. |
 
 ### 4. Panel OPD & Panel Auditor
 | Method | Endpoint | Akses | Keterangan |

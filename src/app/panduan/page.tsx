@@ -46,7 +46,7 @@ const TILE_COLUMNS = [
       title: "Pindai QR dan klaim",
       note: "Cocokkan isi paket",
       href: "#pindai-qr",
-      tone: "bg-kunyit text-biru-tua rounded-3xl rounded-bl-[56px] sm:rounded-bl-[72px]",
+      tone: "bg-kunyit text-biru-tua rounded-3xl rounded-bl-[44px] sm:rounded-bl-[56px]",
       chip: "bg-white/35",
     },
     {
@@ -54,7 +54,7 @@ const TILE_COLUMNS = [
       title: "Arti skor celah",
       note: "Tiga status program",
       href: "#skor",
-      tone: "bg-biru-tua text-white rounded-3xl rounded-br-[56px] sm:rounded-br-[72px]",
+      tone: "bg-biru-tua text-white rounded-3xl rounded-br-[44px] sm:rounded-br-[56px]",
       chip: "bg-white/15",
     },
   ],

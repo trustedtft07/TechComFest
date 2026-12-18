@@ -532,7 +532,7 @@ export function DocumentBrowser({
         </div>
         <div
           style={{ animationDelay: "100ms" }}
-          className="animate-pop flex w-full max-w-[460px] flex-col gap-3 rounded-tl-[28px] rounded-tr-[90px] rounded-b-[28px] bg-white p-6"
+          className="animate-pop flex w-full max-w-[460px] flex-col gap-3 rounded-tl-[28px] rounded-tr-[64px] rounded-b-[28px] bg-white p-6"
         >
           <h2 className="font-serif text-xl font-bold text-biru-tua">
             Cari dokumen
@@ -652,7 +652,7 @@ export function DocumentBrowser({
               ))}
             </fieldset>
           </div>
-          <div className="flex flex-col gap-3 rounded-3xl rounded-tr-[64px] bg-biru-tua p-5 text-white">
+          <div className="flex flex-col gap-3 rounded-3xl rounded-tr-[56px] bg-biru-tua p-6 text-white">
             <h2 className="font-serif text-lg font-bold">Cara membaca skor</h2>
             <ul className="flex flex-col gap-2.5">
               {SCORE_LEGEND.map(({ range, name, note, tone }) => (
@@ -673,7 +673,7 @@ export function DocumentBrowser({
               ))}
             </ul>
           </div>
-          <div className="flex flex-col gap-3 rounded-tl-[28px] rounded-tr-[28px] rounded-b-[28px] bg-kunyit p-5 lg:rounded-tr-[80px]">
+          <div className="flex flex-col gap-3 rounded-tl-[28px] rounded-tr-[28px] rounded-b-[28px] bg-kunyit p-6 lg:rounded-tr-[64px]">
             <h2 className="font-serif text-lg font-bold text-biru-tua">
               Belum paham isi dokumen?
             </h2>

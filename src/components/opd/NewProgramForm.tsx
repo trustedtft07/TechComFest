@@ -780,7 +780,7 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
 
           <aside
             className={cn(
-              "flex-col gap-3 rounded-tl-[80px] rounded-tr-[28px] rounded-b-[28px] border-[1.5px] border-garis bg-white p-6 lg:flex",
+              "flex-col gap-3 rounded-tl-[56px] rounded-tr-[28px] rounded-b-[28px] border-[1.5px] border-garis bg-white p-6 lg:flex",
               mobileStep === 3 ? "flex" : "hidden",
             )}
           >

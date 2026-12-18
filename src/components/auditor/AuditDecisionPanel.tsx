@@ -230,7 +230,7 @@ export function AuditDecisionPanel({
   onSelectProgram?: (programId: string) => void;
 }) {
   return (
-    <aside className="flex flex-col gap-5 rounded-tl-[28px] rounded-tr-[100px] rounded-br-[28px] rounded-bl-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-[34px] lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:w-[470px] lg:shrink-0 lg:self-start lg:overflow-y-auto">
+    <aside className="flex flex-col gap-5 rounded-tl-[28px] rounded-tr-[56px] rounded-br-[28px] rounded-bl-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:rounded-tr-[80px] sm:p-[34px] sm:pr-10 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:w-[470px] lg:shrink-0 lg:self-start lg:overflow-y-auto">
       {item ? (
         <div key={item.program.id} className="animate-fade-in flex flex-col gap-5">
           <div className="flex items-center gap-3">

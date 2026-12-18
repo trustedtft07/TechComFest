@@ -43,7 +43,7 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
       style={{ animationDelay: "80ms" }}
       className="animate-fade-up flex w-full flex-col gap-5 xl:w-[380px] xl:shrink-0"
     >
-      <div className="flex items-center gap-[18px] rounded-[26px] rounded-tr-[70px] border-[1.5px] border-garis-tegas bg-white p-6">
+      <div className="flex items-center gap-[18px] rounded-[26px] rounded-tr-[56px] border-[1.5px] border-garis-tegas bg-white p-6">
         <RingChart
           value={score}
           label={`Skor celah ${score} dari 100`}
@@ -71,7 +71,7 @@ export function DocumentSidebar({ program }: { program: ProgramDetailDto }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3.5 rounded-[24px] rounded-tl-[90px] bg-biru-tua p-7">
+      <div className="flex flex-col gap-3.5 rounded-[24px] rounded-tl-[64px] bg-biru-tua p-7">
         <p className="font-serif text-2xl font-bold text-white">
           Bagikan atau simpan
         </p>

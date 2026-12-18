@@ -72,8 +72,8 @@ flowchart LR
 - **Pascakondisi:** Cookie sesi `saksidana_session` aktif; navigasi header menyesuaikan peran.
 
 #### UC-04: Kirim Verifikasi Lapangan Infrastruktur (GPS + Foto)
-- **Aktor:** Warga (atau peran lain yang sudah login).
-- **Prasyarat:** Pengguna terautentikasi dan membuka halaman `/programs/[id]`.
+- **Aktor:** Warga (`citizen`).
+- **Prasyarat:** Pengguna terautentikasi sebagai `citizen` dan membuka halaman `/programs/[id]`.
 - **Alur Utama:**
   1. Pengguna memilih kondisi lapangan (`matches_spec`, `delayed`, `poor_quality`, `stalled_or_missing`) dan menulis catatan singkat.
   2. Pengguna mengambil lokasi GPS perangkat (atau memilih simulasi koordinat dalam/luar radius saat demo).
@@ -87,7 +87,7 @@ flowchart LR
 - **Pascakondisi:** Laporan tampil di *Evidence Timeline* dan skor program diperbarui.
 
 #### UC-05: Klaim dan Konfirmasi Bantuan QR
-- **Aktor:** Penerima Bantuan / Perwakilan Kelompok (Tamu atau Warga).
+- **Aktor:** Penerima Bantuan / Perwakilan Kelompok (Tamu tanpa sesi atau `citizen`).
 - **Prasyarat:** Pengguna memiliki kode klaim (mis. `SKD-...`) atau memindai QR di halaman `/klaim`.
 - **Alur Utama:**
   1. Pengguna memindai QR lewat kamera (`html5-qrcode`) atau mengetik kode klaim.

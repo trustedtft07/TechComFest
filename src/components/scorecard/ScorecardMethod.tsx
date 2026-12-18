@@ -14,7 +14,7 @@ const CRITERIA = [
     title: "Rusak dini",
     text: "Jumlah proyek selesai yang dilaporkan rusak oleh warga di radius lokasi dalam enam bulan setelah serah terima.",
     radius:
-      "rounded-tl-[26px] rounded-tr-[90px] rounded-br-[26px] rounded-bl-[26px]",
+      "rounded-tl-[26px] rounded-tr-[56px] rounded-br-[26px] rounded-bl-[26px] lg:rounded-tr-[72px]",
   },
   {
     icon: "ikon-centang-kunyit",
@@ -39,7 +39,7 @@ export function ScorecardMethod() {
             <li
               key={title}
               className={cn(
-                "lift relative flex flex-col gap-2 border-[1.5px] border-garis-tegas bg-white p-5 hover:border-biru-utama/50 lg:gap-4 lg:p-8",
+                "lift relative flex flex-col gap-2 border-[1.5px] border-garis-tegas bg-white p-6 hover:border-biru-utama/50 lg:gap-4 lg:p-8 lg:pr-9",
                 radius,
               )}
             >
@@ -54,12 +54,12 @@ export function ScorecardMethod() {
                 </span>
                 <span
                   aria-hidden
-                  className="absolute top-4 right-5 font-serif text-[28px] font-bold text-kunyit lg:static lg:text-[44px] lg:text-[#cfe1e5]"
+                  className="absolute top-5 right-7 font-serif text-[28px] font-bold text-kunyit lg:static lg:text-[44px] lg:text-[#cfe1e5]"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
               </div>
-              <h3 className="font-serif text-[22px] font-bold text-biru-tua lg:text-[28px]">
+              <h3 className="pr-12 font-serif text-[22px] font-bold text-biru-tua lg:pr-0 lg:text-[28px]">
                 {title}
               </h3>
               <p className="text-[15px] leading-normal text-teks-redup lg:text-[17px]">

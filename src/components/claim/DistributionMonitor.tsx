@@ -136,7 +136,7 @@ export function DistributionMonitor({
         </div>
 
         {incomplete > 0 && (
-          <div className="flex flex-col gap-4 self-start rounded-tl-[28px] rounded-tr-[100px] rounded-b-[28px] border-[1.5px] border-bata bg-anomali-latar p-8 xl:w-[420px] xl:shrink-0">
+          <div className="flex flex-col gap-4 self-start rounded-tl-[28px] rounded-tr-[72px] rounded-b-[28px] border-[1.5px] border-bata bg-anomali-latar p-8 xl:w-[420px] xl:shrink-0">
             <div className="flex items-center gap-3">
               <span className="flex size-8 items-center justify-center rounded-full bg-bata text-[19px] font-extrabold text-white">
                 !

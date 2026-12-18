@@ -24,7 +24,13 @@ export function CitizenReportList({
   reports: CitizenVerificationDto[];
   program?: Pick<ProgramSummaryDto, "programType" | "category" | "title">;
 }) {
-  const [expandedId, setExpandedId] = useState<string | null>(reports[0]?.id ?? null);
+  const latestId = reports[0]?.id ?? null;
+  const [selection, setSelection] = useState<{
+    forLatestId: string | null;
+    id: string | null;
+  }>({ forLatestId: latestId, id: latestId });
+  const expandedId =
+    selection.forLatestId === latestId ? selection.id : latestId;
 
   return (
     <ul className="flex flex-col gap-3.5 pt-5">
@@ -81,7 +87,12 @@ export function CitizenReportList({
               <Button
                 variant={expanded ? "outline" : "primary"}
                 aria-expanded={expanded}
-                onClick={() => setExpandedId(expanded ? null : report.id)}
+                onClick={() =>
+                  setSelection({
+                    forLatestId: latestId,
+                    id: expanded ? null : report.id,
+                  })
+                }
                 className="w-full rounded-[10px] border-[1.5px] px-3.5 py-2 sm:w-auto"
               >
                 {expanded ? "Ringkas" : "Baca laporan lengkap"}

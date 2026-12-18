@@ -22,7 +22,7 @@ export function ClaimSummary({
   const shortCount = items.length - intactCount;
 
   return (
-    <aside className="flex flex-col gap-5 rounded-tl-[48px] rounded-tr-[30px] rounded-b-[30px] bg-biru-tua p-6 text-white sm:rounded-tl-[110px] sm:p-[34px] xl:sticky xl:top-28 xl:w-[430px] xl:shrink-0 xl:self-start">
+    <aside className="flex flex-col gap-5 rounded-tl-[48px] rounded-tr-[30px] rounded-b-[30px] bg-biru-tua p-6 text-white sm:rounded-tl-[80px] sm:p-[34px] xl:sticky xl:top-28 xl:w-[430px] xl:shrink-0 xl:self-start">
         <p className="text-sm font-bold tracking-[1.4px] opacity-70">
           RINGKASAN KLAIM
         </p>

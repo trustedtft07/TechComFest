@@ -108,6 +108,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 {actionLabel && href && (
                   <Link
                     href={href}
+                    onClick={() => dismiss(id)}
                     className={cn("pt-1 text-sm font-bold", action)}
                   >
                     {actionLabel}

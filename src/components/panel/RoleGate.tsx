@@ -9,18 +9,30 @@ import {
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { ROLE_HOME } from "@/lib/navigation";
+import { ROLE_HOME, ROLE_LABELS, ROLE_PANEL_LINK } from "@/lib/navigation";
 import { useSession } from "@/lib/use-session";
 import type { SessionUser, UserRole } from "@/types";
 
-const ROLE_NAMES: Record<UserRole, string> = {
-  citizen: "Warga",
-  agency_admin: "Admin OPD",
-  auditor: "Auditor",
+type StaffRole = Exclude<UserRole, "citizen">;
+
+const GATE_COPY: Record<
+  StaffRole,
+  { mobileText: string; desktopText: string }
+> = {
+  agency_admin: {
+    mobileText: "hanya untuk akun Admin OPD. Warga tetap bisa menjelajah tanpa masuk.",
+    desktopText:
+      "Masuk dengan akun Admin OPD untuk mengelola program, memperbarui progres, atau menjawab klarifikasi. Warga tetap bisa melihat semua data publik tanpa akun.",
+  },
+  auditor: {
+    mobileText: "hanya untuk akun Auditor Inspektorat. Warga tetap bisa menjelajah tanpa masuk.",
+    desktopText:
+      "Masuk dengan akun Auditor Inspektorat untuk memeriksa antrean anomali, menetapkan keputusan audit, dan mengimpor data program. Warga tetap bisa melihat semua data publik tanpa akun.",
+  },
 };
 
 type RoleGateProps = {
-  role: Exclude<UserRole, "citizen">;
+  role: StaffRole;
   panelName: string;
   nextPath: string;
   children: (user: SessionUser) => ReactNode;
@@ -146,7 +158,7 @@ function GateMessage({
                 </span>
                 <span className="flex flex-1 flex-col">
                   <span className="font-bold text-biru-tua">
-                    {ROLE_NAMES[role]}
+                    {ROLE_LABELS[role]}
                   </span>
                   <span className="text-sm text-teks-redup">{note}</span>
                 </span>
@@ -184,12 +196,13 @@ export function RoleGate({
   }
 
   if (user === null) {
+    const copy = GATE_COPY[role];
     return (
       <>
         <MobileGate
           tone="lock"
           title="Masuk dulu untuk membuka halaman ini"
-          text={`${panelName} hanya untuk akun instansi. Warga tetap bisa menjelajah tanpa masuk.`}
+          text={`${panelName} ${copy.mobileText}`}
           info={
             <span className="flex flex-col gap-0.5">
               <span className="text-xs font-semibold text-teks-redup">
@@ -209,12 +222,10 @@ export function RoleGate({
           title={`${panelName} hanya untuk yang sudah masuk`}
           currentRole={null}
           requiredRole={role}
-          footnote="Mode demo: masuk tanpa kata sandi."
+          footnote="Gunakan akun resmi atau mode demo bila aktif."
         >
           <p className="text-base leading-normal text-teks-redup">
-            Masuk dulu untuk mengelola program, memperbarui progres, atau
-            menjawab klarifikasi. Warga tetap bisa melihat semua data publik
-            tanpa akun.
+            {copy.desktopText}
           </p>
           <div className="flex flex-wrap gap-3">
             <Button href={`/masuk?next=${encodeURIComponent(nextPath)}`}>
@@ -230,17 +241,19 @@ export function RoleGate({
   }
 
   if (user.role !== role) {
+    const userPanel = ROLE_PANEL_LINK[user.role];
+    const homeLabel = userPanel ? `Ke ${userPanel.label}` : "Kembali ke Beranda";
     return (
       <>
         <MobileGate
           tone="warning"
-          title={`Halaman ini untuk ${ROLE_NAMES[role]}`}
-          text={`Kamu masuk sebagai ${ROLE_NAMES[user.role]}. ${panelName} hanya bisa dibuka oleh ${ROLE_NAMES[role]}.`}
+          title={`Halaman ini untuk ${ROLE_LABELS[role]}`}
+          text={`Kamu masuk sebagai ${ROLE_LABELS[user.role]}. ${panelName} hanya bisa dibuka oleh ${ROLE_LABELS[role]}.`}
           info={
             <>
               <span className="text-teks-redup">Peran saat ini</span>
               <span className="rounded-full bg-biru-utama px-3 py-1 text-xs font-bold text-white">
-                {ROLE_NAMES[user.role]}
+                {ROLE_LABELS[user.role]}
               </span>
             </>
           }
@@ -250,26 +263,26 @@ export function RoleGate({
           }}
           secondary={{
             href: ROLE_HOME[user.role],
-            label: "Kembali ke Beranda",
+            label: homeLabel,
           }}
         />
         <GateMessage
           eyebrow="Peran berbeda"
-          title={`${panelName} tidak bisa dibuka sebagai ${ROLE_NAMES[user.role]}`}
+          title={`${panelName} tidak bisa dibuka sebagai ${ROLE_LABELS[user.role]}`}
           currentRole={user.role}
           requiredRole={role}
-          footnote="Berganti peran hanya untuk demo. Tidak ada data yang berubah."
+          footnote="Ganti akun atau peran untuk membuka halaman ini."
         >
           <p className="text-base leading-normal text-teks-redup">
-            Halaman ini khusus untuk peran {ROLE_NAMES[role]}. Kamu sedang
-            memakai peran {ROLE_NAMES[user.role]}.
+            Halaman ini khusus untuk peran {ROLE_LABELS[role]}. Kamu sedang
+            memakai peran {ROLE_LABELS[user.role]}.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button href={`/masuk?next=${encodeURIComponent(nextPath)}`}>
-              Ganti ke {ROLE_NAMES[role]}
+              Ganti ke {ROLE_LABELS[role]}
             </Button>
             <Button href={ROLE_HOME[user.role]} variant="outline">
-              Kembali ke Beranda
+              {homeLabel}
             </Button>
           </div>
         </GateMessage>

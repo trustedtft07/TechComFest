@@ -22,7 +22,7 @@ export async function POST(request: Request, context: RouteContext) {
   const blocked = guardMutationRequest(request);
   if (blocked) return blocked;
 
-  const auth = await requireSession();
+  const auth = await requireSession(["citizen"]);
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
@@ -44,6 +44,9 @@ export async function POST(request: Request, context: RouteContext) {
   if (!parsed.ok) return parsed.response;
 
   const data = parsed.data;
+  if (process.env.DEMO_MODE === "false" && data.isSimulatedLocation) {
+    return jsonError("Titik uji lokasi hanya tersedia saat mode demo aktif.", 400);
+  }
   if (await isDuplicatePhotoHash(data.photoHash)) {
     return jsonError(
       "Foto bukti ini terdeteksi duplikat dari laporan sebelumnya. Unggah foto kondisi terbaru.",

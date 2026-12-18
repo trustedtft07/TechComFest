@@ -176,7 +176,7 @@ export function OpdSummary({
             </p>
           </div>
         </div>
-        <div className="flex flex-col gap-3 rounded-tl-[26px] rounded-tr-[80px] rounded-br-[26px] rounded-bl-[26px] bg-biru-muda p-7">
+        <div className="flex flex-col gap-3 rounded-tl-[26px] rounded-tr-[64px] rounded-br-[26px] rounded-bl-[26px] bg-biru-muda p-7">
           <p className="font-serif text-[19px] font-bold text-biru-tua">
             Dana cair dibanding progres
           </p>

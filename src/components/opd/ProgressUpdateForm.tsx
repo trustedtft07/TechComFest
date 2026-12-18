@@ -77,7 +77,9 @@ function ProgressFields({
         photo,
         `${new Date().toLocaleString("id-ID")} | ${formatCoordinates(latitude, longitude)} | ${program.code}`,
       );
-      await requestJson(`/api/programs/${program.id}/updates`, {
+      const updateRes = await requestJson<{
+        evaluation?: { score: number };
+      }>(`/api/programs/${program.id}/updates`, {
         method: "POST",
         json: {
           milestoneStage: stage,
@@ -89,17 +91,25 @@ function ProgressFields({
           longitude,
         },
       });
+      let latestScore = updateRes.evaluation?.score ?? null;
       if (disbursed !== Math.round(program.budgetDisbursed)) {
-        await requestJson(`/api/programs/${program.id}`, {
-          method: "PATCH",
-          json: { budgetDisbursed: disbursed },
-        });
+        const patched = await requestJson<{ program?: { realityGapScore: number } }>(
+          `/api/programs/${program.id}`,
+          {
+            method: "PATCH",
+            json: { budgetDisbursed: disbursed },
+          },
+        );
+        if (patched.program) latestScore = patched.program.realityGapScore;
       }
       setStatus("done");
       toast({
         tone: "success",
         title: "Progres fisik diperbarui",
-        text: "Pembaruan tercatat di jejak audit publik.",
+        text:
+          latestScore !== null
+            ? `Pembaruan tercatat di jejak audit publik. Skor celah kini ${Math.round(latestScore)}/100.`
+            : "Pembaruan tercatat di jejak audit publik.",
       });
       onSaved();
     } catch (error) {

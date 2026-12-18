@@ -15,7 +15,14 @@ const DEMO_NOTES = {
   auditor: { title: "Auditor", note: "Akun pemeriksa Inspektorat" },
 } as const;
 
-const ROLE_TABS: { role: UserRole; label: string }[] = [
+type LoginMode = "citizen" | "staff";
+
+const LOGIN_TABS: { mode: LoginMode; label: string }[] = [
+  { mode: "citizen", label: "Warga" },
+  { mode: "staff", label: "Instansi & Auditor" },
+];
+
+const DEMO_ROLES: { role: UserRole; label: string }[] = [
   { role: "citizen", label: "Warga" },
   { role: "agency_admin", label: "Instansi" },
   { role: "auditor", label: "Auditor" },
@@ -60,8 +67,8 @@ async function postJson(url: string, body: object): Promise<{ user: SessionUser 
 
 export function LoginCard({ nextPath, authError }: LoginCardProps) {
   const router = useRouter();
-  const { user: currentUser, googleAuthEnabled, refresh } = useSession();
-  const [role, setRole] = useState<UserRole>("citizen");
+  const { user: currentUser, googleAuthEnabled, demoModeEnabled, refresh } = useSession();
+  const [mode, setMode] = useState<LoginMode>("citizen");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -99,10 +106,10 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
   }
 
   const googleHref = `/api/auth/google${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`;
-  const citizenTab = role === "citizen";
+  const citizenTab = mode === "citizen";
 
   return (
-    <div className="animate-pop flex w-full max-w-[520px] flex-col gap-[22px] rounded-tl-[28px] rounded-tr-[90px] rounded-b-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-10">
+    <div className="animate-pop flex w-full max-w-[520px] flex-col gap-[22px] rounded-tl-[28px] rounded-tr-[56px] rounded-b-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:rounded-tr-[80px] sm:p-10">
       <h2 className="font-serif text-4xl font-bold text-biru-tua">Masuk</h2>
 
       {currentUser && (
@@ -131,17 +138,17 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
         </div>
       )}
 
-      <div role="tablist" aria-label="Peran" className="flex gap-1 rounded-[14px] bg-biru-muda p-[5px]">
-        {ROLE_TABS.map(({ role: value, label }) => (
+      <div role="tablist" aria-label="Jalur masuk" className="flex gap-1 rounded-[14px] bg-biru-muda p-[5px]">
+        {LOGIN_TABS.map(({ mode: value, label }) => (
           <button
             key={value}
             type="button"
             role="tab"
-            aria-selected={role === value}
-            onClick={() => setRole(value)}
+            aria-selected={mode === value}
+            onClick={() => setMode(value)}
             className={cn(
               "min-h-11 flex-1 rounded-[10px] py-[11px] text-base transition-colors duration-150",
-              role === value
+              mode === value
                 ? "border-[1.5px] border-garis-tegas bg-white font-bold text-biru-tua shadow-xs"
                 : "font-semibold text-teks-redup hover:text-biru-tua"
             )}
@@ -151,7 +158,7 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
         ))}
       </div>
 
-      {citizenTab && (
+      {citizenTab ? (
         <div className="animate-fade-in flex flex-col gap-[22px]">
           {googleAuthEnabled ? (
             <a
@@ -163,15 +170,21 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
             </a>
           ) : (
             <p className="rounded-[14px] border-[1.5px] border-dashed border-garis-tegas px-5 py-[15px] text-center text-[15px] text-teks-redup">
-              Login Google belum aktif di server ini. Pakai mode demo di bawah.
+              {demoModeEnabled
+                ? "Login Google belum aktif di server ini. Pakai mode demo di bawah atau masuk dengan surel."
+                : "Login Google belum aktif di server ini. Masuk menggunakan surel dan kata sandi."}
             </p>
           )}
           <div className="flex items-center gap-3.5">
             <span className="h-px flex-1 bg-garis" />
-            <span className="text-[15px] text-teks-redup">atau, untuk instansi dan auditor</span>
+            <span className="text-[15px] text-teks-redup">atau masuk dengan surel</span>
             <span className="h-px flex-1 bg-garis" />
           </div>
         </div>
+      ) : (
+        <p className="rounded-[14px] bg-latar px-4 py-3 text-[15px] text-teks-redup">
+          Masuk menggunakan akun resmi Admin OPD atau Auditor Inspektorat.
+        </p>
       )}
 
       <form onSubmit={submit} className="flex flex-col gap-[22px]">
@@ -181,7 +194,7 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="nama@instansi.go.id"
+            placeholder={citizenTab ? "nama@email.com" : "nama@instansi.go.id"}
             autoComplete="email"
             required
             className={cn(INPUT_CLASS, "font-normal")}
@@ -210,28 +223,30 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
         </Button>
       </form>
 
-      <div className="flex flex-col gap-3 rounded-2xl bg-biru-tua px-[18px] py-5 xl:gap-2.5 xl:bg-latar xl:py-4">
-        <p className="font-serif text-xl font-bold text-kunyit xl:font-sans xl:text-base xl:text-biru-tua">
-          Mode demo untuk juri
-        </p>
-        <div className="flex flex-col gap-3 xl:grid xl:grid-cols-3 xl:gap-2">
-          {ROLE_TABS.map(({ role: value }) => (
-            <div key={value} className="flex flex-col gap-2 rounded-xl bg-biru-indigo p-4 xl:contents">
-              <p className="font-bold text-white xl:hidden">{DEMO_NOTES[value].title}</p>
-              <p className="text-sm text-white/80 xl:hidden">{DEMO_NOTES[value].note}</p>
-              <Button
-                variant="outline"
-                disabled={busy}
-                onClick={() => void signIn(() => postJson("/api/auth/demo-switch", { role: value }))}
-                className="w-full rounded-[10px] border-[1.5px] bg-white px-4 py-[9px]"
-              >
-                <span className="xl:hidden">{DEMO_LABELS[value]}</span>
-                <span className="hidden xl:inline">{DEMO_NOTES[value].title}</span>
-              </Button>
-            </div>
-          ))}
+      {demoModeEnabled && (
+        <div className="flex flex-col gap-3 rounded-2xl bg-biru-tua px-[18px] py-5 xl:gap-2.5 xl:bg-latar xl:py-4">
+          <p className="font-serif text-xl font-bold text-kunyit xl:font-sans xl:text-base xl:text-biru-tua">
+            Mode demo untuk juri
+          </p>
+          <div className="flex flex-col gap-3 xl:grid xl:grid-cols-3 xl:gap-2">
+            {DEMO_ROLES.map(({ role: value }) => (
+              <div key={value} className="flex flex-col gap-2 rounded-xl bg-biru-indigo p-4 xl:contents">
+                <p className="font-bold text-white xl:hidden">{DEMO_NOTES[value].title}</p>
+                <p className="text-sm text-white/80 xl:hidden">{DEMO_NOTES[value].note}</p>
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void signIn(() => postJson("/api/auth/demo-switch", { role: value }))}
+                  className="w-full rounded-[10px] border-[1.5px] bg-white px-4 py-[9px]"
+                >
+                  <span className="xl:hidden">{DEMO_LABELS[value]}</span>
+                  <span className="hidden xl:inline">{DEMO_NOTES[value].title}</span>
+                </Button>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -78,7 +78,7 @@ export default function NotFoundPage() {
             >
               404
             </span>
-            <div className="rounded-tl-[28px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-white p-5 lg:rounded-tr-[90px]">
+            <div className="rounded-tl-[28px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-white p-5 lg:rounded-tr-[64px] lg:p-7">
               <p className="text-[11px] font-bold tracking-[1.2px] text-bata">
                 ALAMAT TIDAK DITEMUKAN
               </p>

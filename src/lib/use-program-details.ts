@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import type { ProgramDetailDto, ProgramDetailResponse } from "@/types";
 
-export function useProgramDetails(ids: string[]): Record<string, ProgramDetailDto> {
+export function useProgramDetails(
+  ids: string[],
+  refreshKey = 0,
+): Record<string, ProgramDetailDto> {
   const [details, setDetails] = useState<Record<string, ProgramDetailDto>>({});
   const key = ids.join(",");
 
@@ -12,7 +15,7 @@ export function useProgramDetails(ids: string[]): Record<string, ProgramDetailDt
     let cancelled = false;
     Promise.all(
       key.split(",").map((id) =>
-        fetch(`/api/programs/${id}`).then((response) =>
+        fetch(`/api/programs/${id}`, { cache: "no-store" }).then((response) =>
           response.ok ? (response.json() as Promise<ProgramDetailResponse>) : null
         )
       )
@@ -26,7 +29,7 @@ export function useProgramDetails(ids: string[]): Record<string, ProgramDetailDt
     return () => {
       cancelled = true;
     };
-  }, [key]);
+  }, [key, refreshKey]);
 
   return details;
 }

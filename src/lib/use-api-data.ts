@@ -12,7 +12,7 @@ export function useApiData<T>(url: string | null): ApiDataState<T> & { reload: (
   useEffect(() => {
     if (!url) return;
     let cancelled = false;
-    fetch(url)
+    fetch(url, { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error(await readApiError(response));
         return response.json() as Promise<T>;

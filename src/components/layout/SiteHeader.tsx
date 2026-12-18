@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { cleanDisplayName } from "@/lib/format";
-import { DRAWER_ITEMS, NAV_ITEMS, PANEL_ITEMS, ROLE_PANEL_LINK } from "@/lib/navigation";
+import { DRAWER_ITEMS, NAV_ITEMS, ROLE_PANEL_LINK } from "@/lib/navigation";
 import { notifySessionChanged, useSession } from "@/lib/use-session";
 import type { SessionUser } from "@/types";
 
@@ -222,12 +222,14 @@ export function SiteHeader() {
               pathname={pathname}
               onNavigate={() => setDrawerOpen(false)}
             />
-            <DrawerLinks
-              title="Panel"
-              items={PANEL_ITEMS}
-              pathname={pathname}
-              onNavigate={() => setDrawerOpen(false)}
-            />
+            {panelLink && (
+              <DrawerLinks
+                title="Panel"
+                items={[panelLink]}
+                pathname={pathname}
+                onNavigate={() => setDrawerOpen(false)}
+              />
+            )}
             <div className="mt-auto flex flex-col gap-4 border-t border-garis pt-4">
               <AccountAction
                 user={user}

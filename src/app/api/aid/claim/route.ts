@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
   enforceRateLimit,
@@ -78,6 +79,14 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const blocked = guardMutationRequest(request, "aidClaim");
   if (blocked) return blocked;
+
+  const session = await getSessionUser();
+  if (session && session.role !== "citizen") {
+    return jsonError(
+      "Konfirmasi penerimaan bantuan hanya dapat dikirim oleh penerima atau warga.",
+      403
+    );
+  }
 
   const parsed = await parseJsonBody(request, aidClaimSchema);
   if (!parsed.ok) return parsed.response;

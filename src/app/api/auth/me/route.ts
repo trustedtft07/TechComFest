@@ -7,5 +7,6 @@ export async function GET() {
   return jsonOk({
     user,
     googleAuthEnabled: isGoogleOAuthConfigured(),
+    demoModeEnabled: process.env.DEMO_MODE !== "false",
   });
 }

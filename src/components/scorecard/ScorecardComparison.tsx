@@ -19,7 +19,7 @@ function AverageCard({ agencies, averagePct }: ScorecardComparisonProps) {
   const onTarget = averagePct >= MATCH_TARGET_PCT;
 
   return (
-    <aside className="flex flex-col gap-[18px] rounded-tl-[80px] rounded-tr-[28px] sm:rounded-tl-[120px] rounded-br-[28px] rounded-bl-[28px] bg-biru-tua p-6 text-white sm:p-9 lg:w-[420px] lg:shrink-0">
+    <aside className="flex flex-col gap-[18px] rounded-tl-[56px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-biru-tua p-6 text-white sm:rounded-tl-[84px] sm:p-9 lg:w-[420px] lg:shrink-0">
       <p className="text-sm font-bold tracking-[1.4px] opacity-70">
         RATA-RATA REALISASI
       </p>

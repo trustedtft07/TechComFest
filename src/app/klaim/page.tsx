@@ -1,7 +1,5 @@
 import { ClaimFlow } from "@/components/claim/ClaimFlow";
 import { ClaimHero } from "@/components/claim/ClaimHero";
-import { DistributionMonitor } from "@/components/claim/DistributionMonitor";
-import { Reveal } from "@/components/ui/Reveal";
 import { fetchApi } from "@/lib/api";
 import type { ProgramDetailResponse, ProgramListResponse } from "@/types";
 
@@ -47,12 +45,10 @@ export default async function ClaimPage({ searchParams }: ClaimPageProps) {
             : null
         }
       />
-      <ClaimFlow initialCode={typeof code === "string" ? code : undefined} />
-      {program && (
-        <Reveal>
-          <DistributionMonitor program={program} />
-        </Reveal>
-      )}
+      <ClaimFlow
+        initialCode={typeof code === "string" ? code : undefined}
+        initialProgram={program}
+      />
     </>
   );
 }

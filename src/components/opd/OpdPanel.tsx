@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AidBatchGenerator } from "@/components/opd/AidBatchGenerator";
 import { ClarificationForm } from "@/components/opd/ClarificationForm";
@@ -33,6 +34,7 @@ function Notice({ children }: { children: string }) {
 }
 
 function OpdWorkspace({ user }: { user: SessionUser }) {
+  const router = useRouter();
   const programsQuery = useApiData<ProgramListResponse>(
     user.agencyId ? `/api/programs?agencyId=${user.agencyId}` : null,
   );
@@ -88,6 +90,7 @@ function OpdWorkspace({ user }: { user: SessionUser }) {
     programsQuery.reload();
     clarificationsQuery.reload();
     scorecardQuery.reload();
+    router.refresh();
   }
 
   return (

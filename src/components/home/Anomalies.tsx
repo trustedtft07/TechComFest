@@ -16,7 +16,7 @@ export function Anomalies({ programs }: { programs: ProgramSummaryDto[] }) {
           Ini proyek dan bantuan dengan selisih terbesar antara uang yang cair
           dan hasil di lapangan.
         </p>
-        <div className="flex flex-col items-start gap-3.5 rounded-tl-[80px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-biru-utama p-7">
+        <div className="flex flex-col items-start gap-3.5 rounded-tl-[64px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-biru-utama p-7">
           <p className="text-[22px] leading-tight font-extrabold text-white">
             Menemukan yang tidak sesuai di desamu?
           </p>

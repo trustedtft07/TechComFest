@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ProgramHeroPrimaryAction } from "@/components/program-detail/CitizenActionSlot";
 import { ShareWhatsAppButton } from "@/components/program-detail/ShareWhatsAppButton";
 import { Button } from "@/components/ui/Button";
 import { CountUp } from "@/components/ui/CountUp";
@@ -117,12 +118,7 @@ export function ProgramHero({ program }: { program: ProgramDetailDto }) {
             />
           </dl>
           <div className="flex flex-col gap-2.5 lg:w-[300px] lg:shrink-0">
-            <Button
-              href="#verifikasi"
-              className="w-full px-7 py-[13px] text-base"
-            >
-              Kirim verifikasi lapangan
-            </Button>
+            <ProgramHeroPrimaryAction />
             <ShareWhatsAppButton title={cleanDisplayName(program.title)} />
             <Link
               href={`/programs/${program.id}/dokumen`}

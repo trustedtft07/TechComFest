@@ -84,6 +84,18 @@ const nextConfig: NextConfig = {
         headers: NO_STORE_HEADERS,
       },
       {
+        source: "/api/programs/:path*",
+        headers: NO_STORE_HEADERS,
+      },
+      {
+        source: "/api/scorecard",
+        headers: NO_STORE_HEADERS,
+      },
+      {
+        source: "/api/agencies",
+        headers: NO_STORE_HEADERS,
+      },
+      {
         source: "/api/uploads/:path*",
         headers: [
           { key: "Content-Security-Policy", value: "default-src 'none'; sandbox" },
