@@ -95,7 +95,7 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
   );
 
   return (
-    <section className="page-x flex flex-col gap-5 pt-10 pb-6 lg:gap-7 lg:pt-16">
+    <section className="page-x flex flex-col gap-7 pt-14 pb-14 lg:gap-9 lg:pt-20 lg:pb-20">
       <div className="flex flex-col gap-1.5">
         <h2 className="font-serif text-[26px] font-bold text-biru-tua sm:text-[32px]">
           Ringkasan pemeriksaan
@@ -105,7 +105,7 @@ export function ReviewSummary({ program }: { program: ProgramDetailDto }) {
         </p>
       </div>
 
-      <div className="flex flex-col gap-6 lg:flex-row">
+      <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
         <div className="flex flex-1 flex-col gap-6 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-5 sm:gap-8 sm:p-8">
           <h3 className="font-serif text-[22px] font-bold text-biru-tua">
             Dana cair dibanding {physicalLabel.toLowerCase()}

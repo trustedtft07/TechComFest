@@ -41,7 +41,13 @@ export function useSession(refreshKey?: string): SessionState & { refresh: () =>
       setTick((value) => value + 1);
     }
     window.addEventListener(SESSION_EVENT, handleSessionChange);
-    return () => window.removeEventListener(SESSION_EVENT, handleSessionChange);
+    window.addEventListener("pageshow", handleSessionChange);
+    window.addEventListener("popstate", handleSessionChange);
+    return () => {
+      window.removeEventListener(SESSION_EVENT, handleSessionChange);
+      window.removeEventListener("pageshow", handleSessionChange);
+      window.removeEventListener("popstate", handleSessionChange);
+    };
   }, []);
 
   const refresh = useCallback(() => setTick((value) => value + 1), []);

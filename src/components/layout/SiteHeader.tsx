@@ -157,7 +157,7 @@ export function SiteHeader() {
       className={cn(
         "page-x sticky top-0 z-[1100] flex items-center justify-between gap-6 border-b py-[22px] transition-[background-color,box-shadow] duration-300 print:static",
         scrolled
-          ? "border-garis/60 bg-white/95 shadow-[0_6px_24px_#0f295c14] lg:bg-white/90 lg:backdrop-blur-sm"
+          ? "border-garis/60 bg-white shadow-[0_6px_24px_#0f295c14] lg:bg-white/90 lg:backdrop-blur-sm"
           : "border-garis bg-white",
       )}
     >

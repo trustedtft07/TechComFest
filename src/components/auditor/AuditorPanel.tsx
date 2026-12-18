@@ -45,10 +45,16 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
       (filter === "needs_review" && program.verificationStatus === "needs_review"),
   );
   const currentSlice = paginate(filteredPrograms, page, QUEUE_PAGE_SIZE);
+  const firstClarifiedOnPage = currentSlice.items.find(({ id }) =>
+    latestByProgram.has(id),
+  );
+  const firstClarifiedOverall = filteredPrograms.find(({ id }) =>
+    latestByProgram.has(id),
+  );
   const activeSelectedId =
     selectedId && filteredPrograms.some(({ id }) => id === selectedId)
       ? selectedId
-      : (currentSlice.items[0]?.id ?? null);
+      : (firstClarifiedOnPage?.id ?? currentSlice.items[0]?.id ?? null);
   const detailIds = Array.from(
     new Set([
       ...currentSlice.items.map(({ id }) => id),
@@ -123,7 +129,7 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
           queueSize: overview.anomalyCount + overview.needsReviewCount,
         }}
       />
-      <section className="page-x flex flex-col gap-9 pt-4 pb-20 lg:flex-row lg:items-start lg:pt-10 lg:pb-24">
+      <section className="page-x flex flex-col gap-10 border-t border-garis pt-12 pb-20 lg:flex-row lg:items-start lg:gap-12 lg:pt-20 lg:pb-28">
         <AuditQueue
           items={visiblePageItems}
           total={filteredPrograms.length}
@@ -137,7 +143,20 @@ function AuditorWorkspace({ user }: { user: SessionUser }) {
           onPageChange={setPage}
           onSelect={setSelectedId}
         />
-        <AuditDecisionPanel item={selected} onSaved={reload} />
+        <AuditDecisionPanel
+          item={selected}
+          onSaved={reload}
+          nextClarifiedProgramId={
+            selected && !selected.latest
+              ? (firstClarifiedOverall?.id ?? null)
+              : null
+          }
+          onSelectProgram={(programId) => {
+            const idx = filteredPrograms.findIndex(({ id }) => id === programId);
+            if (idx >= 0) setPage(Math.floor(idx / QUEUE_PAGE_SIZE) + 1);
+            setSelectedId(programId);
+          }}
+        />
       </section>
       <BulkImport onImported={reload} />
     </>

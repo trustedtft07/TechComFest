@@ -92,7 +92,7 @@ export function OpdSummary({
             className="animate-pop relative hidden h-[260px] w-full overflow-hidden lg:block rounded-tl-[120px] rounded-tr-[36px] rounded-br-[36px] rounded-bl-[36px] lg:h-[360px] lg:w-[500px] lg:shrink-0 lg:rounded-tl-[180px]"
           >
             <Image
-              src="/images/jembatan.jpg"
+              src="/images/jembatan.webp"
               alt=""
               fill
               sizes="500px"
@@ -134,7 +134,7 @@ export function OpdSummary({
         </div>
       </section>
 
-      <section className="page-x grid gap-6 pt-14 lg:grid-cols-3 lg:[&>*]:min-h-[186px]">
+      <section className="page-x grid gap-6 pt-14 pb-12 sm:pt-16 sm:pb-16 lg:grid-cols-3 lg:pt-20 lg:pb-20 lg:[&>*]:min-h-[186px]">
         <div className="flex items-center gap-[22px] rounded-[26px] border-[1.5px] border-garis-tegas p-7">
           <RingChart
             value={activeProgressPct}

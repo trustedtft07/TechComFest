@@ -75,7 +75,7 @@ export function ScorecardComparison({
   averagePct,
 }: ScorecardComparisonProps) {
   return (
-    <section className="page-x flex flex-col gap-6 overflow-x-clip bg-latar pt-10 pb-12 lg:flex-row lg:gap-8 lg:pt-14 lg:pb-24">
+    <section className="page-x flex flex-col gap-8 overflow-x-clip bg-latar pt-14 pb-16 lg:flex-row lg:gap-10 lg:pt-20 lg:pb-28">
       <div className="flex min-w-0 flex-1 flex-col gap-5 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-5 sm:p-9">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex max-w-[520px] flex-col gap-1">

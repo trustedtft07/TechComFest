@@ -20,9 +20,11 @@ const ProgramMap = dynamic(
 );
 
 const RELATED_LIMIT = 4;
+const FILTERED_LIMIT = 8;
 
 type ProgramExplorerProps = {
   programs: ProgramSummaryDto[];
+  hasActiveFilter?: boolean;
   header: ReactNode;
   filters: ReactNode;
 };
@@ -39,6 +41,7 @@ function pickHighestAnomaly(programs: ProgramSummaryDto[]): ProgramSummaryDto | 
 
 export function ProgramExplorer({
   programs,
+  hasActiveFilter = false,
   header,
   filters,
 }: ProgramExplorerProps) {
@@ -53,23 +56,29 @@ export function ProgramExplorer({
           program.id !== selected.id,
       )
     : [];
+  const listedPrograms = hasActiveFilter ? programs : related;
+  const pageSize = hasActiveFilter ? FILTERED_LIMIT : RELATED_LIMIT;
+  const listedSlice = paginate(listedPrograms, relatedPage, pageSize);
   const regionPrograms = related.length + 1;
   const regionFlagged = [...related, ...(selected ? [selected] : [])].filter(
+    (program) => program.verificationStatus !== "verified",
+  ).length;
+  const filteredFlagged = programs.filter(
     (program) => program.verificationStatus !== "verified",
   ).length;
 
   return (
     <>
-      <section className="page-x flex flex-col gap-6 bg-latar pt-8 pb-10 lg:pt-12 lg:pb-14">
+      <section className="page-x flex flex-col gap-8 bg-latar pt-12 pb-16 sm:pt-14 sm:pb-20 lg:gap-10 lg:pt-16 lg:pb-24">
         {header}
         {filters}
         {selected ? (
-          <div className="flex flex-col gap-6 lg:h-[600px] lg:flex-row">
+          <div className="flex flex-col gap-6 lg:min-h-[600px] lg:flex-row lg:items-stretch">
             <ProgramMap
               programs={programs}
               selectedId={selected.id}
               onSelect={setSelectedId}
-              className="h-[320px] lg:h-full lg:flex-1"
+              className="h-[320px] lg:h-auto lg:min-h-[600px] lg:flex-1"
             />
             <SelectedProgramPanel key={selected.id} program={selected} />
           </div>
@@ -88,27 +97,28 @@ export function ProgramExplorer({
       </section>
 
       {selected && (
-        <section className="page-x flex flex-col gap-6 pt-10 pb-12 lg:gap-7 lg:pt-14 lg:pb-[72px]">
+        <section className="page-x flex flex-col gap-7 border-t border-garis pt-14 pb-16 sm:pt-16 sm:pb-20 lg:gap-9 lg:pt-24 lg:pb-28">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="flex flex-col gap-1.5">
               <h2 className="font-serif text-[26px] font-bold text-biru-tua sm:text-[32px]">
-                Program lain di {selected.regionName}
+                {hasActiveFilter
+                  ? "Program yang cocok dengan filter"
+                  : `Program lain di ${selected.regionName}`}
               </h2>
               <p className="text-[15px] text-teks-redup">
-                Wilayah dari program yang sedang kamu lihat di peta.{" "}
-                {regionPrograms} program, {regionFlagged} perlu diperiksa.
+                {hasActiveFilter
+                  ? `${programs.length} program ditemukan, ${filteredFlagged} perlu diperiksa.`
+                  : `Wilayah dari program yang sedang kamu lihat di peta. ${regionPrograms} program, ${regionFlagged} perlu diperiksa.`}
               </p>
             </div>
           </div>
-          {related.length > 0 ? (
+          {listedPrograms.length > 0 ? (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {paginate(related, relatedPage, RELATED_LIMIT).items.map(
-                (program) => (
-                  <li key={program.id} className="flex flex-col [&>a]:flex-1">
-                    <ProgramMiniCard program={program} />
-                  </li>
-                ),
-              )}
+              {listedSlice.items.map((program) => (
+                <li key={program.id} className="flex flex-col [&>a]:flex-1">
+                  <ProgramMiniCard program={program} />
+                </li>
+              ))}
             </ul>
           ) : (
             <p className="text-teks-redup">
@@ -116,9 +126,9 @@ export function ProgramExplorer({
             </p>
           )}
           <Pager
-            page={paginate(related, relatedPage, RELATED_LIMIT).page}
-            pageSize={RELATED_LIMIT}
-            total={related.length}
+            page={listedSlice.page}
+            pageSize={pageSize}
+            total={listedPrograms.length}
             noun="program"
             onChange={setRelatedPage}
           />

@@ -106,7 +106,7 @@ function OpdWorkspace({ user }: { user: SessionUser }) {
           onUpdate={setProgressId}
           onClarify={setClarifyId}
         />
-        <section className="page-x flex flex-col gap-10 bg-latar pt-[88px] pb-24">
+        <section className="page-x flex flex-col gap-12 bg-latar py-20 lg:py-28">
           <div className="flex flex-col gap-2.5">
             <SectionLabel>Tindakan</SectionLabel>
             <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold text-biru-tua">

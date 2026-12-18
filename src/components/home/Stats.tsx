@@ -41,9 +41,9 @@ export function Stats({ overview, answeredCount }: StatsProps) {
   ];
 
   return (
-    <section className="page-x relative flex flex-col items-start gap-10 overflow-hidden py-20 text-left sm:items-center sm:gap-14 sm:text-center lg:py-28">
+    <section className="page-x relative flex flex-col items-start gap-10 overflow-hidden py-20 text-left sm:items-center sm:gap-14 sm:py-24 sm:text-center lg:py-32">
       <Image
-        src="/images/hero.jpg"
+        src="/images/hero.webp"
         alt=""
         fill
         sizes="100vw"

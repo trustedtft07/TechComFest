@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 
 export function CtaBanner() {
   return (
-    <section className="page-x pt-6 pb-20 lg:pt-10 lg:pb-28">
+    <section className="page-x border-t border-garis/60 pt-14 pb-20 sm:pt-16 sm:pb-24 lg:pt-24 lg:pb-32">
       <div className="relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-tl-[96px] rounded-tr-[28px] rounded-br-[96px] rounded-bl-[28px] bg-biru-utama px-8 py-16 lg:flex-row lg:items-center lg:px-[72px]">
         <Image
           src="/images/peta-indonesia.svg"

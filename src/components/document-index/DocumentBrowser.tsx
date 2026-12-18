@@ -92,6 +92,31 @@ function toggle<T>(list: T[], value: T): T[] {
     : [...list, value];
 }
 
+function matchesDocumentQuery(program: ProgramSummaryDto, query: string): boolean {
+  const tokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+
+  const codeLower = program.code.toLowerCase();
+  const searchableFields = [
+    codeLower,
+    cleanDisplayName(program.title).toLowerCase(),
+    program.regionName.toLowerCase(),
+    program.category.toLowerCase(),
+    cleanDisplayName(program.agency.name).toLowerCase(),
+  ];
+
+  return tokens.every((token) => {
+    if (codeLower.includes(token)) return true;
+    const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const wordStart = new RegExp(`(?:^|[\\s\\-/&(),.])${escaped}`, "i");
+    return searchableFields.some((field) => wordStart.test(field));
+  });
+}
+
 function MiniBar({
   label,
   value,
@@ -102,9 +127,9 @@ function MiniBar({
   tone: "utama" | "bata";
 }) {
   return (
-    <div className="flex items-center gap-3 text-xs text-teks-redup">
-      <span className="w-16">{label}</span>
-      <span className="h-1.5 w-28 overflow-hidden rounded-full bg-biru-muda">
+    <div className="flex items-center gap-2.5 text-xs text-teks-redup">
+      <span className="w-16 shrink-0">{label}</span>
+      <span className="h-1.5 w-20 overflow-hidden rounded-full bg-biru-muda xl:w-28">
         <span
           className={cn(
             "animate-bar block h-full rounded-full",
@@ -113,7 +138,7 @@ function MiniBar({
           style={{ width: `${Math.min(100, value)}%` }}
         />
       </span>
-      <span className="font-bold text-teks">{Math.round(value)}%</span>
+      <span className="font-bold tabular-nums text-teks">{Math.round(value)}%</span>
     </div>
   );
 }
@@ -187,8 +212,8 @@ function MobileDocumentCard({ program }: { program: ProgramSummaryDto }) {
 function DocumentRow({ program }: { program: ProgramSummaryDto }) {
   const gap = getProgramGap(program);
   return (
-    <li className="group lift hidden flex-row items-center gap-4 rounded-3xl border-[1.5px] border-garis bg-white p-4 hover:border-biru-utama/40 lg:flex">
-      <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-2xl sm:w-[130px]">
+    <li className="group lift hidden flex-wrap items-center gap-4 rounded-3xl border-[1.5px] border-garis bg-white p-4 hover:border-biru-utama/40 lg:flex xl:flex-nowrap">
+      <div className="relative h-24 w-[108px] shrink-0 overflow-hidden rounded-2xl xl:w-[130px]">
         <Image
           src={getProgramPhotoUrl(program)}
           alt=""
@@ -209,8 +234,8 @@ function DocumentRow({ program }: { program: ProgramSummaryDto }) {
         <h3 className="font-serif text-xl leading-tight font-bold text-biru-tua">
           {cleanDisplayName(program.title)}
         </h3>
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
-          <span className="text-base font-bold text-teks">
+        <div className="flex flex-wrap items-end gap-x-5 gap-y-1">
+          <span className="text-base font-bold tabular-nums text-teks">
             {formatRupiahShort(program.budgetAllocated)}
           </span>
           <div className="flex flex-col gap-1">
@@ -223,26 +248,28 @@ function DocumentRow({ program }: { program: ProgramSummaryDto }) {
           </div>
         </div>
       </div>
-      <div
-        className={cn(
-          "flex w-24 shrink-0 flex-col items-center rounded-2xl px-3 py-2",
-          STATUS_STYLES[program.verificationStatus],
-        )}
-      >
-        <span className="font-serif text-[28px] leading-none font-bold">
-          {Math.round(program.realityGapScore)}
-        </span>
-        <span className="text-xs font-bold">
-          {VERIFICATION_STATUS_SHORT_LABELS[program.verificationStatus]}
-        </span>
+      <div className="flex shrink-0 items-center gap-3">
+        <div
+          className={cn(
+            "flex w-[92px] shrink-0 flex-col items-center justify-center rounded-2xl px-2.5 py-2.5 text-center",
+            STATUS_STYLES[program.verificationStatus],
+          )}
+        >
+          <span className="font-serif text-[28px] leading-none font-bold tabular-nums">
+            {Math.round(program.realityGapScore)}
+          </span>
+          <span className="mt-1 text-[11px] leading-tight font-bold">
+            {VERIFICATION_STATUS_SHORT_LABELS[program.verificationStatus]}
+          </span>
+        </div>
+        <Button
+          href={`/programs/${program.id}/dokumen`}
+          variant="outline"
+          className="shrink-0 gap-2 border-[1.5px] px-3.5 xl:px-4"
+        >
+          Buka dokumen <ArrowRight size={14} weight="bold" aria-hidden="true" />
+        </Button>
       </div>
-      <Button
-        href={`/programs/${program.id}/dokumen`}
-        variant="outline"
-        className="gap-2 border-[1.5px] px-4"
-      >
-        Buka dokumen <ArrowRight size={14} weight="bold" aria-hidden="true" />
-      </Button>
     </li>
   );
 }
@@ -270,7 +297,6 @@ export function DocumentBrowser({
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
   }, [programs]);
 
-  const keyword = query.trim().toLowerCase();
   const visible = programs
     .filter(
       (program) =>
@@ -278,13 +304,7 @@ export function DocumentBrowser({
         (agencies.length === 0 || agencies.includes(program.agency.name)) &&
         (statuses.length === 0 ||
           statuses.includes(program.verificationStatus)) &&
-        (!keyword ||
-          [
-            program.code,
-            program.title,
-            program.regionName,
-            program.agency.name,
-          ].some((field) => field.toLowerCase().includes(keyword))),
+        matchesDocumentQuery(program, query),
     )
     .sort(SORTS[sort].compare);
 
@@ -335,7 +355,7 @@ export function DocumentBrowser({
 
   return (
     <>
-      <section className="page-x flex flex-col gap-3 bg-biru-muda py-7 lg:hidden">
+      <section className="page-x flex flex-col gap-3.5 bg-biru-muda py-10 lg:hidden">
         <p className="text-sm font-bold tracking-[0.04em] text-biru-utama uppercase">
           Dokumen program
         </p>
@@ -348,7 +368,7 @@ export function DocumentBrowser({
         </p>
       </section>
 
-      <section className="page-x flex flex-col gap-3 bg-latar pt-5 lg:hidden">
+      <section className="page-x flex flex-col gap-4 bg-latar pt-7 pb-4 lg:hidden">
         <label className="flex items-center gap-3 rounded-2xl border-[1.5px] border-garis-tegas bg-white px-4 focus-within:border-biru-utama focus-within:ring-2 focus-within:ring-biru-utama">
           <MagnifyingGlass
             size={18}
@@ -370,8 +390,8 @@ export function DocumentBrowser({
               Filter{activeFilters > 0 && ` (${activeFilters})`}
             </Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Overlay className="animate-overlay fixed inset-0 z-[60] bg-biru-tua/60" />
-              <Dialog.Content className="animate-dialog fixed inset-x-0 bottom-0 z-[61] flex max-h-[92vh] flex-col gap-5 overflow-y-auto rounded-t-[28px] bg-white px-5 pt-3 pb-6 focus:outline-none">
+              <Dialog.Overlay className="animate-overlay fixed inset-0 z-[1300] bg-biru-tua/60" />
+              <Dialog.Content className="animate-dialog fixed inset-x-0 bottom-0 z-[1301] flex max-h-[88vh] flex-col gap-5 overflow-y-auto rounded-t-[28px] bg-white px-5 pt-3 pb-0 focus:outline-none">
                 <span
                   aria-hidden
                   className="mx-auto h-1 w-10 rounded-full bg-garis-tegas"
@@ -461,7 +481,7 @@ export function DocumentBrowser({
                     ))}
                   </div>
                 </fieldset>
-                <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="sticky bottom-0 -mx-5 grid grid-cols-2 gap-3 border-t border-garis bg-white px-5 pt-3 pb-5">
                   <Dialog.Close className="min-h-12 rounded-2xl border-[1.5px] border-biru-utama font-bold text-biru-utama">
                     Batal
                   </Dialog.Close>
@@ -497,7 +517,7 @@ export function DocumentBrowser({
         </p>
       </section>
 
-      <section className="page-x hidden flex-col items-start justify-between gap-10 bg-biru-tua py-14 lg:flex lg:flex-row lg:items-center">
+      <section className="page-x hidden flex-col items-start justify-between gap-12 bg-biru-tua py-16 lg:flex lg:flex-row lg:items-center lg:py-24">
         <div className="animate-fade-up flex max-w-[560px] flex-col gap-4">
           <p className="text-[15px] font-semibold tracking-[0.04em] text-kunyit uppercase sm:text-base">
             Dokumen program
@@ -550,7 +570,7 @@ export function DocumentBrowser({
         </div>
       </section>
 
-      <section className="page-x grid gap-8 bg-latar pt-2 pb-10 lg:grid-cols-[280px_1fr] lg:py-14">
+      <section className="page-x grid gap-8 bg-latar pt-4 pb-16 lg:grid-cols-[248px_1fr] lg:gap-10 lg:py-24 xl:grid-cols-[280px_1fr]">
         <aside className="hidden flex-col gap-5 lg:flex">
           <div className="flex flex-col gap-5 rounded-3xl border-[1.5px] border-garis bg-white p-5">
             <div className="flex items-center justify-between">
@@ -700,7 +720,7 @@ export function DocumentBrowser({
               className="bg-white"
             />
           ) : (
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-5 sm:gap-6">
               {pageItems.map((program) => (
                 <Fragment key={program.id}>
                   <MobileDocumentCard program={program} />

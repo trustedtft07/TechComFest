@@ -37,7 +37,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
       <Reveal>
         <VerificationForm program={program} />
       </Reveal>
-      <Reveal className="mt-10">
+      <Reveal>
         <AuditTrail program={program} />
       </Reveal>
     </>

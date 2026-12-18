@@ -35,10 +35,20 @@ export default async function JelajahPage({ searchParams }: JelajahPageProps) {
     ? sourcePrograms.find((program) => program.agency.id === filters.agencyId)?.agency.name
     : undefined;
 
+  const hasActiveFilter = Boolean(
+    filters.search ||
+      filters.region ||
+      filters.type ||
+      filters.category ||
+      filters.status ||
+      filters.agencyId,
+  );
+
   return (
     <ProgramExplorer
       key={query.toString()}
       programs={filtered.programs}
+      hasActiveFilter={hasActiveFilter}
       header={<ExploreHeader overview={filtered.overview} />}
       filters={
         <FilterPanel

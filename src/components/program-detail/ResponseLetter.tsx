@@ -66,8 +66,8 @@ export function ResponseLetter({ letter }: { letter: ResponseLetterData }) {
         tanggapan
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="animate-overlay fixed inset-0 z-[60] bg-biru-tua/70 backdrop-blur-sm" />
-        <Dialog.Content className="animate-dialog fixed top-1/2 left-1/2 z-[61] flex max-h-[90vh] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-white shadow-2xl focus:outline-none">
+        <Dialog.Overlay className="animate-overlay fixed inset-0 z-[1300] bg-biru-tua/70 backdrop-blur-sm" />
+        <Dialog.Content className="animate-dialog fixed top-1/2 left-1/2 z-[1301] flex max-h-[90vh] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-white shadow-2xl focus:outline-none">
           <div className="flex items-center gap-3 bg-biru-utama px-6 py-4 text-white">
             <span className="flex size-10 items-center justify-center rounded-xl bg-kunyit text-biru-tua">
               <FileText size={22} weight="bold" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function ResponseLetter({ letter }: { letter: ResponseLetterData }) {
             </Dialog.Close>
           </div>
           <div className="flex flex-1 flex-col gap-5 overflow-y-auto bg-[#fffdf7] px-7 py-6">
-            <div className="flex justify-between gap-4 border-b border-garis pb-4">
+            <div className="flex flex-wrap justify-between gap-4 border-b border-garis pb-4">
               <div>
                 <p className="text-[10px] font-bold tracking-[1.2px] text-teks-redup uppercase">
                   Dari

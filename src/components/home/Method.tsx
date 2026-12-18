@@ -21,7 +21,7 @@ const STEPS = [
 
 export function Method() {
   return (
-    <section className="page-x flex flex-col gap-12 bg-latar py-20 lg:flex-row lg:gap-20 lg:py-28">
+    <section className="page-x flex flex-col gap-12 bg-latar py-20 sm:py-24 lg:flex-row lg:gap-20 lg:py-32">
       <div className="flex flex-col gap-3.5 lg:w-[480px] lg:shrink-0">
         <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
           Cara kami memeriksa
@@ -32,7 +32,7 @@ export function Method() {
         </p>
         <div className="relative mt-2.5 h-[220px] w-full max-w-[480px] sm:h-[330px]">
           <Image
-            src="/images/puskesmas.jpg"
+            src="/images/puskesmas.webp"
             alt="Bangunan puskesmas pembantu yang sedang direhabilitasi"
             fill
             sizes="(min-width: 1024px) 480px, 100vw"

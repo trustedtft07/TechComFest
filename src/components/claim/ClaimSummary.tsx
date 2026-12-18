@@ -22,8 +22,7 @@ export function ClaimSummary({
   const shortCount = items.length - intactCount;
 
   return (
-    <div className="flex flex-col gap-6 xl:sticky xl:top-6 xl:w-[430px] xl:shrink-0">
-      <aside className="flex flex-col gap-5 rounded-tl-[110px] rounded-tr-[30px] rounded-b-[30px] bg-biru-tua p-[34px] text-white">
+    <aside className="flex flex-col gap-5 rounded-tl-[48px] rounded-tr-[30px] rounded-b-[30px] bg-biru-tua p-6 text-white sm:rounded-tl-[110px] sm:p-[34px] xl:sticky xl:top-28 xl:w-[430px] xl:shrink-0 xl:self-start">
         <p className="text-sm font-bold tracking-[1.4px] opacity-70">
           RINGKASAN KLAIM
         </p>
@@ -79,22 +78,28 @@ export function ClaimSummary({
           pantauan.
         </p>
       </aside>
-      <section className="flex flex-1 flex-col gap-3.5 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-8">
+  );
+}
+
+export function ClaimHelp() {
+  return (
+    <div className="flex flex-col justify-between gap-5 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-8 lg:flex-row lg:items-center">
+      <div className="flex max-w-[680px] flex-col gap-2">
         <SectionLabel>Butuh bantuan?</SectionLabel>
-        <h2 className="font-serif text-[26px] leading-[1.2] font-bold text-biru-tua">
+        <h3 className="font-serif text-[24px] leading-[1.2] font-bold text-biru-tua sm:text-[26px]">
           Kupon tidak terbaca atau tidak cocok?
-        </h2>
+        </h3>
         <p className="text-base leading-normal text-teks-redup">
-          Kalau kamera tidak bisa memindai, ketik kode yang tercetak di paketmu.
-          Kode contoh tersedia di langkah pertama.
+          Kalau kamera tidak bisa memindai, ketik kode yang tercetak di paketmu
+          pada jalur input manual di atas.
         </p>
-        <a
-          href="#kode-manual"
-          className="mt-auto inline-flex w-fit items-center rounded-[14px] border-2 border-biru-utama px-6 py-3 text-base font-bold text-biru-utama"
-        >
-          Ketik kode manual
-        </a>
-      </section>
+      </div>
+      <a
+        href="#kode-manual"
+        className="inline-flex min-h-11 w-fit shrink-0 items-center rounded-[14px] border-2 border-biru-utama px-6 py-3 text-base font-bold text-biru-utama hover:bg-biru-muda/40"
+      >
+        Ketik kode manual
+      </a>
     </div>
   );
 }

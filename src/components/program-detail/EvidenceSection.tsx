@@ -7,7 +7,7 @@ export function EvidenceSection({ program }: { program: ProgramDetailDto }) {
   const reports = program.citizenVerifications;
 
   return (
-    <section className="page-x flex flex-col gap-5 pt-10 pb-6 lg:gap-7 lg:pt-12">
+    <section className="page-x flex flex-col gap-7 border-t border-garis pt-14 pb-14 lg:gap-9 lg:pt-24 lg:pb-24">
       <div className="flex max-w-[860px] flex-col gap-1.5">
         <h2 className="font-serif text-[26px] font-bold text-biru-tua sm:text-[32px]">
           Bukti dinas dibanding laporan warga
@@ -17,11 +17,11 @@ export function EvidenceSection({ program }: { program: ProgramDetailDto }) {
           bisa melapor dan isi laporannya terbuka untuk dibaca.
         </p>
       </div>
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
         <EvidenceTimeline program={program} />
         <div
           id="laporan-warga"
-          className="flex flex-1 flex-col gap-1 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-5 sm:p-7"
+          className="flex flex-1 scroll-mt-28 flex-col gap-1 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-5 sm:p-7"
         >
           <h3 className="font-serif text-[22px] font-bold text-biru-tua">
             Laporan warga di lokasi

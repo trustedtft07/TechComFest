@@ -12,7 +12,7 @@ import {
   parseProgramImportContent,
   type CsvImportParseResult,
 } from "@/lib/csv-import";
-import { formatRupiahShort } from "@/lib/format";
+import { cleanDisplayName, formatRupiahShort } from "@/lib/format";
 import { GAP_RULE_SHORT_LABELS } from "@/lib/labels";
 import type {
   ImportResponse,
@@ -127,7 +127,7 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
 
   return (
     <section className="bg-biru-tua">
-      <div className="page-x flex flex-col gap-10 pt-[88px] pb-24">
+      <div className="page-x flex flex-col gap-12 py-20 lg:py-28">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-[700px] flex-col gap-2.5">
             <SectionLabel tone="light">Impor massal</SectionLabel>
@@ -149,7 +149,7 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
         </div>
 
         <div className="flex flex-col gap-8 lg:flex-row">
-          <div className="flex flex-col gap-5 rounded-tl-[90px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-white p-[30px] lg:w-[440px] lg:shrink-0">
+          <div className="flex flex-col gap-5 rounded-tl-[48px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-white p-5 sm:rounded-tl-[90px] sm:p-[30px] lg:w-[440px] lg:shrink-0">
             <input
               id="berkas-impor"
               type="file"
@@ -200,7 +200,7 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
             </Button>
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-[28px] bg-white p-[30px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-[28px] bg-white p-5 sm:p-[30px]">
             <h3 className="font-serif text-2xl font-bold text-biru-tua">
               Pratinjau validasi dan prediksi skor
             </h3>
@@ -217,22 +217,29 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
                   {result.programs.map((program) => (
                     <li
                       key={program.id}
-                      className="flex flex-wrap items-center gap-4 rounded-2xl border border-garis bg-latar px-5 py-4"
+                      className="flex flex-col items-start gap-3 rounded-2xl border border-garis bg-latar px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5"
                     >
-                      <span className="rounded-[10px] bg-biru-tua px-3 py-2 text-[15px] font-bold text-white">
-                        {program.code}
-                      </span>
+                      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
+                        <span className="shrink-0 rounded-[10px] bg-biru-tua px-3 py-2 text-sm font-bold text-white sm:text-[15px]">
+                          {program.code}
+                        </span>
+                        <span className="sm:hidden">
+                          <ScorePill program={program} />
+                        </span>
+                      </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                        <p className="text-lg leading-[1.3] font-bold text-biru-tua">
-                          {program.title}
+                        <p className="text-base leading-[1.3] font-bold text-biru-tua sm:text-lg">
+                          {cleanDisplayName(program.title)}
                         </p>
-                        <p className="text-[15px] font-medium tabular-nums text-teks-redup">
-                          {formatRupiahShort(program.budgetAllocated)} Cair{" "}
+                        <p className="text-sm font-medium tabular-nums text-teks-redup sm:text-[15px]">
+                          {formatRupiahShort(program.budgetAllocated)}, cair{" "}
                           {Math.round(program.disbursementPct)}%, fisik{" "}
                           {Math.round(program.officialProgressPct)}%
                         </p>
                       </div>
-                      <ScorePill program={program} />
+                      <span className="hidden shrink-0 sm:inline-flex">
+                        <ScorePill program={program} />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -263,11 +270,12 @@ export function BulkImport({ onImported }: { onImported: () => void }) {
                   {source.parsed.rows.slice(0, PREVIEW_ROW_LIMIT).map((row) => (
                     <li
                       key={`${row.rowNumber}-${row.rawCode}`}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-garis bg-latar px-4 py-3"
+                      className="flex flex-col items-start gap-2.5 rounded-2xl border border-garis bg-latar px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <p className="truncate text-[15px] font-bold text-biru-tua">
-                          Baris {row.rowNumber}: {row.rawCode} - {row.rawTitle}
+                        <p className="text-[15px] leading-snug font-bold text-biru-tua">
+                          Baris {row.rowNumber}: {row.rawCode} -{" "}
+                          {cleanDisplayName(row.rawTitle)}
                         </p>
                         {row.isValid && row.data ? (
                           <p className="text-sm tabular-nums text-teks-redup">

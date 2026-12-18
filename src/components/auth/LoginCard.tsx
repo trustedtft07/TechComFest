@@ -60,12 +60,24 @@ async function postJson(url: string, body: object): Promise<{ user: SessionUser 
 
 export function LoginCard({ nextPath, authError }: LoginCardProps) {
   const router = useRouter();
-  const { googleAuthEnabled } = useSession();
+  const { user: currentUser, googleAuthEnabled, refresh } = useSession();
   const [role, setRole] = useState<UserRole>("citizen");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(authError ? (AUTH_ERROR_MESSAGES[authError] ?? "Login gagal. Coba lagi.") : null);
+
+  async function signOut() {
+    setBusy(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      notifySessionChanged();
+      refresh();
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function signIn(request: () => Promise<{ user: SessionUser }>) {
     setBusy(true);
@@ -92,6 +104,32 @@ export function LoginCard({ nextPath, authError }: LoginCardProps) {
   return (
     <div className="animate-pop flex w-full max-w-[520px] flex-col gap-[22px] rounded-tl-[28px] rounded-tr-[90px] rounded-b-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-10">
       <h2 className="font-serif text-4xl font-bold text-biru-tua">Masuk</h2>
+
+      {currentUser && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-biru-utama/30 bg-biru-muda p-4 text-sm text-biru-tua">
+          <p className="leading-snug">
+            Kamu sedang masuk sebagai{" "}
+            <strong className="font-bold">{currentUser.name}</strong> (
+            {DEMO_NOTES[currentUser.role].title}).
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              href={ROLE_HOME[currentUser.role]}
+              className="min-h-10 flex-1 px-4 py-2 text-sm"
+            >
+              Lanjut ke beranda akun
+            </Button>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => void signOut()}
+              className="min-h-10 bg-white px-4 py-2 text-sm"
+            >
+              Keluar
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div role="tablist" aria-label="Peran" className="flex gap-1 rounded-[14px] bg-biru-muda p-[5px]">
         {ROLE_TABS.map(({ role: value, label }) => (

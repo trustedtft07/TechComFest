@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ToastProvider>
           <SiteHeader />
           <RoleBand />
-          <main>{children}</main>
+          <main className="min-h-screen">{children}</main>
           <SiteFooter />
           <RoleSwitcher />
         </ToastProvider>

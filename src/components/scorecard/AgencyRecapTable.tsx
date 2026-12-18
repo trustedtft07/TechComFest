@@ -91,7 +91,7 @@ function AgencyCard({ agency }: { agency: RankedAgency }) {
 }
 
 const ROW_GRID =
-  "grid min-w-[1040px] grid-cols-[90px_290px_190px_190px_200px_minmax(0,1fr)] items-center px-8";
+  "grid min-w-[1080px] grid-cols-[72px_minmax(220px,1.4fr)_150px_140px_185px_minmax(160px,auto)] items-center gap-4 px-7";
 
 export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
   const [filter, setFilter] = useState<ProgramType | "all">("all");
@@ -112,7 +112,7 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
   return (
     <section
       id="rekapitulasi"
-      className="relative scroll-mt-6 overflow-hidden bg-latar lg:bg-biru-tua"
+      className="relative scroll-mt-28 overflow-hidden bg-latar lg:bg-biru-tua"
     >
       <Image
         src="/images/peta-indonesia.svg"
@@ -121,7 +121,7 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
         height={276}
         className="pointer-events-none absolute inset-0 hidden size-full max-w-none object-cover brightness-0 invert opacity-10 lg:block"
       />
-      <div className="page-x relative flex flex-col gap-5 pt-12 pb-12 lg:gap-[30px] lg:pt-[88px] lg:pb-24">
+      <div className="page-x relative flex flex-col gap-7 pt-16 pb-16 lg:gap-10 lg:pt-28 lg:pb-28">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex flex-col gap-2.5">
             <SectionLabel tone="light-desktop">Rekapitulasi</SectionLabel>
@@ -192,7 +192,7 @@ export function AgencyRecapTable({ agencies }: { agencies: RankedAgency[] }) {
           <div
             role="table"
             aria-label="Rekapitulasi akuntabilitas instansi"
-            className="min-w-[1040px]"
+            className="min-w-[1080px]"
           >
             <div
               role="row"

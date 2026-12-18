@@ -7,7 +7,7 @@ import type { ProgramSummaryDto } from "@/types";
 
 export function Anomalies({ programs }: { programs: ProgramSummaryDto[] }) {
   return (
-    <section className="page-x flex flex-col gap-12 bg-latar py-20 lg:flex-row lg:gap-16 lg:py-28">
+    <section className="page-x flex flex-col gap-12 bg-latar py-20 sm:py-24 lg:flex-row lg:gap-16 lg:py-32">
       <div className="flex flex-col gap-5 lg:w-[360px] lg:shrink-0">
         <h2 className="text-[30px] sm:text-[38px] leading-[1.12] font-extrabold tracking-[-0.76px] text-biru-indigo">
           Ada yang janggal di sekitarmu?

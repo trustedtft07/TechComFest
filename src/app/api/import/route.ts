@@ -1,6 +1,7 @@
 import Papa from "papaparse";
 import type { z } from "zod";
 import { prisma } from "@/lib/db";
+import { cleanDisplayName } from "@/lib/format";
 import {
   guardMutationRequest,
   jsonError,
@@ -108,19 +109,30 @@ export async function POST(request: Request) {
   let updatedCount = 0;
   const affectedIds: string[] = [];
 
-  for (const { row, startDate, endDate } of validatedRows) {
+  const existingAgencies = await prisma.agency.findMany({
+    select: { id: true, name: true },
+  });
+  const agencyByNormalizedName = new Map(
+    existingAgencies.map((item) => [
+      cleanDisplayName(item.name).toLowerCase(),
+      item.id,
+    ]),
+  );
 
-    let agency = await prisma.agency.findFirst({
-      where: { name: { equals: row.agencyName, mode: "insensitive" } },
-    });
-    if (!agency) {
-      agency = await prisma.agency.create({
+  for (const { row, startDate, endDate } of validatedRows) {
+    const cleanAgencyName = cleanDisplayName(row.agencyName);
+    const normalizedAgencyKey = cleanAgencyName.toLowerCase();
+    let agencyId = agencyByNormalizedName.get(normalizedAgencyKey);
+    if (!agencyId) {
+      const createdAgency = await prisma.agency.create({
         data: {
-          name: row.agencyName,
+          name: cleanAgencyName,
           region: row.agencyRegion,
           agencyType: "OPD Impor",
         },
       });
+      agencyId = createdAgency.id;
+      agencyByNormalizedName.set(normalizedAgencyKey, agencyId);
     }
 
     const existing = await prisma.program.findUnique({
@@ -129,8 +141,8 @@ export async function POST(request: Request) {
     });
 
     const payload = {
-      agencyId: agency.id,
-      title: row.title,
+      agencyId,
+      title: cleanDisplayName(row.title),
       programType: row.programType,
       category: row.category,
       description: row.description,
@@ -142,7 +154,7 @@ export async function POST(request: Request) {
       budgetDisbursed: row.budgetDisbursed,
       disbursementPct: calculateDisbursementPct(row.budgetAllocated, row.budgetDisbursed),
       officialProgressPct: row.officialProgressPct,
-      contractorOrDistributor: row.contractorOrDistributor,
+      contractorOrDistributor: cleanDisplayName(row.contractorOrDistributor),
       regionName: row.regionName,
       latitude: row.latitude,
       longitude: row.longitude,

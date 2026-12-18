@@ -42,15 +42,17 @@ function SelectField({
   allLabel,
   value,
   options,
+  className,
 }: {
   name: string;
   label: string;
   allLabel?: string;
   value?: string;
   options: ReadonlyArray<{ value: string; label: string }>;
+  className?: string;
 }): ReactNode {
   return (
-    <label className={FIELD_CLASS}>
+    <label className={`${FIELD_CLASS} ${className ?? ""}`}>
       <span className="text-[11px] font-medium text-teks-redup">{label}</span>
       <select name={name} defaultValue={value ?? ""} className={CONTROL_CLASS}>
         {allLabel && <option value="">{allLabel}</option>}
@@ -93,8 +95,8 @@ export function FilterPanel({
         {filters.agencyId && (
           <input type="hidden" name="agencyId" value={filters.agencyId} />
         )}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <label className={`${FIELD_CLASS} flex-1 lg:min-w-[230px]`}>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 lg:grid-cols-12">
+          <label className={`${FIELD_CLASS} col-span-2 sm:col-span-6 lg:col-span-5`}>
             <span className="text-[11px] font-medium text-teks-redup">Cari</span>
             <input
               type="search"
@@ -104,50 +106,56 @@ export function FilterPanel({
               className={`${CONTROL_CLASS} placeholder:font-normal placeholder:text-teks-redup`}
             />
           </label>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-center">
-            <SelectField
-              name="region"
-              label="Wilayah"
-              allLabel="Semua wilayah"
-              value={filters.region}
-              options={regions.map((region) => ({ value: region, label: region }))}
-            />
-            <SelectField
-              name="type"
-              label="Jenis"
-              allLabel="Semua jenis"
-              value={filters.type}
-              options={TYPE_OPTIONS}
-            />
-            <SelectField
-              name="category"
-              label="Kategori"
-              allLabel="Semua kategori"
-              value={filters.category}
-              options={categories.map((category) => ({
-                value: category,
-                label: category,
-              }))}
-            />
-            <SelectField
-              name="status"
-              label="Status"
-              allLabel="Semua status"
-              value={filters.status}
-              options={Object.entries(VERIFICATION_STATUS_SHORT_LABELS).map(
-                ([value, label]) => ({ value, label }),
-              )}
-            />
-            <SelectField
-              name="sort"
-              label="Urutkan"
-              value={filters.sort ?? "gap_desc"}
-              options={SORT_OPTIONS}
-            />
-            <Button type="submit" className="col-span-2 rounded-[14px] px-7 py-4 sm:col-span-1 lg:self-stretch">
-              Terapkan
-            </Button>
-          </div>
+          <SelectField
+            name="region"
+            label="Wilayah"
+            allLabel="Semua wilayah"
+            value={filters.region}
+            options={regions.map((region) => ({ value: region, label: region }))}
+            className="sm:col-span-2 lg:col-span-3"
+          />
+          <SelectField
+            name="type"
+            label="Jenis"
+            allLabel="Semua jenis"
+            value={filters.type}
+            options={TYPE_OPTIONS}
+            className="sm:col-span-2 lg:col-span-2"
+          />
+          <SelectField
+            name="status"
+            label="Status"
+            allLabel="Semua status"
+            value={filters.status}
+            options={Object.entries(VERIFICATION_STATUS_SHORT_LABELS).map(
+              ([value, label]) => ({ value, label }),
+            )}
+            className="sm:col-span-2 lg:col-span-2"
+          />
+          <SelectField
+            name="category"
+            label="Kategori"
+            allLabel="Semua kategori"
+            value={filters.category}
+            options={categories.map((category) => ({
+              value: category,
+              label: category,
+            }))}
+            className="sm:col-span-2 lg:col-span-5"
+          />
+          <SelectField
+            name="sort"
+            label="Urutkan"
+            value={filters.sort ?? "gap_desc"}
+            options={SORT_OPTIONS}
+            className="col-span-2 sm:col-span-2 lg:col-span-4"
+          />
+          <Button
+            type="submit"
+            className="col-span-2 rounded-[14px] px-7 py-4 sm:col-span-2 lg:col-span-3"
+          >
+            Terapkan
+          </Button>
         </div>
       </form>
     </div>

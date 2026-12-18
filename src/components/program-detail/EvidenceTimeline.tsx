@@ -100,27 +100,33 @@ export function EvidenceTimeline({ program }: { program: ProgramDetailDto }) {
             {update.note && (
               <p className="text-[15px] text-teks">{update.note}</p>
             )}
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-garis-tegas bg-latar p-2.5 sm:flex-nowrap sm:pr-3.5">
-              <div className="relative h-[60px] w-[84px] shrink-0">
-                <Image
-                  src={resolveProgramPhoto(update.photoUrl, program)}
-                  alt={`Bukti foto ${MILESTONE_LABELS[update.milestoneStage]}`}
-                  fill
-                  sizes="84px"
-                  className="rounded-[10px] object-cover"
-                />
+            <div className="flex flex-col gap-3 rounded-2xl border-[1.5px] border-garis-tegas bg-latar p-3 sm:flex-row sm:items-center sm:p-2.5 sm:pr-3.5">
+              <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
+                <div className="relative h-[60px] w-[84px] shrink-0">
+                  <Image
+                    src={resolveProgramPhoto(update.photoUrl, program)}
+                    alt={`Bukti foto ${MILESTONE_LABELS[update.milestoneStage]}`}
+                    fill
+                    sizes="84px"
+                    className="rounded-[10px] object-cover"
+                  />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                  <p className="text-[15px] leading-snug font-bold text-biru-tua">
+                    Foto bukti{" "}
+                    {MILESTONE_LABELS[update.milestoneStage].toLowerCase()}
+                  </p>
+                  <p className="text-sm leading-snug text-teks-redup">
+                    Diunggah {cleanDisplayName(update.createdByName)},{" "}
+                    {formatDate(update.createdAt)}
+                  </p>
+                </div>
               </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <p className="text-[15px] font-bold text-biru-tua">
-                  Foto bukti{" "}
-                  {MILESTONE_LABELS[update.milestoneStage].toLowerCase()}
-                </p>
-                <p className="text-sm text-teks-redup">
-                  Diunggah {cleanDisplayName(update.createdByName)},{" "}
-                  {formatDate(update.createdAt)}
-                </p>
-              </div>
-              <EvidenceViewer photos={photos} startIndex={updateIndex} />
+              <EvidenceViewer
+                photos={photos}
+                startIndex={updateIndex}
+                triggerClassName="w-full sm:w-auto"
+              />
             </div>
           </TimelineEntry>
         ))}

@@ -10,9 +10,10 @@ describe("aid claim helpers", () => {
       { name: "Minyak", standard: "2 L" },
       { name: "Benih", standard: "5 kg" },
     ]);
-    expect(parsePackageItems("10 kg Beras + 2 liter Minyak goreng + Selimut")).toEqual([
+    expect(parsePackageItems("10 kg Beras + 2 liter Minyak goreng + 20 m selang + Selimut")).toEqual([
       { name: "Beras", standard: "10 kg" },
       { name: "Minyak goreng", standard: "2 liter" },
+      { name: "selang", standard: "20 m" },
       { name: "Selimut", standard: "" },
     ]);
   });

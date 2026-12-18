@@ -10,12 +10,12 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'none'",
   "object-src 'none'",
   isProd
-    ? "script-src 'self' 'unsafe-inline'"
-    : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    ? "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com"
+    : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   ...(isProd ? ["upgrade-insecure-requests"] : []),
@@ -44,7 +44,7 @@ const NO_STORE_HEADERS = [
 ];
 
 const STATIC_ASSET_CACHE_HEADERS = [
-  { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+  { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" },
 ];
 
 const nextConfig: NextConfig = {

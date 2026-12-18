@@ -19,9 +19,13 @@ const DECISIONS = Object.keys(AUDITOR_DECISION_HINTS) as Decision[];
 function DecisionForm({
   item,
   onSaved,
+  nextClarifiedProgramId,
+  onSelectProgram,
 }: {
   item: QueueItem;
   onSaved: () => void;
+  nextClarifiedProgramId?: string | null;
+  onSelectProgram?: (programId: string) => void;
 }) {
   const { latest, alerts } = item;
   const [decision, setDecision] = useState<Decision | null>(
@@ -93,14 +97,31 @@ function DecisionForm({
             )}
           </>
         ) : (
-          <p className="leading-[1.45] text-teks-redup">
-            OPD belum mengirim klarifikasi. Keputusan audit bisa ditetapkan
-            setelah jawaban resmi masuk.
-          </p>
+          <div className="flex flex-col items-start gap-3">
+            <p className="leading-[1.45] text-teks-redup">
+              OPD belum mengirim klarifikasi. Keputusan audit baru aktif setelah
+              jawaban resmi masuk.
+            </p>
+            {nextClarifiedProgramId && onSelectProgram && (
+              <Button
+                variant="outline"
+                onClick={() => onSelectProgram(nextClarifiedProgramId)}
+                className="min-h-10 bg-white px-4 py-2 text-sm"
+              >
+                Buka kasus yang sudah diklarifikasi
+              </Button>
+            )}
+          </div>
         )}
       </div>
 
-      <fieldset disabled={!latest} className="flex flex-col gap-3.5">
+      <fieldset
+        disabled={!latest}
+        className={cn(
+          "flex flex-col gap-3.5",
+          !latest && "opacity-55",
+        )}
+      >
         <legend className="mb-3.5 text-[17px] font-bold text-teks">
           Tetapkan status verifikasi
         </legend>
@@ -110,7 +131,8 @@ function DecisionForm({
             <label
               key={value}
               className={cn(
-                "flex cursor-pointer items-center gap-3.5 rounded-2xl px-[18px] py-4 focus-within:ring-2 focus-within:ring-biru-utama focus-within:ring-offset-2",
+                "flex items-center gap-3.5 rounded-2xl px-[18px] py-4 focus-within:ring-2 focus-within:ring-biru-utama focus-within:ring-offset-2",
+                latest ? "cursor-pointer" : "cursor-not-allowed",
                 checked
                   ? "border-[2.5px] border-biru-utama bg-biru-muda"
                   : "border-[1.5px] border-garis-tegas bg-white",
@@ -166,7 +188,7 @@ function DecisionForm({
           maxLength={1000}
           disabled={!latest}
           placeholder="Tulis dasar keputusan agar tercatat di jejak audit publik."
-          className={`${FIELD_CONTROL} min-h-24 flex-1 resize-none`}
+          className={`${FIELD_CONTROL} min-h-24 flex-1 resize-none disabled:cursor-not-allowed disabled:opacity-60`}
         />
       </Field>
 
@@ -199,12 +221,16 @@ function DecisionForm({
 export function AuditDecisionPanel({
   item,
   onSaved,
+  nextClarifiedProgramId,
+  onSelectProgram,
 }: {
   item: QueueItem | null;
   onSaved: () => void;
+  nextClarifiedProgramId?: string | null;
+  onSelectProgram?: (programId: string) => void;
 }) {
   return (
-    <aside className="flex flex-col gap-5 rounded-tl-[28px] rounded-tr-[100px] rounded-br-[28px] rounded-bl-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-[34px] lg:sticky lg:top-28 lg:w-[470px] lg:shrink-0 lg:self-start">
+    <aside className="flex flex-col gap-5 rounded-tl-[28px] rounded-tr-[100px] rounded-br-[28px] rounded-bl-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-[34px] lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:w-[470px] lg:shrink-0 lg:self-start lg:overflow-y-auto">
       {item ? (
         <div key={item.program.id} className="animate-fade-in flex flex-col gap-5">
           <div className="flex items-center gap-3">
@@ -215,7 +241,12 @@ export function AuditDecisionPanel({
               Keputusan audit {item.program.code}
             </h2>
           </div>
-          <DecisionForm item={item} onSaved={onSaved} />
+          <DecisionForm
+            item={item}
+            onSaved={onSaved}
+            nextClarifiedProgramId={nextClarifiedProgramId}
+            onSelectProgram={onSelectProgram}
+          />
         </div>
       ) : (
         <p className="text-[17px] leading-normal text-teks-redup">

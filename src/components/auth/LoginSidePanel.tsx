@@ -23,7 +23,7 @@ export function LoginSidePanel({ programCount }: { programCount: number }) {
         </p>
         <div className="group relative h-[168px] w-full shrink-0 overflow-hidden rounded-[26px] rounded-tr-[84px]">
           <Image
-            src="/images/jembatan.jpg"
+            src="/images/jembatan.webp"
             alt=""
             fill
             sizes="496px"

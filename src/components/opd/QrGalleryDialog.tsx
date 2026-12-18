@@ -24,8 +24,8 @@ export function QrGalleryDialog({ cards }: { cards: QrGalleryCard[] }) {
         Lihat semua {cards.length} kartu
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="animate-overlay fixed inset-0 z-[60] bg-biru-tua/70 backdrop-blur-sm print:hidden" />
-        <Dialog.Content className="animate-dialog fixed top-1/2 left-1/2 z-[61] flex max-h-[92vh] w-[min(1040px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-3xl bg-latar p-6 focus:outline-none print:hidden">
+        <Dialog.Overlay className="animate-overlay fixed inset-0 z-[1300] bg-biru-tua/70 backdrop-blur-sm print:hidden" />
+        <Dialog.Content className="animate-dialog fixed top-1/2 left-1/2 z-[1301] flex max-h-[92vh] w-[min(1040px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-3xl bg-latar p-6 focus:outline-none print:hidden">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <Dialog.Title className="font-serif text-2xl font-bold text-biru-tua">

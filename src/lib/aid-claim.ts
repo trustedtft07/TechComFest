@@ -12,7 +12,7 @@ export const ITEM_MARK_LABELS: Record<ItemMark, string> = {
 
 const CLAIM_CODE_IN_TEXT = /[A-Z0-9]+(?:-[A-Z0-9]+)+/;
 const LEADING_QTY_PATTERN =
-  /^(\d+(?:[.,]\d+)?(?:\s*(?:kg|gr|g|liter|l|ml|pcs|buah|paket|butir|bungkus|botol|kaleng|dus|sak|pack))?)\s+(.+)$/i;
+  /^(\d+(?:[.,]\d+)?(?:\s*(?:kg|gr|g|liter|l|ml|meter|m|cm|unit|set|ekor|batang|lembar|roll|pcs|buah|paket|butir|bungkus|botol|kaleng|dus|sak|pack))?)\s+(.+)$/i;
 const TRAILING_QTY_PATTERN = /^([^\d].+?)\s+(\d.*)$/;
 
 function parseUrlSafe(text: string): URL | null {

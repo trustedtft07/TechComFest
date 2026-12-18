@@ -47,7 +47,7 @@ export function ProgramHero({ program }: { program: ProgramDetailDto }) {
   );
 
   return (
-    <section className="pb-10 lg:pb-16">
+    <section className="pb-12 lg:pb-20">
       <div className="page-x relative flex min-h-[360px] flex-col items-start gap-4 overflow-hidden rounded-br-[80px] pt-6 pb-10 lg:min-h-[480px] lg:rounded-br-[140px] lg:pt-9 lg:pb-28">
         <Image
           src={getProgramPhotoUrl(program, program)}
@@ -95,7 +95,7 @@ export function ProgramHero({ program }: { program: ProgramDetailDto }) {
 
       <div
         style={{ animationDelay: "100ms" }}
-        className="page-x animate-fade-up relative lg:-mt-[70px]"
+        className="page-x animate-fade-up relative mt-5 lg:-mt-[70px]"
       >
         <div className="flex flex-col gap-6 rounded-3xl border-[1.5px] border-garis-tegas bg-white px-6 py-6 lg:flex-row lg:items-center lg:py-6 lg:pr-7 lg:pl-9">
           <dl className="grid flex-1 gap-5 sm:grid-cols-3">

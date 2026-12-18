@@ -36,7 +36,7 @@ export function QuickMenu() {
   return (
     <section
       aria-label="Menu cepat"
-      className="page-x grid grid-cols-2 gap-4 py-14 sm:gap-7 lg:grid-cols-4 lg:py-20"
+      className="page-x grid grid-cols-2 gap-4 border-t border-garis/60 py-16 sm:gap-7 sm:py-20 lg:grid-cols-4 lg:py-24"
     >
       {QUICK_LINKS.map(({ href, icon, title, note, cta }) => (
         <Link

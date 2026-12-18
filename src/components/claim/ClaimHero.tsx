@@ -44,8 +44,8 @@ export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
         className="pointer-events-none object-cover opacity-55"
         priority
       />
-      <div className="page-x relative flex flex-col xl:min-h-[690px] xl:justify-center">
-        <div className="animate-fade-up flex max-w-[560px] flex-col items-start gap-[18px] py-10 xl:gap-[22px] xl:py-0">
+      <div className="page-x relative flex flex-col xl:min-h-[720px] xl:justify-center">
+        <div className="animate-fade-up flex max-w-[560px] flex-col items-start gap-[18px] py-14 sm:py-20 xl:gap-[22px] xl:py-16">
           <SectionLabel>Klaim bantuan</SectionLabel>
           <h1 className="font-serif text-[30px] leading-[1.16] font-bold text-biru-tua sm:text-[54px]">
             Paket sudah di tanganmu? Cocokkan dengan kuponnya.
@@ -56,7 +56,7 @@ export function ClaimHero({ monitoredPackages, sampleCoupon }: ClaimHeroProps) {
           </p>
           <div className="flex w-full flex-col gap-3 pt-1.5 sm:w-auto sm:flex-row">
             <Button
-              href="#tiga-langkah"
+              href="#pindai-qr"
               className="w-full justify-center gap-2.5 px-[26px] py-4 text-[17px] sm:w-auto"
             >
               <Image

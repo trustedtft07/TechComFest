@@ -413,6 +413,38 @@ function resolveProgramOrderBy(sort: string | null): Prisma.ProgramOrderByWithRe
   return [{ realityGapScore: "desc" }, { createdAt: "desc" }];
 }
 
+function matchesProgramSearch(
+  row: {
+    code: string;
+    title: string;
+    regionName: string;
+    category: string;
+    contractorOrDistributor: string;
+    agency: { name: string };
+  },
+  query: string,
+): boolean {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+
+  const codeLower = row.code.toLowerCase();
+  const fields = [
+    codeLower,
+    row.title.toLowerCase(),
+    row.regionName.toLowerCase(),
+    row.category.toLowerCase(),
+    row.contractorOrDistributor.toLowerCase(),
+    row.agency.name.toLowerCase(),
+  ];
+
+  return tokens.every((token) => {
+    if (codeLower.includes(token)) return true;
+    const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const wordStart = new RegExp(`(?:^|[\\s\\-/&(),.])${escaped}`, "i");
+    return fields.some((field) => wordStart.test(field));
+  });
+}
+
 export async function listProgramsWithOverview(
   searchParams: URLSearchParams
 ): Promise<ProgramListResponse> {
@@ -440,15 +472,20 @@ export async function listProgramsWithOverview(
       { title: { contains: search, mode: "insensitive" } },
       { code: { contains: search, mode: "insensitive" } },
       { regionName: { contains: search, mode: "insensitive" } },
+      { category: { contains: search, mode: "insensitive" } },
       { contractorOrDistributor: { contains: search, mode: "insensitive" } },
+      { agency: { name: { contains: search, mode: "insensitive" } } },
     ];
   }
 
-  const rows = await prisma.program.findMany({
+  const rawRows = await prisma.program.findMany({
     where,
     include: PROGRAM_SUMMARY_INCLUDE,
     orderBy: resolveProgramOrderBy(sort),
   });
+  const rows = search
+    ? rawRows.filter((row) => matchesProgramSearch(row, search))
+    : rawRows;
 
   const overview = buildImpactOverview(
     rows.map((row) => ({

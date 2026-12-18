@@ -60,7 +60,7 @@ export function ContractorRecapSection({
   return (
     <section
       id="pelaksana"
-      className="page-x flex scroll-mt-6 flex-col gap-6 overflow-x-clip bg-latar py-12 lg:gap-8 lg:py-20"
+      className="page-x flex scroll-mt-28 flex-col gap-7 overflow-x-clip bg-latar py-16 lg:gap-10 lg:py-28"
     >
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="flex max-w-[640px] flex-col gap-2">

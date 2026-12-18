@@ -110,11 +110,11 @@ function SummaryStrip({ totals }: { totals: ScorecardTotals }) {
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-0 lg:rounded-[26px] lg:border-[1.5px] lg:border-garis-tegas lg:bg-white lg:py-[26px]">
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-0 lg:rounded-[26px] lg:border-[1.5px] lg:border-garis-tegas lg:bg-white lg:py-[26px]">
       {items.map(({ icon, value, label, alert }) => (
-        <div
+        <li
           key={label}
-          className="flex flex-col items-start gap-1 rounded-2xl bg-white p-4 lg:flex-row lg:items-center lg:gap-4 lg:rounded-none lg:border-l-[1.5px] lg:border-garis lg:bg-transparent lg:px-7 lg:py-0 lg:first:border-l-0"
+          className="flex flex-col items-start gap-1 rounded-2xl border border-garis bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:gap-4 lg:rounded-none lg:border-0 lg:border-l-[1.5px] lg:border-garis lg:bg-transparent lg:px-7 lg:py-0 lg:shadow-none lg:first:border-l-0"
         >
           <span
             className={cn(
@@ -130,21 +130,21 @@ function SummaryStrip({ totals }: { totals: ScorecardTotals }) {
             />
           </span>
           <div className="flex flex-col">
-            <dd
+            <p
               className={cn(
                 "font-serif text-[28px] leading-[1.05] font-bold tabular-nums sm:text-[32px] lg:text-[38px]",
                 alert ? "text-bata" : "text-biru-tua",
               )}
             >
               {value}
-            </dd>
-            <dt className="text-sm font-medium text-teks-redup lg:text-[15px]">
+            </p>
+            <p className="text-sm font-medium text-teks-redup lg:text-[15px]">
               {label}
-            </dt>
+            </p>
           </div>
-        </div>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }
 
@@ -159,7 +159,7 @@ export function ScorecardHero({
     <section className="relative overflow-x-clip bg-latar">
       <div className="absolute inset-x-0 top-0 bottom-[60px] overflow-hidden rounded-br-[80px] bg-biru-tua lg:rounded-br-[140px]">
         <Image
-          src="/images/jembatan.jpg"
+          src="/images/jembatan.webp"
           alt=""
           fill
           sizes="100vw"

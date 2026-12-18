@@ -164,9 +164,9 @@ export function AidBatchGenerator({
       <section
         id="buat-qr"
         data-print-hidden
-        className="relative overflow-hidden bg-biru-tua"
+        className="relative scroll-mt-28 overflow-hidden bg-biru-tua"
       >
-        <div className="page-x relative flex flex-col gap-10 pt-[88px] pb-24">
+        <div className="page-x relative flex flex-col gap-12 py-20 lg:py-28">
           <div className="flex flex-col gap-2.5">
             <SectionLabel tone="light">Bantuan</SectionLabel>
             <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold text-white">
@@ -179,7 +179,7 @@ export function AidBatchGenerator({
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
             <form
               onSubmit={submit}
-              className="flex flex-col gap-[18px] rounded-tl-[90px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-white p-[34px] lg:w-[460px] lg:shrink-0"
+              className="flex flex-col gap-[18px] rounded-tl-[48px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-white p-5 sm:rounded-tl-[90px] sm:p-[34px] lg:w-[460px] lg:shrink-0"
             >
               {aidPrograms.length === 0 ? (
                 <p className="pt-8 text-[17px] text-teks-redup">
@@ -242,7 +242,7 @@ export function AidBatchGenerator({
               )}
             </form>
 
-            <div className="flex min-w-0 flex-1 flex-col gap-[22px] rounded-[28px] bg-white p-[34px]">
+            <div className="flex min-w-0 flex-1 flex-col gap-[22px] rounded-[28px] bg-white p-5 sm:p-[34px]">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="font-serif text-2xl font-bold text-biru-tua">
                   Pratinjau siap cetak

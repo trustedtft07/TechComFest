@@ -21,7 +21,7 @@ export default async function ProgramDocumentPage({ params }: DocumentPageProps)
   const program = await loadProgram((await params).id);
 
   return (
-    <div className="page-x flex flex-col gap-10 bg-latar pt-14 pb-24 xl:flex-row print:bg-white print:p-0">
+    <div className="page-x flex flex-col gap-10 bg-latar pt-12 pb-20 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28 xl:flex-row xl:gap-12 print:bg-white print:p-0">
       <DocumentSheet program={program} />
       <DocumentSidebar program={program} />
     </div>

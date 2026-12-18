@@ -143,7 +143,7 @@ export function VerificationForm({ program }: { program: ProgramDetailDto }) {
   }
 
   return (
-    <section id="verifikasi" className="page-x pt-10 pb-6">
+    <section id="verifikasi" className="page-x scroll-mt-28 border-t border-garis pt-14 pb-16 lg:pt-24 lg:pb-28">
       <form
         onSubmit={submit}
         className="flex flex-col gap-10 rounded-[32px] bg-biru-muda p-6 sm:p-9 lg:flex-row"

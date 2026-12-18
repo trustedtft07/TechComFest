@@ -8,10 +8,10 @@ type TwoTracksProps = {
 
 export function TwoTracks({ infrastructureCount, aidCount }: TwoTracksProps) {
   return (
-    <section aria-label="Dua jalur" className="page-x py-10 lg:py-16">
+    <section aria-label="Dua jalur" className="page-x border-t border-garis/60 py-16 sm:py-20 lg:py-24">
       <div className="grid overflow-hidden rounded-[28px] border border-garis lg:grid-cols-2">
         <article className="group relative flex flex-col items-start gap-4 overflow-hidden rounded-tl-[80px] rounded-bl-[28px] bg-biru-indigo px-6 py-14 sm:px-14 sm:py-16">
-          <Image src="/images/jembatan.jpg" alt="" fill sizes="50vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+          <Image src="/images/jembatan.webp" alt="" fill sizes="50vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
           <div className="absolute inset-0 bg-biru-tua/95" />
           <p className="relative text-sm leading-[1.4] font-semibold text-garis">
             {infrastructureCount} program berjalan

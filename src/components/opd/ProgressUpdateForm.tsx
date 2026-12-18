@@ -217,7 +217,7 @@ export function ProgressUpdateForm({
   return (
     <div
       id="unggah-progres"
-      className="flex min-w-0 scroll-mt-6 flex-col gap-5 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-9"
+      className="flex min-w-0 scroll-mt-28 flex-col gap-5 rounded-[28px] border-[1.5px] border-garis-tegas bg-white p-6 sm:p-9"
     >
       <h3 className="font-serif text-[26px] leading-[1.2] font-bold text-biru-tua">
         Unggah progres fisik bertahap

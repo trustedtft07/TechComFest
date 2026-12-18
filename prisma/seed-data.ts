@@ -255,12 +255,15 @@ function buildStandardUpdates(
   ];
 
   if (progressPct >= 50) {
+    const startMs = d(startIso).getTime();
+    const endMs = d(endIso).getTime();
+    const midDate = new Date(Math.round((startMs + endMs) / 2));
     updates.push({
       milestoneStage: "stage_50",
       reportedProgressPct: Math.min(progressPct, 60),
       note: "Pekerjaan struktur utama melewati separuh target volume kontrak.",
       photoUrl: "/placeholders/infra-progress.svg",
-      createdAt: d("2026-10-05"),
+      createdAt: midDate,
     });
   }
 

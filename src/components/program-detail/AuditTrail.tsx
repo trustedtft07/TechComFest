@@ -119,7 +119,7 @@ export function AuditTrail({ program }: { program: ProgramDetailDto }) {
   const trail = buildTrail(program);
 
   return (
-    <section className="page-x relative flex flex-col gap-10 overflow-hidden bg-biru-tua pt-[72px] pb-20">
+    <section className="page-x relative flex flex-col gap-12 overflow-hidden bg-biru-tua pt-16 pb-20 lg:pt-28 lg:pb-32">
       <Image
         src="/images/lingkaran-dekor.svg"
         alt=""

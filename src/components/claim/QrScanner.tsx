@@ -7,12 +7,31 @@ import { Button } from "@/components/ui/Button";
 import { DeviceIssue } from "@/components/ui/DeviceIssue";
 
 type QrScannerProps = {
+  active: boolean;
   onScan: (text: string) => void;
+  onManualFallback?: () => void;
 };
 
 const SCAN_BOX_PX = 240;
 
-export function QrScanner({ onScan }: QrScannerProps) {
+async function waitForVideoSettle(regionId: string): Promise<void> {
+  const video = document.getElementById(regionId)?.querySelector("video");
+  if (!video || video.readyState >= 3) return;
+  await new Promise<void>((resolve) => {
+    const finish = () => {
+      video.removeEventListener("playing", finish);
+      video.removeEventListener("error", finish);
+      video.removeEventListener("abort", finish);
+      resolve();
+    };
+    video.addEventListener("playing", finish, { once: true });
+    video.addEventListener("error", finish, { once: true });
+    video.addEventListener("abort", finish, { once: true });
+    window.setTimeout(finish, 600);
+  });
+}
+
+export function QrScanner({ active, onScan, onManualFallback }: QrScannerProps) {
   const regionId = useId().replace(/:/g, "");
   const [phase, setPhase] = useState<"starting" | "ready" | "error">(() =>
     typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia)
@@ -22,12 +41,13 @@ export function QrScanner({ onScan }: QrScannerProps) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!active) return;
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       return;
     }
 
     const scanner = new Html5Qrcode(regionId);
-    let active = true;
+    let mounted = true;
     let running = false;
 
     const startPromise = scanner
@@ -35,39 +55,42 @@ export function QrScanner({ onScan }: QrScannerProps) {
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: SCAN_BOX_PX, height: SCAN_BOX_PX } },
         (text) => {
-          if (!active) return;
-          active = false;
+          if (!mounted) return;
+          mounted = false;
           onScan(text);
         },
         undefined,
       )
       .then(() => {
         running = true;
-        if (active) setPhase("ready");
+        if (mounted) setPhase("ready");
       })
       .catch(() => {
-        if (active) setPhase("error");
+        if (mounted) setPhase("error");
       });
 
     return () => {
-      active = false;
-      void startPromise.finally(async () => {
-        try {
-          if (running || scanner.isScanning) {
-            await scanner.stop();
+      mounted = false;
+      void startPromise
+        .catch(() => undefined)
+        .finally(async () => {
+          try {
+            if (running || scanner.isScanning) {
+              await waitForVideoSettle(regionId);
+              await scanner.stop();
+            }
+            scanner.clear();
+          } catch {
+            // Abaikan galat saat membersihkan kamera ketika komponen berhenti.
           }
-          scanner.clear();
-        } catch {
-          // Abaikan galat saat membersihkan kamera ketika komponen dilepas.
-        }
-      });
+        });
     };
-  }, [regionId, onScan, attempt]);
+  }, [active, regionId, onScan, attempt]);
 
   return (
     <div className="flex flex-col gap-3">
       {phase !== "error" && (
-        <div className="relative min-h-[240px] w-full max-w-[420px] overflow-hidden rounded-2xl border-[1.5px] border-garis-tegas bg-biru-tua">
+        <div className="relative min-h-[240px] w-full overflow-hidden rounded-2xl border-[1.5px] border-kunyit/55 bg-biru-indigo">
           <div id={regionId} className="size-full" />
           {phase === "starting" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center text-white">
@@ -90,7 +113,7 @@ export function QrScanner({ onScan }: QrScannerProps) {
           steps={[
             "Pastikan perangkat memiliki kamera dan izin browser aktif.",
             'Buka pengaturan situs, pilih Kamera lalu "Izinkan".',
-            "Atau ketik kode kupon secara manual pada kolom di bawah.",
+            "Atau ketik kode kupon secara manual pada bagian di bawah.",
           ]}
         >
           <Button
@@ -101,9 +124,15 @@ export function QrScanner({ onScan }: QrScannerProps) {
           >
             Coba buka kamera lagi
           </Button>
-          <Button href="#kode-manual" variant="outline">
-            Ketik kode manual
-          </Button>
+          {onManualFallback ? (
+            <Button onClick={onManualFallback} variant="outline">
+              Ketik kode manual
+            </Button>
+          ) : (
+            <Button href="#kode-manual" variant="outline">
+              Ketik kode manual
+            </Button>
+          )}
         </DeviceIssue>
       )}
     </div>

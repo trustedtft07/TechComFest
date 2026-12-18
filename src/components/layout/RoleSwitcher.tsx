@@ -73,11 +73,9 @@ function useRoleSwitch() {
 }
 
 export function RoleBand() {
-  const { ready, activeRole, activeLabel, busy, switchTo } = useRoleSwitch();
+  const { activeRole, activeLabel, busy, switchTo } = useRoleSwitch();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<UserRole>(activeRole);
-
-  if (!ready) return null;
 
   return (
     <div className="page-x flex items-center justify-between gap-3 bg-biru-muda py-2.5 text-sm text-teks-redup lg:hidden print:hidden">
@@ -94,8 +92,8 @@ export function RoleBand() {
           <CaretDown size={14} weight="bold" aria-hidden="true" />
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="animate-overlay fixed inset-0 z-[60] bg-biru-tua/60" />
-          <Dialog.Content className="animate-dialog fixed inset-x-0 bottom-0 z-[61] flex flex-col gap-4 rounded-t-[28px] bg-white px-5 pt-3 pb-6 focus:outline-none">
+          <Dialog.Overlay className="animate-overlay fixed inset-0 z-[1300] bg-biru-tua/60" />
+          <Dialog.Content className="animate-dialog fixed inset-x-0 bottom-0 z-[1301] flex flex-col gap-4 rounded-t-[28px] bg-white px-5 pt-3 pb-6 focus:outline-none">
             <span
               aria-hidden
               className="mx-auto h-1 w-10 rounded-full bg-garis-tegas"

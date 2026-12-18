@@ -61,7 +61,7 @@ export function DistributionMonitor({
   return (
     <section
       id="pantauan"
-      className="page-x flex scroll-mt-6 flex-col gap-7 bg-latar py-10 xl:gap-11 xl:pt-[88px] xl:pb-24"
+      className="page-x flex scroll-mt-24 flex-col gap-9 border-t border-garis bg-latar py-16 sm:py-24 lg:scroll-mt-28 lg:gap-12 lg:py-32"
     >
       <div className="flex flex-col gap-2.5">
         <SectionLabel>Pantauan penyaluran</SectionLabel>

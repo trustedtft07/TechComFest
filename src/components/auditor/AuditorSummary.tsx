@@ -71,7 +71,7 @@ export function AuditorSummary({
         }
       />
 
-      <section className="page-x py-8 lg:py-14">
+      <section className="page-x py-12 sm:py-16 lg:py-20">
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-0 lg:rounded-[28px] lg:border-[1.5px] lg:border-garis-tegas lg:bg-white">
           <div className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-garis-tegas bg-white p-4 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-garis lg:p-8 lg:first:border-l-0">
             <dd className="font-serif text-[32px] leading-none tabular-nums lg:text-[52px] font-bold text-biru-tua">

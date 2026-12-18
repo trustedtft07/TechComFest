@@ -437,7 +437,7 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
     <form
       onSubmit={submit}
       noValidate
-      className="page-x flex flex-col gap-6 bg-latar pt-10 pb-12"
+      className="page-x flex flex-col gap-8 bg-latar pt-12 pb-20 lg:pt-16 lg:pb-24"
     >
       <nav
         aria-label="Jejak halaman"
@@ -508,8 +508,8 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
         ))}
       </ol>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-6">
+      <div className="grid gap-8 lg:grid-cols-2">
+        <div className="flex flex-col gap-8">
           <Card
             mobileVisible={mobileCard === 1}
             step={1}
@@ -686,7 +686,7 @@ export function NewProgramForm({ user }: { user: SessionUser }) {
           </Card>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-8">
           <Card
             mobileVisible={mobileCard === 3}
             step={3}

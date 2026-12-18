@@ -47,9 +47,7 @@ export default async function ClaimPage({ searchParams }: ClaimPageProps) {
             : null
         }
       />
-      <Reveal>
-        <ClaimFlow initialCode={typeof code === "string" ? code : undefined} />
-      </Reveal>
+      <ClaimFlow initialCode={typeof code === "string" ? code : undefined} />
       {program && (
         <Reveal>
           <DistributionMonitor program={program} />

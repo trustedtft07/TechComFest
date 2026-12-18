@@ -25,11 +25,11 @@ export function ClaimStep({
   children,
 }: ClaimStepProps) {
   return (
-    <li className="flex gap-6">
-      <div className="flex w-12 shrink-0 flex-col items-center">
+    <li className="flex gap-3.5 sm:gap-6">
+      <div className="flex w-9 shrink-0 flex-col items-center sm:w-12">
         <span
           className={cn(
-            "flex size-12 items-center justify-center rounded-full text-xl font-extrabold",
+            "flex size-9 items-center justify-center rounded-full text-base font-extrabold sm:size-12 sm:text-xl",
             BADGE_STYLES[tone],
           )}
         >
@@ -40,7 +40,7 @@ export function ClaimStep({
       <div
         className={cn(
           "flex min-w-0 flex-1 flex-col gap-4 pt-1",
-          !last && "pb-8 sm:pb-11",
+          !last && "pb-10 sm:pb-14",
         )}
       >
         <h3 className="font-serif text-[26px] font-bold text-biru-tua">

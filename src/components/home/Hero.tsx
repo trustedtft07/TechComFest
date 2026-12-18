@@ -4,11 +4,12 @@ import { CountUp } from "@/components/ui/CountUp";
 
 export function Hero({ totalPrograms }: { totalPrograms: number }) {
   return (
-    <section className="page-x relative flex flex-col items-start gap-12 overflow-hidden bg-linear-to-b from-latar to-white py-14 sm:py-16 lg:min-h-[580px] lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:py-20">
+    <section className="page-x relative flex flex-col items-start gap-12 overflow-hidden bg-linear-to-b from-latar to-white py-16 sm:py-20 lg:min-h-[620px] lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:py-24">
       <Image
         src="/images/peta-indonesia.svg"
         alt=""
         fill
+        priority
         sizes="100vw"
         className="pointer-events-none object-cover opacity-55"
       />
@@ -53,7 +54,7 @@ export function Hero({ totalPrograms }: { totalPrograms: number }) {
         className="animate-pop relative h-[300px] w-full max-w-[540px] lg:h-[460px] lg:w-[520px] lg:shrink-0"
       >
         <Image
-          src="/images/hero.jpg"
+          src="/images/hero.webp"
           alt="Pekerja konstruksi di atas rangka bangunan"
           fill
           priority

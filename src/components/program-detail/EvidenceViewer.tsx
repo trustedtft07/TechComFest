@@ -62,9 +62,11 @@ function Fact({
 export function EvidenceViewer({
   photos,
   startIndex,
+  triggerClassName,
 }: {
   photos: EvidencePhoto[];
   startIndex: number;
+  triggerClassName?: string;
 }) {
   const [index, setIndex] = useState(startIndex);
   const touchStartX = useRef<number | null>(null);
@@ -89,32 +91,37 @@ export function EvidenceViewer({
 
   return (
     <Dialog.Root onOpenChange={(open) => open && setIndex(startIndex)}>
-      <Dialog.Trigger className="flex min-h-11 items-center rounded-[10px] border-[1.5px] border-biru-utama bg-white px-3.5 text-[15px] font-semibold whitespace-nowrap text-biru-utama hover:bg-biru-muda">
+      <Dialog.Trigger
+        className={cn(
+          "flex min-h-11 items-center justify-center rounded-[10px] border-[1.5px] border-biru-utama bg-white px-3.5 text-[15px] font-semibold whitespace-nowrap text-biru-utama hover:bg-biru-muda",
+          triggerClassName,
+        )}
+      >
         Buka bukti
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="animate-overlay fixed inset-0 z-[60] bg-black/80" />
+        <Dialog.Overlay className="animate-overlay fixed inset-0 z-[1300] bg-black/80" />
         <Dialog.Content
           onKeyDown={onKeyDown}
           onTouchStart={(event) => {
             touchStartX.current = event.touches[0].clientX;
           }}
           onTouchEnd={onTouchEnd}
-          className="animate-dialog fixed inset-0 z-[61] flex flex-col items-center justify-center gap-4 p-4 focus:outline-none"
+          className="animate-dialog fixed inset-0 z-[1301] flex flex-col items-center justify-center gap-4 overflow-y-auto p-4 focus:outline-none"
         >
           <Dialog.Description className="sr-only">
             Foto bukti beserta waktu dan lokasi pengambilan.
           </Dialog.Description>
-          <div className="flex w-full max-w-[880px] items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Dialog.Title className="rounded-full bg-white px-4 py-1.5 text-sm font-bold text-biru-tua">
+          <div className="flex w-full max-w-[880px] flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+              <Dialog.Title className="rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-biru-tua sm:px-4 sm:text-sm">
                 {photo.label}
               </Dialog.Title>
-              <span className="text-sm text-white/80">
+              <span className="text-xs whitespace-nowrap text-white/80 sm:text-sm">
                 Foto {index + 1} dari {photos.length}
               </span>
             </div>
-            <Dialog.Close className="flex min-h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold text-white hover:bg-white/25">
+            <Dialog.Close className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold text-white hover:bg-white/25">
               <X size={14} weight="bold" aria-hidden="true" /> Tutup
             </Dialog.Close>
           </div>

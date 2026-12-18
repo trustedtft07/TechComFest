@@ -33,7 +33,7 @@ export function TopPrograms({ totalPrograms, items }: TopProgramsProps) {
   }
 
   return (
-    <section className="page-x flex flex-col gap-12 py-20 lg:flex-row lg:gap-14 lg:py-28">
+    <section className="page-x flex flex-col gap-12 py-20 sm:py-24 lg:flex-row lg:gap-14 lg:py-32">
       <div className="flex flex-col items-center justify-center gap-[18px] rounded-tl-[100px] rounded-tr-[28px] rounded-br-[28px] rounded-bl-[28px] bg-biru-muda px-5 py-10 text-center lg:w-[264px] lg:shrink-0">
         <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
           Proyek terbesar

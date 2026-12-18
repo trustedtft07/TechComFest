@@ -26,8 +26,8 @@ const CRITERIA = [
 
 export function ScorecardMethod() {
   return (
-    <section id="cara-menilai" className="scroll-mt-6 bg-latar">
-      <div className="page-x flex flex-col gap-6 pt-12 pb-14 lg:gap-10 lg:pt-[88px] lg:pb-24">
+    <section id="cara-menilai" className="scroll-mt-28 border-t border-garis bg-latar">
+      <div className="page-x flex flex-col gap-8 pt-16 pb-20 lg:gap-12 lg:pt-28 lg:pb-32">
         <div className="flex flex-col gap-2.5">
           <SectionLabel>Cara kami menilai</SectionLabel>
           <h2 className="max-w-[700px] font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold text-biru-tua">

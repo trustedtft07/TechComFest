@@ -12,7 +12,7 @@ const CARD_RADII = [
 
 export function AgencyReport({ agencies }: { agencies: AgencyScorecardDto[] }) {
   return (
-    <section className="page-x flex flex-col gap-12 py-20 lg:py-28">
+    <section className="page-x flex flex-col gap-12 py-20 sm:py-24 lg:py-32">
       <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-2.5">
           <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.12] font-bold tracking-[-0.4px] text-biru-indigo">
