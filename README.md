@@ -5,7 +5,7 @@ Platform pemantauan publik untuk menguji kesesuaian pencairan anggaran daerah te
 - **Aplikasi Live:** https://saksidana.ahmadandhikaharirie.my.id
 - **Dokumentasi RPL (SRS, UML, ERD, Arsitektur API, Test Plan):** [`docs/README.md`](docs/README.md)
 
-> **Catatan Dataset Simulasi:** Seluruh angka anggaran, foto bukti, nama instansi, kontraktor, dan kode kupon bantuan di aplikasi ini adalah data simulasi untuk demonstrasi, bukan data resmi pemerintah.
+> **Catatan Cakupan Data:** Angka anggaran, foto bukti, nama instansi, kontraktor, dan kode kupon bantuan pada isian awal repositori ini disiapkan sebagai contoh operasional untuk demonstrasi alur kerja, bukan data resmi pemerintah.
 
 ## Masalah dan Pendekatan
 

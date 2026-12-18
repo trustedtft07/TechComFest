@@ -131,7 +131,7 @@ export function ProgramMap({ programs, selectedId, onSelect, className }: Progra
           -
         </button>
       </div>
-      <ul className="absolute right-4 bottom-4 left-4 z-[1000] flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl bg-white/95 px-4 py-2.5 text-xs font-medium text-teks shadow-sm sm:right-auto sm:bottom-6 sm:left-6 sm:gap-[18px] sm:px-5 sm:py-3 sm:text-[13px]">
+      <ul className="absolute right-4 bottom-9 left-4 z-[1000] flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl bg-white/95 px-4 py-2.5 text-xs font-medium text-teks shadow-sm sm:right-auto sm:bottom-6 sm:left-6 sm:gap-[18px] sm:px-5 sm:py-3 sm:text-[13px]">
         <li className="flex items-center gap-1.5">
           <span className="size-3 rounded-full bg-biru-utama" aria-hidden="true" />
           Sesuai
@@ -149,7 +149,7 @@ export function ProgramMap({ programs, selectedId, onSelect, className }: Progra
         </li>
       </ul>
       {locationError && (
-        <p role="status" className="absolute bottom-20 left-4 z-[1000] max-w-xs rounded-xl bg-white px-4 py-2 text-[13px] text-bata shadow-sm sm:left-6">
+        <p role="status" className="absolute bottom-24 left-4 z-[1000] max-w-xs rounded-xl bg-white px-4 py-2 text-[13px] text-bata shadow-sm sm:left-6">
           {locationError}
         </p>
       )}

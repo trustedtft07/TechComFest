@@ -32,11 +32,61 @@ type TooltipProps = {
   payload?: Array<{ payload: ChartRow }>;
 };
 
-function shortenAgencyAxisLabel(name: string): string {
-  const clean = cleanDisplayName(name)
+function cleanAgencyAxisName(name: string): string {
+  return cleanDisplayName(name)
     .replace(/\s*Kab\.\s+Nusantara\s*/gi, "")
     .trim();
-  return clean.length > 22 ? `${clean.slice(0, 19).trimEnd()}...` : clean;
+}
+
+function wrapAxisLines(label: string, maxChars: number): string[] {
+  const words = label.split(/\s+/).filter(Boolean);
+  if (words.length <= 1 || label.length <= maxChars) return [label];
+
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (current && candidate.length > maxChars) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+type AxisTickProps = {
+  x?: number | string;
+  y?: number | string;
+  payload?: { value?: string };
+  compact: boolean;
+};
+
+function AgencyAxisTick({ x = 0, y = 0, payload, compact }: AxisTickProps) {
+  const raw = payload?.value ?? "";
+  const lines = wrapAxisLines(raw, compact ? 18 : 20);
+  const startDy = lines.length === 1 ? "0.35em" : lines.length === 2 ? "-0.25em" : "-0.85em";
+
+  return (
+    <g transform={`translate(${Number(x)},${Number(y)})`}>
+      <text
+        x={-6}
+        y={0}
+        textAnchor="end"
+        fill="#173f40"
+        fontSize={compact ? 11 : 12}
+        fontWeight={700}
+      >
+        {lines.map((line, index) => (
+          <tspan key={`${raw}-${index}`} x={-6} dy={index === 0 ? startDy : "1.18em"}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
 }
 
 function ChartTooltip({ active, payload }: TooltipProps) {
@@ -70,7 +120,7 @@ export function ScorecardChart({ agencies }: { agencies: RankedAgency[] }) {
 
   const data: ChartRow[] = agencies.map((agency) => ({
     agencyId: agency.agencyId,
-    shortName: shortenAgencyAxisLabel(agency.agencyName),
+    shortName: cleanAgencyAxisName(agency.agencyName),
     fullName: cleanDisplayName(agency.agencyName),
     matchPct: Math.round(agency.matchPct),
     verifiedCount: agency.verifiedCount,
@@ -103,8 +153,16 @@ export function ScorecardChart({ agencies }: { agencies: RankedAgency[] }) {
           <YAxis
             type="category"
             dataKey="shortName"
-            width={112}
-            tick={{ fill: "#173f40", fontSize: 12, fontWeight: 700 }}
+            width={compact ? 118 : 148}
+            interval={0}
+            tick={(props) => (
+              <AgencyAxisTick
+                x={props.x}
+                y={props.y}
+                payload={props.payload}
+                compact={compact}
+              />
+            )}
             axisLine={false}
             tickLine={false}
           />

@@ -17,11 +17,19 @@ type SessionState = {
   demoModeEnabled: boolean;
 };
 
-export function useSession(refreshKey?: string): SessionState & { refresh: () => void } {
+type SessionFlags = {
+  googleAuthEnabled?: boolean;
+  demoModeEnabled?: boolean;
+};
+
+export function useSession(
+  refreshKey?: string,
+  initialFlags?: SessionFlags
+): SessionState & { refresh: () => void } {
   const [state, setState] = useState<SessionState>({
     user: undefined,
-    googleAuthEnabled: false,
-    demoModeEnabled: false,
+    googleAuthEnabled: initialFlags?.googleAuthEnabled ?? false,
+    demoModeEnabled: initialFlags?.demoModeEnabled ?? false,
   });
   const [tick, setTick] = useState(0);
 
@@ -47,7 +55,7 @@ export function useSession(refreshKey?: string): SessionState & { refresh: () =>
       })
       .catch(() => {
         if (active) {
-          setState({ user: null, googleAuthEnabled: false, demoModeEnabled: false });
+          setState((prev) => ({ ...prev, user: null }));
         }
       });
 

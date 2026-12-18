@@ -9,7 +9,7 @@ Dokumen ini merinci strategi pengujian (*Software Test Plan*), cakupan pengujian
 | Tingkat Pengujian | Alat / Metode | Tujuan Verifikasi |
 | :--- | :--- | :--- |
 | **Static Analysis & Type Check** | `tsc --noEmit`, `eslint . --max-warnings 0` | Menjamin konsistensi tipe TypeScript antara Prisma, API, dan UI serta mencegah kode mati atau bug sintaks. |
-| **Unit Testing** | Vitest (`npm test`) | Menguji 6 aturan *Reality Gap Engine*, rumus Haversine, helper keamanan, sanitasi redirect, parsing klaim bantuan, validasi CSV/QR, dan perhitungan rapor instansi (37 kasus uji otomatis). |
+| **Unit Testing** | Vitest (`npm test`) | Menguji 6 aturan *Reality Gap Engine*, rumus Haversine, helper keamanan, sanitasi redirect, pembatasan RBAC rute, parsing klaim bantuan, validasi CSV/QR, dan perhitungan rapor instansi (41 kasus uji otomatis di 8 berkas). |
 | **API Integration / Contract Test** | Skrip `npm run verify:live` (`scripts/verify-live-api.mjs`) | Menguji alur API end-to-end terhadap server berjalan (health check, auth, RBAC, mutasi, dan respons HTTP). |
 | **Black-Box Functional Testing** | Pengujian skenario manual & browser headless | Memverifikasi setiap kebutuhan fungsional (`FR-01` s.d. `FR-15`) sesuai perspektif Tamu, Warga, Admin OPD, dan Auditor. |
 | **Security & Hardening Test** | `tests/security-hardening.test.ts` + inspeksi header HTTP | Menguji ketahanan terhadap *open redirect*, *path traversal*, *magic-byte spoofing*, duplikasi foto SHA-256, *CSV Formula Injection*, rate limiting, dan header CSP/HSTS. |
@@ -27,6 +27,7 @@ Dokumen ini merinci strategi pengujian (*Software Test Plan*), cakupan pengujian
 | `tests/governance-tools.test.ts` | `src/lib/csv-import.ts`, `src/lib/qr-batch.ts` | Format impor CSV & JSON `{ rows: [...] }`, validasi `endDate >= startDate` dan `budgetDisbursed <= budgetAllocated`, proteksi *CSV Formula Injection* saat impor/ekspor, serta format tanggal aman `NaN`. |
 | `tests/scorecard.test.ts` | `src/lib/scorecard.ts` | Pengurutan peringkat instansi, persentase kesesuaian program, dan agregasi kasus rusak dini. |
 | `tests/backend-helpers.test.ts` | `src/lib/uploads.ts`, `src/lib/rate-limit.ts` | Deteksi *magic bytes* JPEG/PNG/WebP, batas 3 MB, validasi regex nama file UUID, dan jendela rate limiting per bucket. |
+| `tests/rbac-routes.test.ts` | `src/lib/navigation.ts`, endpoint warga & `/api/auth/me` | Pembatasan aksi warga (`/api/programs/[id]/verifications` & `/api/aid/claim`) agar menolak tamu/peran internal sesuai RBAC serta konsistensi flag `/api/auth/me`. |
 | `tests/security-hardening.test.ts` | Auth, Upload, & Sanitasi | Pengujian regresi kontrol keamanan lintas endpoint sensitif. |
 
 ---

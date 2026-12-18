@@ -10,6 +10,7 @@ export function Hero({ totalPrograms }: { totalPrograms: number }) {
         alt=""
         fill
         priority
+        fetchPriority="high"
         sizes="100vw"
         className="pointer-events-none object-cover opacity-55"
       />

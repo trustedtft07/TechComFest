@@ -13,7 +13,7 @@ Folder ini berisi kumpulan dokumen standar Rekayasa Perangkat Lunak yang umumnya
 | 03 | [`03-perancangan-basis-data-erd.md`](03-perancangan-basis-data-erd.md) | Perancangan Basis Data: Entity-Relationship Diagram (8 tabel), daftar 10 enum, kamus data lengkap tipe & indeks PostgreSQL, serta alasan teknis skema. |
 | 04 | [`04-arsitektur-sistem-dan-api.md`](04-arsitektur-sistem-dan-api.md) | Software Design Document (SDD): diagram arsitektur & deployment Docker + Cloudflare Tunnel, arsitektur modul, spesifikasi kontrak 24 operasi REST API, dan lapisan keamanan. |
 | 05 | [`05-perancangan-antarmuka-dan-sitemap.md`](05-perancangan-antarmuka-dan-sitemap.md) | Perancangan Antarmuka (UI/UX): sitemap 12 halaman, navigasi adaptif per peran, wireflow utama, design tokens warna & tipografi, serta standar aksesibilitas WCAG AA. |
-| 06 | [`06-rencana-pengujian-dan-kualitas.md`](06-rencana-pengujian-dan-kualitas.md) | Test Plan & Manajemen Risiko: strategi pengujian bertingkat, pemetaan 7 berkas uji Vitest (37 test), matriks 24 kasus uji *Black-Box* (`TC-01` s.d. `TC-24`), serta mitigasi risiko. |
+| 06 | [`06-rencana-pengujian-dan-kualitas.md`](06-rencana-pengujian-dan-kualitas.md) | Test Plan & Manajemen Risiko: strategi pengujian bertingkat, pemetaan 8 berkas uji Vitest (41 test), matriks 24 kasus uji *Black-Box* (`TC-01` s.d. `TC-24`), serta mitigasi risiko. |
 | 07 | [`07-manajemen-proyek-dan-sdm.md`](07-manajemen-proyek-dan-sdm.md) | Perencanaan Proyek: metode Iterative Agile (6-18 Desember 2026), WBS, pembagian peran tim 3 orang, strategi branching Git, dan *Definition of Done*. |
 | - | [`API-CONTRACT.md`](API-CONTRACT.md) | Panduan ringkas kontrak payload endpoint REST API untuk integrasi frontend-backend. |
 

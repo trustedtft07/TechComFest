@@ -2,6 +2,7 @@ import Image from "next/image";
 import { LoginCard } from "@/components/auth/LoginCard";
 import { LoginSidePanel } from "@/components/auth/LoginSidePanel";
 import { fetchApi } from "@/lib/api";
+import { isGoogleOAuthConfigured } from "@/lib/google-oauth";
 import { sanitizeNextPath } from "@/lib/navigation";
 import type { ProgramListResponse } from "@/types";
 
@@ -13,6 +14,8 @@ type LoginPageProps = {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { next, authError } = await searchParams;
+  const googleAuthEnabled = isGoogleOAuthConfigured();
+  const demoModeEnabled = process.env.DEMO_MODE !== "false";
   let programCount = 0;
   try {
     const { overview } = await fetchApi<ProgramListResponse>("/api/programs");
@@ -40,7 +43,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </p>
       </div>
       <div className="relative flex flex-1 items-center justify-center px-5 py-8 sm:py-12 xl:w-1/2 xl:justify-center xl:py-16 xl:pr-[max(2.5rem,calc((100vw-75rem)/2))] xl:pl-14">
-        <LoginCard nextPath={sanitizeNextPath(next)} authError={authError} />
+        <LoginCard
+          nextPath={sanitizeNextPath(next)}
+          authError={authError}
+          initialGoogleAuthEnabled={googleAuthEnabled}
+          initialDemoModeEnabled={demoModeEnabled}
+        />
       </div>
     </div>
   );

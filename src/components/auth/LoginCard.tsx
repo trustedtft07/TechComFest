@@ -52,6 +52,8 @@ const INPUT_CLASS =
 type LoginCardProps = {
   nextPath: string | null;
   authError: string | undefined;
+  initialGoogleAuthEnabled?: boolean;
+  initialDemoModeEnabled?: boolean;
 };
 
 async function postJson(url: string, body: object): Promise<{ user: SessionUser }> {
@@ -65,9 +67,20 @@ async function postJson(url: string, body: object): Promise<{ user: SessionUser 
   return payload;
 }
 
-export function LoginCard({ nextPath, authError }: LoginCardProps) {
+export function LoginCard({
+  nextPath,
+  authError,
+  initialGoogleAuthEnabled,
+  initialDemoModeEnabled,
+}: LoginCardProps) {
   const router = useRouter();
-  const { user: currentUser, googleAuthEnabled, demoModeEnabled, refresh } = useSession();
+  const { user: currentUser, googleAuthEnabled, demoModeEnabled, refresh } = useSession(
+    undefined,
+    {
+      googleAuthEnabled: initialGoogleAuthEnabled,
+      demoModeEnabled: initialDemoModeEnabled,
+    }
+  );
   const [mode, setMode] = useState<LoginMode>("citizen");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
