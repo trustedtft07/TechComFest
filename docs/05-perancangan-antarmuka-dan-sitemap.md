@@ -15,7 +15,7 @@ flowchart TD
         Explore["/jelajah — Jelajah & Peta\nPeta Leaflet, filter kategori/status/OPD, daftar program"]
         Detail["/programs/[id] — Detail Program\nAnggaran vs fisik, Unit Cost, Evidence Timeline, form verifikasi"]
         ProgDoc["/programs/[id]/dokumen — Ringkasan Cetak Program\nTampilan ramah cetak (@media print)"]
-        Claim["/klaim — Klaim Bantuan QR\nPemindai kamera QR, input kode, monitor distribusi"]
+        Claim["/klaim — Klaim Bantuan QR\nJalur pindai QR & input kode terpisah, ringkasan lengket, monitor distribusi"]
         Score["/scorecard — Rapor Instansi\nPodium #1-#3, grafik Recharts, tabel rekam jejak OPD"]
         Docs["/dokumen — Direktori Dokumen Program\nDaftar arsip ringkas seluruh program"]
         Guide["/panduan — Panduan Penggunaan\nPenjelasan 6 aturan deteksi & alur verifikasi"]

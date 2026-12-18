@@ -31,7 +31,7 @@ flowchart LR
     end
 
     Google["Google OAuth 2.0"]
-    Tiles["Tile Peta (OSM / CartoDB)"]
+    Tiles["Tile Peta (OpenStreetMap)"]
 
     Browser <--> CF
     Browser -.-> Tiles

@@ -20,7 +20,7 @@ Pengembangan **SaksiDana** menggunakan pendekatan **Iterative & Incremental Agil
 | **Fase 2: Perancangan Data, Arsitektur, & UI/UX** | 9-11 Des 2026 | Perancangan ERD 8 entitas PostgreSQL, kontrak REST API, penentuan tech stack self-hosted gratis, penyusunan panduan sistem desain non-template, dan perancangan prototipe antarmuka desktop serta mobile di Figma. | Rancangan ERD & kamus data, spesifikasi kontrak API, sistem desain visual, dan prototipe Figma. |
 | **Fase 3: Fondasi Repo, Backend, & Engine** | 12-13 Des 2026 | Inisialisasi monorepo Next.js + Prisma (`12 Des`), implementasi skema PostgreSQL + seed 48 program, 6 aturan *Reality Gap Engine* + rumus Haversine, autentikasi JWT + Google OAuth 2.0 PKCE, seluruh REST API, unit test Vitest, serta deploy awal Docker + Cloudflare Tunnel (HTTPS). | `schema.prisma`, `seed.ts`, `reality-gap.ts`, `geo.ts`, `auth.ts`, `src/app/api/**`, `docs/API-CONTRACT.md`, dan server staging HTTPS aktif. |
 | **Fase 4: Portal Publik, Aksi Warga, & Panel Tata Kelola** | 14-16 Des 2026 | Slicing UI desktop & mobile, Beranda, Jelajah & Peta Leaflet dengan pin SVG kustom, Detail Program (*Evidence Timeline* & *Unit Cost Benchmark*), verifikasi GPS + watermark Canvas + SHA-256, Klaim Bantuan QR (`html5-qrcode`), Panel OPD, Panel Auditor (antrean prioritas & impor CSV/JSON), Rapor Instansi (Recharts), dan sinkronisasi Figma `Techcomfest v2`. | Seluruh 12 halaman web, `tests/governance-tools.test.ts`, pemenuhan kontras WCAG AA, dan kesiapan integrasi branch fitur. |
-| **Fase 5: Integrasi, Hardening, QA, & Pengumpulan** | 17-18 Des 2026 | Merge PR #1 & PR #2 ke `main`, audit keamanan (CSP, COOP/CORP, *magic-byte*, upload sandbox, RBAC), perbaikan layout 12 halaman & animasi ringan, konsolidasi dokumentasi RPL (`docs/`), uji HP fisik, reset seed database, perekaman video demo 1080p, dan pengumpulan 3 tautan resmi sebelum `18 Des 2026 23.59 WIB`. | Build produksi stabil (`typecheck`, `lint`, 37/37 unit test lulus), repo GitHub publik, video demo Google Drive (akses viewer), dan submit portal lomba. |
+| **Fase 5: Integrasi, Hardening, QA, & Pengumpulan** | 17-18 Des 2026 | Merge PR #1 & PR #2 ke `main`, audit keamanan (CSP, COOP/CORP, *magic-byte*, upload sandbox, RBAC), perbaikan layout 12 halaman & animasi ringan, konsolidasi dokumentasi RPL (`docs/`), uji HP fisik, reset seed database, perekaman video demo 1080p, dan pengumpulan 3 tautan resmi sebelum `18 Des 2026 23.59 WIB`. | Build produksi stabil (`typecheck`, `lint`, 41/41 unit test lulus), repo GitHub publik, video demo Google Drive (akses viewer), dan submit portal lomba. |
 
 ---
 
@@ -59,6 +59,6 @@ flowchart LR
 Setiap perubahan fitur wajib melewati pemeriksaan berikut sebelum digabung ke `main`:
 1. `npm run typecheck` lulus tanpa galat tipe TypeScript.
 2. `npx eslint . --max-warnings 0` lulus tanpa peringatan maupun variabel/impor tidak terpakai.
-3. `npm test` seluruh unit test Vitest (37/37) lulus.
+3. `npm test` seluruh unit test Vitest (41/41) lulus.
 4. `npm run build` selesai bersih untuk mode standalone produksi.
 5. Audit `.gitignore` dan `git diff --staged` memastikan nol kredensial, berkas `.env`, atau kunci rahasia yang ikut masuk ke riwayat Git.

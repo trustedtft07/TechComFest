@@ -22,7 +22,7 @@ Seluruh instansi juga dirangkum secara terbuka di **Rapor Instansi (`/scorecard`
 - **Framework:** Next.js 16 (App Router, TypeScript) dan React 19
 - **Styling & Aksesibilitas:** Tailwind CSS v4, Radix UI (`Dialog`, `Select`, `Tabs`), Phosphor Icons
 - **Database & ORM:** PostgreSQL + Prisma 6
-- **Peta, Grafik, & Utilitas:** Leaflet + `react-leaflet` (CartoDB Positron / OpenStreetMap), Recharts, `html5-qrcode`, `qrcode`, `papaparse`, Zod
+- **Peta, Grafik, & Utilitas:** Leaflet + `react-leaflet` (OpenStreetMap), Recharts, `html5-qrcode`, `qrcode`, `papaparse`, Zod
 - **Autentikasi & Keamanan:** Session cookie HttpOnly bertanda tangan JWT (`jose`), hashing kata sandi `bcryptjs`, Google OAuth 2.0 PKCE khusus peran warga, rate limiting in-memory per IP, anti-duplikasi foto berbasis SHA-256 file mentah, validasi path upload, serta proteksi CSV Formula Injection saat impor dan ekspor.
 - **Pengujian:** Vitest (`tests/`), ESLint, TypeScript `tsc --noEmit`, dan skrip uji API live (`scripts/verify-live-api.mjs`).
 

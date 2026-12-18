@@ -1,6 +1,6 @@
 # Kontrak REST API Saksidana
 
-Panduan cepat 19 endpoint backend untuk Anggota 2 (Portal Publik, Peta, Aksi Warga) dan Anggota 3 (Panel OPD, Panel Auditor, Scorecard). Seluruh tipe TypeScript berada di `src/types/index.ts` dan skema validasi di `src/lib/validators.ts`.
+Panduan cepat 20 Route Handler (24 operasi REST API) backend untuk Anggota 2 (Portal Publik, Peta, Aksi Warga) dan Anggota 3 (Panel OPD, Panel Auditor, Scorecard). Seluruh tipe TypeScript berada di `src/types/index.ts` dan skema validasi di `src/lib/validators.ts`.
 
 ## Cara Pakai Tanpa Install Database (Anggota 2 & 3)
 
@@ -38,7 +38,7 @@ Catatan tombol Login Google di UI: tampilkan tombol `<a href="/api/auth/google?n
 | Method | Endpoint | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/agencies` | Publik | Daftar seluruh instansi (`{ agencies: AgencyDto[] }`) untuk dropdown filter & form OPD. |
-| `GET` | `/api/programs` | Publik | Mengembalikan `{ overview: PublicImpactOverviewDto, programs: ProgramSummaryDto[] }`. Query opsional: `type` (`infrastructure`\|`aid`), `status` (`verified`\|`needs_review`\|`anomaly`), `category`, `agencyId`, `region`, `search`, `sort` (`score_desc`\|`budget_desc`\|`recent`). |
+| `GET` | `/api/programs` | Publik | Mengembalikan `{ overview: PublicImpactOverviewDto, programs: ProgramSummaryDto[] }`. Query opsional: `type` (`infrastructure`\|`aid`), `status` (`verified`\|`needs_review`\|`anomaly`), `category`, `agencyId`, `region`, `search`, `sort` (`gap_desc`\|`budget_desc`\|`recent`). |
 | `GET` | `/api/programs/[id]` | Publik | Detail lengkap program (`{ program: ProgramDetailDto }` termasuk `officialUpdates`, `citizenVerifications`, `aidDistributions` tersamarkan, `gapAlerts`, `clarifications`). |
 | `GET` | `/api/scorecard` | Publik | Rapor akuntabilitas tiap instansi (`{ scorecard: AgencyScorecardDto[] }`). |
 
